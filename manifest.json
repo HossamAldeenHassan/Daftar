@@ -1,0 +1,19 @@
+{
+  "name": "دفتر — إدارة الحياة من صفحة واحدة",
+  "short_name": "دفتر",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f1e7",
+  "theme_color": "#f6f1e7",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23f6f1e7'/%3E%3Ccircle cx='256' cy='256' r='148' fill='none' stroke='%23b98a2e' stroke-width='24'/%3E%3Ccircle cx='256' cy='256' r='36' fill='%2320293a'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
