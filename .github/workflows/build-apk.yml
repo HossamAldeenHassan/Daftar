@@ -1,9 +1,15 @@
 # بناء APK «دفتر» — Capacitor + GitHub Actions
 #
 # التوقيع (شوف توقيع-نسخة-الإصدار.md):
-#   - الأسرار الأربعة موجودة كلها  -> نسخة release موقّعة بمفتاحك.
-#   - ولا واحد موجود              -> نسخة debug للتجربة + تحذير.
+#   - الأسرار الأربعة موجودة كلها  -> نسخة release موقّعة بمفتاحك،
+#     وبتتنشر لوحدها في GitHub Release باسم v<الإصدار> وملف
+#     daftar-<الإصدار>.apk — ده الرابط اللي فحص التحديث جوه التطبيق
+#     بيودّي عليه (version.json).
+#   - ولا واحد موجود              -> نسخة debug للتجربة + تحذير،
+#     ومفيش Release بيتنشر (عشان نسخة debug ما تحلّش محل الموقّعة).
 #   - بعضها موجود وبعضها ناقص     -> البناء يفشل ويقول الناقص بالاسم.
+# رقم الإصدار من package.json، ولازم يطابق version.json وAPP_VERSION
+# في index.html — البناء بيفشل بصوت عالي لو اختلفوا.
 name: Build APK
 
 on:
@@ -17,20 +23,60 @@ on:
       - "icons/**"
       - "capacitor.config.json"
       - "package.json"
+      - "version.json"
       - "scripts/**"
       - ".github/workflows/build-apk.yml"
 
 permissions:
   contents: read
 
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    # النشر في Releases محتاج كتابة على المحتوى — للجوب دي بس
+    permissions:
+      contents: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up JDK 17
+      # رقم الإصدار من package.json، وفحص تطابقه مع version.json وindex.html
+      - name: Resolve version and check consistency
+        id: version
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          const version = String(pkg.version || '');
+          if (!/^\d+\.\d+\.\d+$/.test(version)) {
+            console.error(`::error::package.json version "${version}" is not x.y.z`);
+            process.exit(1);
+          }
+          const manifest = JSON.parse(fs.readFileSync('version.json', 'utf8'));
+          if (manifest.version !== version) {
+            console.error(`::error::version.json version "${manifest.version}" != package.json "${version}". Bump package.json, version.json and APP_VERSION in index.html together.`);
+            process.exit(1);
+          }
+          const expectedUrl = `https://github.com/HossamAldeenHassan/Daftar/releases/download/v${version}/daftar-${version}.apk`;
+          if (manifest.apkUrl !== expectedUrl) {
+            console.error(`::error::version.json apkUrl "${manifest.apkUrl}" != expected "${expectedUrl}"`);
+            process.exit(1);
+          }
+          const html = fs.readFileSync('index.html', 'utf8');
+          if (!html.includes(`const APP_VERSION = '${version}';`)) {
+            console.error(`::error::APP_VERSION in index.html != "${version}". Bump package.json, version.json and APP_VERSION together.`);
+            process.exit(1);
+          }
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `version=${version}\n`);
+          fs.appendFileSync(process.env.GITHUB_ENV, `VERSION=${version}\n`);
+          console.log(`Version ${version} consistent across package.json, version.json, index.html`);
+          NODE
+
+      - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -125,15 +171,17 @@ jobs:
         env:
           MODE: ${{ steps.signing.outputs.mode }}
         run: |
+          # versionName هو إصدار package.json نفسه، وversionCode رقم
+          # التشغيل (بيزيد دايمًا فالتثبيت فوق القديمة بيشتغل)
           if [ "$MODE" = "release" ]; then
             python3 scripts/patch-android.py \
               --version-code "${{ github.run_number }}" \
-              --version-name "2.0.${{ github.run_number }}" \
+              --version-name "$VERSION" \
               --signing
           else
             python3 scripts/patch-android.py \
               --version-code "${{ github.run_number }}" \
-              --version-name "2.0.${{ github.run_number }}"
+              --version-name "$VERSION"
           fi
 
       - name: Build release APK (signed)
@@ -165,7 +213,13 @@ jobs:
             find android/app/build/outputs -name "*.apk" || true
             exit 1
           fi
-          dest="daftar-2.0.${{ github.run_number }}-$MODE.apk"
+          # اسم ثابت للإصدار عشان رابط التحديث في version.json يفضل صح؛
+          # الـdebug بيتعلم بـ-debug ومش بيتنشر في Release أبدًا
+          if [ "$MODE" = "release" ]; then
+            dest="daftar-$VERSION.apk"
+          else
+            dest="daftar-$VERSION-debug.apk"
+          fi
           cp "$src" "$dest"
           ls -lh "$dest"
           echo "APK_NAME=$dest" >> "$GITHUB_ENV"
@@ -173,6 +227,38 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: daftar-apk-2.0.${{ github.run_number }}-${{ steps.signing.outputs.mode }}
+          name: daftar-apk-${{ steps.version.outputs.version }}-${{ steps.signing.outputs.mode }}
           path: ${{ env.APK_NAME }}
           if-no-files-found: error
+
+      # نشر/تحديث GitHub Release بنفس التاج والاسم الثابت اللي
+      # version.json بيشاور عليه. release موقّعة بس — الـdebug ما
+      # بيتنشرش عشان ما يحلّش محل نسخة موقّعة ويكسر التحديث فوقها.
+      - name: Publish GitHub Release (signed builds only)
+        if: steps.signing.outputs.mode == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="v$VERSION"
+          apk="daftar-$VERSION.apk"
+          if [ ! -f "$apk" ]; then
+            echo "::error::Release APK $apk not found — cannot publish $tag."
+            exit 1
+          fi
+          notes="$(node -e "const m=require('./version.json');process.stdout.write(String(m.notes||''))")"
+          if [ -z "$notes" ]; then notes="دفتر $tag"; fi
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag exists — replacing its APK asset."
+            gh release upload "$tag" "$apk" --clobber
+            gh release edit "$tag" --title "دفتر $tag" --notes "$notes"
+          else
+            echo "Creating release $tag with $apk."
+            gh release create "$tag" "$apk" --title "دفتر $tag" --notes "$notes"
+          fi
+          echo "Published: https://github.com/HossamAldeenHassan/Daftar/releases/download/$tag/$apk"
+
+      - name: Warn when no release was published
+        if: steps.signing.outputs.mode != 'release'
+        run: |
+          echo "::warning::Debug build only — no GitHub Release published, so the in-app update link (version.json) will not have an APK until a signed release build runs. Add the 4 signing secrets (see توقيع-نسخة-الإصدار.md)."
