@@ -681,7 +681,7 @@ t('semver parse/compare', () => {
   assert.equal(X.compareSemver('2.2.0', '2.2.0'), 0);
   assert.equal(X.compareSemver('2.2.0', '2.10.0'), -1); /* رقمي مش نصي */
   assert.equal(X.compareSemver('x', '2.2.0'), null);
-  assert.equal(X.APP_VERSION, '2.4.0');
+  assert.equal(X.APP_VERSION, '2.5.0');
 });
 t('cleanUpdateManifest accepts official, rejects tampered', () => {
   const good = { version: '2.3.0', notes: 'جديد',
@@ -1550,6 +1550,21 @@ t('CSV parse + mapping guess + import plan dedup/errors', () => {
   const semi = X.parseCsvText('name;amount\nAhmed;12.50');
   assert.equal(semi[1][1], '12.50');
   assert.equal(X.parseCsvDate('31/02/2026'), '');
+});
+
+/* ---- v2.5: واجهة أهدأ + حجم خط التطبيق ---- */
+t('uiFont cleaned and clamped in settings', () => {
+  const mk = v => X.cleanSettingsRows([{ key: 'prefs', value: { uiFont: v } }])[0].value.uiFont;
+  assert.equal(mk(16), 16); assert.equal(mk(99), 18); assert.equal(mk(3), 14);
+  assert.equal(mk('x'), 15); assert.equal(mk(undefined), 15);
+});
+t('v2.5 declutter markers present, money logic untouched surface', () => {
+  const html = readFileSync(join(here, '..', 'index.html'), 'utf8');
+  assert.ok(html.includes('details class="fold"'));
+  assert.ok(html.includes('تقارير وميزانيات'));
+  assert.ok(html.includes('id="uiFontRange"'));
+  assert.ok(html.includes('overflow-x:clip'));
+  assert.ok(!html.includes('من رسالة موبايل 📩'));
 });
 
 console.log(`\n${passed} tests passed`);

@@ -20,7 +20,7 @@
 }catch(e){document.documentElement.dataset.theme='light';}})();
 </script>
 <!--
-  دفتر — v2.4.0
+  دفتر — v2.5.0
   ملف واحد، بدون build، بدون اعتماديات وقت التشغيل.
   المكتبات مضمّنة:
     Dexie 4.0.8      https://unpkg.com/dexie@4.0.8/dist/dexie.min.js
@@ -855,6 +855,45 @@
     gap:14px;margin-top:12px}
   .memgrid > div{min-width:0}
   .memgrid h3{margin:0 0 8px;font-size:var(--fs-md)}
+
+  /* v2.5: واجهة أهدأ — مساحات أوسع، بلا فيض أفقي، بلاطات موحدة */
+  html,body{overflow-x:clip}
+  *,*::before,*::after{box-sizing:border-box}
+  .main,.card,.kpi,.sec,.item,.crow,.fields>div,.two>div{min-width:0}
+  input,select,textarea{max-width:100%;min-width:0}
+  select{text-overflow:ellipsis}
+  img,svg{max-width:100%}
+  .btn{min-height:44px;justify-content:center;text-align:center}
+  .btn.sm{min-height:40px}
+  .chip,.pill{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .card-head{flex-wrap:wrap}
+  .card-head h2{min-width:0;overflow-wrap:anywhere}
+  .seg{display:flex;gap:6px}
+  .seg button{flex:1 1 0;min-width:0;min-height:44px;white-space:normal;line-height:1.3}
+  .newgrid .btn{width:100%;height:100%;min-height:48px}
+  details.fold{order:3;background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--r-lg);padding:6px 18px 14px;box-shadow:var(--sh-sm)}
+  details.fold>summary{cursor:pointer;font-weight:700;font-size:var(--fs-md);
+    list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px}
+  details.fold>summary::-webkit-details-marker{display:none}
+  details.fold>summary::after{content:'▾';color:var(--text-3);flex:0 0 auto}
+  details.fold[open]>summary::after{content:'▴'}
+  details.fold .foldhint{font-weight:400;font-size:var(--fs-xs);color:var(--text-3)}
+  details.fold>.card{margin-top:12px;box-shadow:none}
+  details.more>summary{cursor:pointer;color:var(--gold-text);font-size:var(--fs-xs);
+    font-weight:600;list-style:none;min-height:32px;display:flex;align-items:center}
+  details.more>summary::-webkit-details-marker{display:none}
+  .muted{line-height:1.75}
+  @media (max-width:700px){
+    .card{padding:16px}
+    .main{gap:14px}
+    .main > section{gap:14px!important}
+    .main > section > details.fold{order:4}
+    details.fold{padding:4px 12px 12px}
+    .kpis{gap:10px}
+    .mobilebar button{min-width:0}
+    .mobilebar button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  }
 </style>
 </head>
 <body>
@@ -904,11 +943,11 @@
           <button class="btn tall" x-show="lockCfg && lockCfg.webauthnCredId && webauthnAvailable"
                   @click="unlockWithWebauthn()">افتح بالبصمة</button>
         </div>
-        <p class="muted" style="margin:16px 0 0;font-size:var(--fs-xs)">
+        <details class="more"><summary>اعرف المزيد</summary><p class="muted" style="margin:16px 0 0;font-size:var(--fs-xs)">
           نسيت الـPIN؟ مفيش استرداد من جوه التطبيق ومفيش تصدير من شاشة القفل —
           الحل الوحيد مسح بيانات التطبيق واستيراد نسخة احتياطية عملتها قبل كده.
           القفل ده شاشة خصوصية: بياناتك على الجهاز مش مشفرة بالـPIN.
-        </p>
+        </p></details>
       </div>
     </div>
   </template>
@@ -1052,7 +1091,7 @@
 
         <!-- v2.3: طقس عودة بعد غياب -->
         <div class="card" x-show="showReturnCard" x-cloak>
-          <div class="card-head"><h2>نرجع على خفيف 🌿</h2>
+          <div class="card-head"><h2>نرجع على خفيف</h2>
             <button class="btn sm ghost" @click="dismissReturn()" aria-label="اقفل كارت العودة">اقفلها</button></div>
           <p class="muted" style="margin:0"
              x-text="'غبت ' + fmtPlain(settings.returnPending ? settings.returnPending.days : 0) + ' يوم — ولا يهمك، دفتر زي ما سبته. مفيش لوم ومفيش أرقام حمرا لازم تتصلح النهاردة. اختار خطوة واحدة خفيفة:'"></p>
@@ -1169,7 +1208,7 @@
             <button class="btn tall ghost" :aria-pressed="focusState.muted" @click="toggleFocusMute()"
                     x-text="focusState.muted ? 'الصوت مقفول' : 'الصوت شغال'"></button>
           </div>
-          <p class="muted" style="margin:10px 0 0">المؤقت بيتحسب بالوقت الحقيقي، فبيفضل صح لو بدّلت تاب أو قفلت ورجعت. الصوت والإشعار عند الانتهاء مش مضمونين لو التطبيق في الخلفية أو الجهاز نايم — لما ترجع هتلاقي الجلسة متسجلة.</p>
+          <details class="more"><summary>اعرف المزيد</summary><p class="muted" style="margin:10px 0 0">المؤقت بيتحسب بالوقت الحقيقي، فبيفضل صح لو بدّلت تاب أو قفلت ورجعت. الصوت والإشعار عند الانتهاء مش مضمونين لو التطبيق في الخلفية أو الجهاز نايم — لما ترجع هتلاقي الجلسة متسجلة.</p></details>
         </div>
 
         <div class="card morning">
@@ -1718,7 +1757,7 @@
 
         <!-- v2.3: لصق رسالة SMS بمراجعة -->
         <div class="card" x-show="moneyView==='all'">
-          <div class="card-head"><h2>من رسالة موبايل 📩</h2>
+          <div class="card-head"><h2>من رسالة موبايل</h2>
             <span class="muted">إنستاباي، فودافون/أورانج/اتصالات كاش، WE Pay، بنوك</span></div>
           <p class="muted" style="margin:0 0 8px">الصق نص رسالة التحويل زي ما وصلك، وهنقراه على جهازك بس (من غير أي صلاحيات) ونوريك اللي فهمناه في شاشة مراجعة — <b>مفيش حاجة بتتحفظ غير لما تأكدها بنفسك</b>. أو شارك الرسالة لدفتر من تطبيق الرسائل لو مثبت كتطبيق.</p>
           <label class="sr-only" for="smsText">نص رسالة التحويل</label>
@@ -1741,7 +1780,7 @@
           <div class="card-head"><h2>الخزّان والمرتب</h2>
             <button class="btn tall" :aria-pressed="reservoir.enabled" @click="toggleReservoir()"
                     x-text="reservoir.enabled ? 'اقفل الخزّان' : 'فعّله'"></button></div>
-          <p class="muted" style="margin:0">للدخل المتقلب: الدخل يدخل حساب «الخزّان»، وانت تطلّع لنفسك مرتب ثابت لحساب المصروف، وكل دفعة تتوزع بنسب على التزاماتك وجمعيتك وتنعيم الدخل والزكاة والمصروف. اختياري ومقفول افتراضيًا — قفله ما بيضيّعش أي بيانات.</p>
+          <details class="more"><summary>اعرف المزيد</summary><p class="muted" style="margin:0">للدخل المتقلب: الدخل يدخل حساب «الخزّان»، وانت تطلّع لنفسك مرتب ثابت لحساب المصروف، وكل دفعة تتوزع بنسب على التزاماتك وجمعيتك وتنعيم الدخل والزكاة والمصروف. اختياري ومقفول افتراضيًا — قفله ما بيضيّعش أي بيانات.</p></details>
           <template x-if="reservoir.enabled">
             <div style="margin-top:12px">
               <div class="fields">
@@ -1783,9 +1822,9 @@
                            @change="setReservoirPct(b, $event.target.value)"></div>
                 </template>
               </div>
-              <p class="muted" style="margin:6px 0 0"
+              <details class="more"><summary>اعرف المزيد</summary><p class="muted" style="margin:6px 0 0"
                  :style="Math.abs(reservoirPctSum() - 100) > 0.01 ? 'color:var(--bad-text)' : ''"
-                 x-text="'مجموع النسب ' + pct(reservoirPctSum()) + (Math.abs(reservoirPctSum() - 100) > 0.01 ? ' — لازم يبقى ١٠٠٪ عشان التوزيع يشتغل' : ' ✓')"></p>
+                 x-text="'مجموع النسب ' + pct(reservoirPctSum()) + (Math.abs(reservoirPctSum() - 100) > 0.01 ? ' — لازم يبقى ١٠٠٪ عشان التوزيع يشتغل' : ' ✓')"></p></details>
               <div class="inline" style="margin-top:10px">
                 <label class="sr-only" for="resAmount">مبلغ دفعة وصلت الخزّان</label>
                 <input id="resAmount" inputmode="decimal" x-model="reservoirAmount"
@@ -1812,7 +1851,7 @@
         <div class="card" x-show="moneyView==='all'" x-cloak>
           <div class="card-head"><h2>اللي جاي عليك</h2>
             <span class="muted" x-text="'كاش الحسابات دلوقتي ' + money(totalCash)"></span></div>
-          <p class="muted" style="margin:0">التزاماتك وديونك عليك وأقساط جمعياتك وزكاتك المستحقة في اللي جاي، مقابل الكاش اللي معاك. المتبقي من غير دخل جاي ولا مصاريف يومية، والمستحق ليك بيبان لوحده عشان لسه ما وصلش.</p>
+          <details class="more"><summary>اعرف المزيد</summary><p class="muted" style="margin:0">التزاماتك وديونك عليك وأقساط جمعياتك وزكاتك المستحقة في اللي جاي، مقابل الكاش اللي معاك. المتبقي من غير دخل جاي ولا مصاريف يومية، والمستحق ليك بيبان لوحده عشان لسه ما وصلش.</p></details>
           <div class="forecastgrid">
             <template x-for="h in forecast.horizons" :key="h.days">
               <div class="kpi">
@@ -2093,7 +2132,7 @@
 
         <!-- v2.3 فجوة ٦: حاسبة تكلفة تقسيط -->
         <div class="card" x-show="moneyView==='all'">
-          <div class="card-head"><h2>قبل ما تقسّط 🧮</h2>
+          <div class="card-head"><h2>قبل ما تقسّط</h2>
             <span class="muted">حاسبة بس — مفيش حاجة بتتحفظ</span></div>
           <p class="muted" style="margin:0 0 8px"
              x-text="'التزاماتك اللي جاية في ٣٠ يوم ' + money(forecast.horizons[0].obligationsMinor) + (commitmentsRatioNow.pct != null ? (' — دي ' + pct(commitmentsRatioNow.pct) + ' من متوسط دخلك الشهري' + (commitmentsRatioNow.warn ? ' ⚠️ فوق النص، خلي بالك من التراكم' : '')) : ' (سجّل دخل كام شهر عشان نحسب نسبتها من دخلك)') + '.'"></p>
@@ -2123,7 +2162,7 @@
               <button class="btn tall" @click="showJarForm ? cancelJarEdit() : openJarForm()"
                       x-text="showJarForm ? 'إلغاء' : '+ حصالة'"></button>
             </span></div>
-          <p class="muted" style="margin:0">الحصّالات وظروف المواسم (رمضان/عيد/مدارس، بتاريخ ميلادي أو هجري تقريبي) حجز جوه حسابك، مش حساب منفصل: الفلوس لسه في رصيد الحساب، بس بنخصم المحجوز من «المتاح فعليًا» عشان ما تصرفهاش مرتين. أو اكتب في الإدخال السريع: «حوشت ٥٠٠ للعربية».</p>
+          <details class="more"><summary>اعرف المزيد</summary><p class="muted" style="margin:0">الحصّالات وظروف المواسم (رمضان/عيد/مدارس، بتاريخ ميلادي أو هجري تقريبي) حجز جوه حسابك، مش حساب منفصل: الفلوس لسه في رصيد الحساب، بس بنخصم المحجوز من «المتاح فعليًا» عشان ما تصرفهاش مرتين. أو اكتب في الإدخال السريع: «حوشت ٥٠٠ للعربية».</p></details>
           <div class="list">
             <template x-for="j in liveJars" :key="j.id">
               <div class="jarrow">
@@ -2202,6 +2241,8 @@
           </template>
         </div>
 
+        <details class="fold" x-show="moneyView==='all'">
+          <summary>تقارير وميزانيات <span class="foldhint">تقرير الشهر والجمعيات</span></summary>
         <!-- تقرير الشهر + ميزانيات التصنيفات -->
         <div class="card b2" x-show="moneyView==='all'">
           <div class="card-head"><h2>تقرير الشهر</h2>
@@ -2428,6 +2469,10 @@
           </template>
         </div>
 
+        </details>
+
+        <details class="fold" x-show="moneyView==='all'">
+          <summary>الذاكرة والذهب <span class="foldhint">نقوط ومستندات وأدوية وقطع ذهب</span></summary>
         <!-- v2.4: الذاكرة — نقوط ومستندات وأدوية (اختيارية) -->
         <div class="card" x-show="moneyView==='all'">
           <div class="card-head"><h2>الذاكرة</h2>
@@ -2572,7 +2617,7 @@
               وده <b>مش استشارة ضريبية</b>. قواعد الضرائب في مصر بتتغير —
               اتأكد من محاسبك قبل أي قرار أو تقديم.
             </div>
-            <p class="muted" style="margin:10px 0">علّم على أي حركة دخل أو مصروف «تدخل السجل الضريبي» من نموذج الحركة، بتصنيف ومرجع مستند لو عندك، وهنا هتلاقي ملخص شهري وسنوي وتصدير CSV للمحاسب. الحركات المدفوعة المتعلمة بس هي اللي بتدخل.</p>
+            <details class="more"><summary>اعرف المزيد</summary><p class="muted" style="margin:10px 0">علّم على أي حركة دخل أو مصروف «تدخل السجل الضريبي» من نموذج الحركة، بتصنيف ومرجع مستند لو عندك، وهنا هتلاقي ملخص شهري وسنوي وتصدير CSV للمحاسب. الحركات المدفوعة المتعلمة بس هي اللي بتدخل.</p></details>
             <div class="fields">
               <div><label for="taxYearSel">السنة</label>
                 <select id="taxYearSel" x-model="taxYear">
@@ -2767,6 +2812,8 @@
             </div>
           </details>
         </div>
+
+        </details>
 
         <div class="card" x-show="moneyView==='all'">
           <div class="card-head"><h2>الحركات</h2>
@@ -3401,7 +3448,7 @@
         <div class="card" id="habitsCard">
           <div class="card-head"><h2>العادات</h2>
             <button class="btn sm" @click="showHabitForm=!showHabitForm" x-text="showHabitForm ? 'إلغاء' : '+ عادة جديدة'"></button></div>
-          <p class="muted" style="margin:0 0 10px">يوم يفوت ما بيهدّش السلسلة لو اللي بعده اتعمل، والحد الأدنى بيتحسب زي الكامل. الهدف الأسبوعي بيظهر «كام من كام» بدل السلسلة. وتقدر تجمّد أي عادة أسبوع (سفر/تعب) من غير ما سلسلتها تتكسر.</p>
+          <details class="more"><summary>اعرف المزيد</summary><p class="muted" style="margin:0 0 10px">يوم يفوت ما بيهدّش السلسلة لو اللي بعده اتعمل، والحد الأدنى بيتحسب زي الكامل. الهدف الأسبوعي بيظهر «كام من كام» بدل السلسلة. وتقدر تجمّد أي عادة أسبوع (سفر/تعب) من غير ما سلسلتها تتكسر.</p></details>
           <p class="muted" x-show="habits.length > 5" style="margin:0 0 10px">عندك عادات نشطة كتير — لو حاسس بزحمة، جمّد أو وقّف واحدة بدل ما تزود. القليل اللي بيكمل أحسن.</p>
           <div class="fields" x-show="showHabitForm" x-cloak>
             <div><label for="habitName">العادة</label>
@@ -3483,7 +3530,7 @@
             <span class="muted" x-show="settings.weekReviewAt" x-text="'آخر مرة ' + shortDate((settings.weekReviewAt||'').slice(0,10))"></span></div>
           <!-- v2.4: مراجعة جمعة مقادة خطوة بخطوة -->
           <div style="margin-bottom:14px">
-            <p class="muted" style="margin:0">مراجعة مقادة في ٧ خطوات خفيفة (هدفها ربع ساعة): وارد، متأخر، فلوس، ديون، أهداف وعادات، أهم ٣، وامتنان. كل خطوة قابلة للتخطي، وتقدر تقفل وتكمل بعدين — المسودة بتتحفظ.</p>
+            <details class="more"><summary>اعرف المزيد</summary><p class="muted" style="margin:0">مراجعة مقادة في ٧ خطوات خفيفة (هدفها ربع ساعة): وارد، متأخر، فلوس، ديون، أهداف وعادات، أهم ٣، وامتنان. كل خطوة قابلة للتخطي، وتقدر تقفل وتكمل بعدين — المسودة بتتحفظ.</p></details>
             <div class="inline" style="margin-top:10px">
               <button class="btn primary tall" x-show="!reviewWizardOpen"
                       @click="startReviewWizard(); syncReviewWizardDrafts()"
@@ -3719,6 +3766,8 @@
         </div>
 
 
+        <details class="fold">
+          <summary>قوالب بداية <span class="foldhint">اختيارية</span></summary>
         <div class="card b2">
           <div class="card-head"><h2>قوالب بداية</h2></div>
           <p class="muted" style="margin:0">أمثلة جاهزة تتعدل وتتحذف: حساب وميزانيات تصنيفات وعادات والتزام شهري كمثال. الضغط على قالب <b>بيضيف</b> الأمثلة فوق بياناتك، مش بيستبدل حاجة.</p>
@@ -3728,6 +3777,8 @@
             <button type="button" class="tplbtn" @click="applyStarterFromSettings('home')"><b>بيت</b><span>حساب بيت، ميزانيات أكل وفواتير، التزام إيجار كمثال</span></button>
           </div>
         </div>
+
+        </details>
 
         <div class="card">
           <div class="card-head"><h2>إعدادات</h2></div>
@@ -3760,6 +3811,11 @@
                 <option value="light">فاتح</option>
                 <option value="dark">غامق</option>
               </select></div>
+            <div><label for="uiFontRange">حجم خط التطبيق: <bdi class="num" x-text="settings.uiFont"></bdi></label>
+              <input id="uiFontRange" type="range" min="14" max="18" step="1"
+                     x-model.number="settings.uiFont" @input="applyUiFont()" @change="saveUiFont()"
+                     aria-label="حجم خط التطبيق">
+              <p class="muted" style="margin:4px 0 0">بيكبّر كلام التطبيق كله على طول وانت بتحرّك.</p></div>
             <div><label for="currencyLabelInput">عملة العرض</label>
               <input id="currencyLabelInput" x-model="currencyDraft" maxlength="20"
                      placeholder="ج.م" @change="saveCurrencyLabel()" @keydown.enter="$event.target.blur()">
@@ -3778,14 +3834,14 @@
           <div class="notifbox">
             <div>
               <b>المشاركة والاختصارات</b>
-              <p class="muted">لو دفتر مثبت كتطبيق (Chrome على أندرويد)، هتلاقيه في قائمة «مشاركة» في التطبيقات التانية: أي نص أو رابط تشاركه بيوصله صندوق الوارد. والضغط المطول على أيقونة دفتر بيوريك اختصارات: مصروف سريع، مهمة، إدخال سريع. على آيفون والمتصفحات التانية المشاركة دي ممكن ما تظهرش.</p>
+              <details class="more"><summary>اعرف المزيد</summary><p class="muted">لو دفتر مثبت كتطبيق (Chrome على أندرويد)، هتلاقيه في قائمة «مشاركة» في التطبيقات التانية: أي نص أو رابط تشاركه بيوصله صندوق الوارد. والضغط المطول على أيقونة دفتر بيوريك اختصارات: مصروف سريع، مهمة، إدخال سريع. على آيفون والمتصفحات التانية المشاركة دي ممكن ما تظهرش.</p></details>
             </div>
           </div>
           <div class="notifbox">
             <div>
               <b>تحديثات التطبيق</b>
               <p class="muted" x-text="'نسختك الحالية ' + appVersionLabel + (lastUpdateCheckLabel ? (' · آخر فحص ' + lastUpdateCheckLabel) : ' · لسه ما اتفحصش')"></p>
-              <p class="muted">دفتر بيتصل بـGitHub مرة في اليوم كحد أقصى عشان يشوف لو فيه إصدار أحدث، وبيقرا ملف إصدار صغير بس. ما بيبعتش بياناتك ولا معرّف جهازك — GitHub بيشوف عنوان الـIP بتاع الاتصال زي أي موقع بتفتحه. الفحص بيتلغي لو مفيش نت، والتطبيق بيشتغل أوفلاين زي ما هو.</p>
+              <details class="more"><summary>اعرف المزيد</summary><p class="muted">دفتر بيتصل بـGitHub مرة في اليوم كحد أقصى عشان يشوف لو فيه إصدار أحدث، وبيقرا ملف إصدار صغير بس. ما بيبعتش بياناتك ولا معرّف جهازك — GitHub بيشوف عنوان الـIP بتاع الاتصال زي أي موقع بتفتحه. الفحص بيتلغي لو مفيش نت، والتطبيق بيشتغل أوفلاين زي ما هو.</p></details>
               <p class="muted" x-show="updateMsg" x-text="updateMsg" aria-live="polite"></p>
               <p class="muted" x-show="updateInfo && updateState==='available'">
                 <a :href="updateInfo ? updateInfo.apkUrl : '#'" target="_blank" rel="noopener noreferrer"
@@ -3798,7 +3854,7 @@
           </div>
           <div class="notifbox" style="display:block">
             <b>قفل PIN / بصمة</b>
-            <p class="muted">قفل اختياري بيطلب PIN (٤–٨ أرقام) عند فتح دفتر وبعد خمول تختاره، وبصمة الجهاز بديل فتح سريع لو متاحة. الـPIN بيتحفظ كبصمة مملّحة بس (PBKDF2) ومش بيطلع في النسخة الاحتياطية.</p>
+            <details class="more"><summary>اعرف المزيد</summary><p class="muted">قفل اختياري بيطلب PIN (٤–٨ أرقام) عند فتح دفتر وبعد خمول تختاره، وبصمة الجهاز بديل فتح سريع لو متاحة. الـPIN بيتحفظ كبصمة مملّحة بس (PBKDF2) ومش بيطلع في النسخة الاحتياطية.</p></details>
             <div class="warnbox">
               <b>اقرا قبل ما تفعّل:</b> ده <b>شاشة خصوصية مش تشفير</b> — بياناتك على الجهاز في قاعدة المتصفح مش مشفرة بالـPIN، والقفل بيمنع الفتح من واجهة التطبيق بس.
               ولو نسيت الـPIN <b>مفيش استرداد ومفيش تصدير من شاشة القفل</b>: الحل الوحيد مسح بيانات التطبيق واستيراد نسخة احتياطية عملتها قبل كده.
@@ -4346,7 +4402,7 @@ const MAX_ICS_BYTES = 5 * 1024 * 1024;
 const MAX_ICS_EVENTS = 2000;
 const MAX_MINOR = 1000000000000;               /* ١٠ مليار جنيه بالقروش — سقف أي مبلغ */
 
-const APP_VERSION = '2.4.0';
+const APP_VERSION = '2.5.0';
 const APP_BUILD = 'v' + APP_VERSION;
 /* ملف الإصدار على GitHub: الفحص بيقراه بس، وما بيبعتش أي بيانات أو معرّفات */
 const UPDATE_MANIFEST_URL =
@@ -7606,7 +7662,7 @@ const optEventStamp = v => {
 
 /* تنقية صفوف الإعدادات: مفاتيح معروفة بس، والباقي بيترمي مش بيتراكم.
    prefs بتتفلتر لحقولها المعروفة ونسبة الزكاة بتتطبيع لرقم. */
-const PREFS_KEYS = ['zakatRate', 'lastBackupAt', 'weekReviewAt', 'digits', 'theme',
+const PREFS_KEYS = ['zakatRate', 'lastBackupAt', 'weekReviewAt', 'digits', 'theme', 'uiFont',
   'dayStartedAt', 'lastZakatAt', 'zakatCoveredUntil', 'notify', 'notified',
   'goldGrams', 'goldPricePerGramMinor', 'hawlStartDate', 'goldKarat', 'starterDone',
   'jars', 'catStyles', 'focusSessions', 'focusState', 'currencyLabel',
@@ -7628,6 +7684,8 @@ const cleanSettingsRows = rows => {
       const rate = parseZakatRate(v.zakatRate);
       v.zakatRate = (rate == null ? 2.5 : rate);
       v.notify = v.notify === true;
+      v.uiFont = (typeof v.uiFont === 'number' && isFinite(v.uiFont))
+        ? Math.min(18, Math.max(14, Math.round(v.uiFont))) : 15;
       /* سجل الإشعارات: معرّف العنصر → يوم آخر إشعار، بسقف وسلامة تواريخ */
       const notified = {};
       if (v.notified && typeof v.notified === 'object' && !Array.isArray(v.notified)) {
@@ -8235,7 +8293,7 @@ function appData() {
     personStatement: null, csvImport: null,
     statementClientId: '', invoiceProjectId: '',
     quickClientChoice: 'create',
-    settings: { zakatRate: 2.5, lastBackupAt: '', weekReviewAt: '', digits: 'latin', theme: 'auto', dayStartedAt: '', lastZakatAt: '', zakatCoveredUntil: '', notify: false, notified: {}, goldGrams: 0, goldPricePerGramMinor: 0, hawlStartDate: '', goldKarat: 24, starterDone: false, jars: [], catStyles: {}, focusSessions: [], focusState: null, currencyLabel: 'ج.م', checklistDismissed: false, updateLastCheckAt: '', updateSnoozeUntil: '', backupRemindSnoozeUntil: '', lastOpenAt: '', returnPending: null, hideOverdueUntil: '', smsRules: {}, dayClose: {}, reservoir: cleanReservoir(null), recon: {},
+    settings: { zakatRate: 2.5, lastBackupAt: '', weekReviewAt: '', digits: 'latin', theme: 'auto', uiFont: 15, dayStartedAt: '', lastZakatAt: '', zakatCoveredUntil: '', notify: false, notified: {}, goldGrams: 0, goldPricePerGramMinor: 0, hawlStartDate: '', goldKarat: 24, starterDone: false, jars: [], catStyles: {}, focusSessions: [], focusState: null, currencyLabel: 'ج.م', checklistDismissed: false, updateLastCheckAt: '', updateSnoozeUntil: '', backupRemindSnoozeUntil: '', lastOpenAt: '', returnPending: null, hideOverdueUntil: '', smsRules: {}, dayClose: {}, reservoir: cleanReservoir(null), recon: {},
       zakatMethod: 'pure24', goldPriceSource: '', goldPriceDate: '',
       goldPieces: [], memoryEnabled: false, nuqut: [], documents: [],
       meds: [], taxRateEstimate: 0, reviewDraft: null,
@@ -8312,7 +8370,7 @@ function appData() {
           if (cleaned) this.settings = Object.assign(this.settings, cleaned.value);
         }
         this.normalizeSettings();
-        this.applyTheme();
+        this.applyTheme(); this.applyUiFont();
         /* v2.4: قفل PIN — بيقفل عند الفتح لو مفعّل (شاشة خصوصية) */
         await this.loadLock();
         if (this.lockOn) {
@@ -8524,7 +8582,7 @@ function appData() {
         const cleaned = cleanSettingsRows([prefs])[0];
         if (cleaned) this.settings = Object.assign({}, this.settings, cleaned.value);
         this.normalizeSettings();
-        this.applyTheme();
+        this.applyTheme(); this.applyUiFont();
       }
       await this.loadProfile();
       await this.reload();
@@ -8680,11 +8738,23 @@ function appData() {
       if (!this._themeBound && window.matchMedia) {
         this._themeBound = true;
         matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-          if (this.settings.theme === 'auto') this.applyTheme();
+          if (this.settings.theme === 'auto') this.applyTheme(); this.applyUiFont();
         });
       }
     },
-    async saveTheme() { this.applyTheme(); await this.savePrefs(); },
+    async saveTheme() { this.applyTheme(); this.applyUiFont(); await this.savePrefs(); },
+    /* v2.5: حجم خط التطبيق — متغير واحد يحرّك سلم الخطوط كله بمعاينة حية */
+    applyUiFont() {
+      const base = Math.min(18, Math.max(14, Math.round(Number(this.settings.uiFont) || 15)));
+      this.settings.uiFont = base;
+      const r = document.documentElement.style, k = base / 15;
+      r.setProperty('--fs-xs', (12.5 * k).toFixed(1) + 'px');
+      r.setProperty('--fs-sm', (13.5 * k).toFixed(1) + 'px');
+      r.setProperty('--fs-md', base + 'px');
+      r.setProperty('--fs-lg', (17.5 * k).toFixed(1) + 'px');
+      r.setProperty('--fs-xl', (22 * k).toFixed(1) + 'px');
+    },
+    async saveUiFont() { this.applyUiFont(); await this.savePrefs(); },
     /* هاش لكل تاب: الريفريش والرجوع والروابط المباشرة بيحافظوا على الشاشة */
     tabFromHash() {
       const map = { today: 'today', agenda: 'agenda', money: 'money', tasks: 'tasks',
@@ -8828,6 +8898,7 @@ function appData() {
         weekReviewAt: this.settings.weekReviewAt,
         digits: this.settings.digits,
         theme: ['auto', 'light', 'dark'].includes(this.settings.theme) ? this.settings.theme : 'auto',
+        uiFont: Math.min(18, Math.max(14, Math.round(Number(this.settings.uiFont) || 15))),
         dayStartedAt: this.settings.dayStartedAt || '',
         lastZakatAt: this.settings.lastZakatAt || '',
         zakatCoveredUntil: this.settings.zakatCoveredUntil || '',
