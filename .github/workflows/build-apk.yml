@@ -1,0 +1,178 @@
+# بناء APK «دفتر» — Capacitor + GitHub Actions
+#
+# التوقيع (شوف توقيع-نسخة-الإصدار.md):
+#   - الأسرار الأربعة موجودة كلها  -> نسخة release موقّعة بمفتاحك.
+#   - ولا واحد موجود              -> نسخة debug للتجربة + تحذير.
+#   - بعضها موجود وبعضها ناقص     -> البناء يفشل ويقول الناقص بالاسم.
+name: Build APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "sw.js"
+      - "manifest.json"
+      - "icons/**"
+      - "capacitor.config.json"
+      - "package.json"
+      - "scripts/**"
+      - ".github/workflows/build-apk.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      # الأيقونات PNG بتتولد من الكود (ملفات ثنائية مش بتترفع يدويًا)
+      - name: Generate icons
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 scripts/generate-icons.py
+
+      - name: Prepare www/
+        run: npm run prepare:www
+
+      - name: Add Android platform (generated in CI, not committed)
+        run: |
+          if [ ! -d android ]; then
+            npx cap add android
+          else
+            echo "android/ already present, keeping it"
+          fi
+
+      - name: Sync web assets into Android
+        run: npx cap sync android
+
+      # دفتر ما بيطلبش صلاحية موقع — لو ظهرت في أي وقت، البناء يقف هنا
+      - name: Guard — no location permission
+        run: |
+          if grep -R "ACCESS_FINE_LOCATION\|ACCESS_COARSE_LOCATION" android/app/src/main/AndroidManifest.xml; then
+            echo "::error::Location permission found in AndroidManifest.xml — Daftar must not request location."
+            exit 1
+          fi
+          echo "OK: no location permission"
+
+      - name: Decide signing mode
+        id: signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          missing=""
+          present=0
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -n "${!name}" ]; then
+              present=$((present + 1))
+            else
+              missing="$missing $name"
+            fi
+          done
+          if [ "$present" -eq 4 ]; then
+            echo "mode=release" >> "$GITHUB_OUTPUT"
+            echo "All 4 signing secrets present — building signed release APK."
+          elif [ "$present" -eq 0 ]; then
+            echo "mode=debug" >> "$GITHUB_OUTPUT"
+            echo "::warning::No signing secrets found — building an unsigned-for-release DEBUG APK for testing only. Add KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD (see توقيع-نسخة-الإصدار.md) to get a signed release."
+          else
+            echo "::error::Partial signing secrets — missing:$missing. Add all 4 secrets or none. See توقيع-نسخة-الإصدار.md."
+            exit 1
+          fi
+
+      - name: Decode and verify keystore
+        if: steps.signing.outputs.mode == 'release'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/daftar-release.keystore"
+          if [ ! -s "$RUNNER_TEMP/daftar-release.keystore" ]; then
+            echo "::error::Decoded keystore is empty — KEYSTORE_BASE64 is probably not valid base64 of the .keystore file."
+            exit 1
+          fi
+          # تحقق بدري: كلمة السر والـalias صح قبل ما نضيّع وقت في البناء
+          if ! keytool -list -keystore "$RUNNER_TEMP/daftar-release.keystore" \
+                -storepass:env KEYSTORE_PASSWORD -alias "$KEY_ALIAS" > /dev/null; then
+            echo "::error::Keystore check failed — KEYSTORE_PASSWORD or KEY_ALIAS does not match the keystore in KEYSTORE_BASE64."
+            exit 1
+          fi
+          echo "Keystore OK (alias '$KEY_ALIAS' found)."
+
+      - name: Patch version (and signing) into build.gradle
+        env:
+          MODE: ${{ steps.signing.outputs.mode }}
+        run: |
+          if [ "$MODE" = "release" ]; then
+            python3 scripts/patch-android.py \
+              --version-code "${{ github.run_number }}" \
+              --version-name "2.0.${{ github.run_number }}" \
+              --signing
+          else
+            python3 scripts/patch-android.py \
+              --version-code "${{ github.run_number }}" \
+              --version-name "2.0.${{ github.run_number }}"
+          fi
+
+      - name: Build release APK (signed)
+        if: steps.signing.outputs.mode == 'release'
+        working-directory: android
+        env:
+          KEYSTORE_PATH: ${{ runner.temp }}/daftar-release.keystore
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew assembleRelease
+
+      - name: Build debug APK (no signing secrets)
+        if: steps.signing.outputs.mode == 'debug'
+        working-directory: android
+        run: ./gradlew assembleDebug
+
+      - name: Collect APK
+        env:
+          MODE: ${{ steps.signing.outputs.mode }}
+        run: |
+          if [ "$MODE" = "release" ]; then
+            src="android/app/build/outputs/apk/release/app-release.apk"
+          else
+            src="android/app/build/outputs/apk/debug/app-debug.apk"
+          fi
+          if [ ! -f "$src" ]; then
+            echo "::error::Expected APK not found at $src"
+            find android/app/build/outputs -name "*.apk" || true
+            exit 1
+          fi
+          dest="daftar-2.0.${{ github.run_number }}-$MODE.apk"
+          cp "$src" "$dest"
+          ls -lh "$dest"
+          echo "APK_NAME=$dest" >> "$GITHUB_ENV"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: daftar-apk-2.0.${{ github.run_number }}-${{ steps.signing.outputs.mode }}
+          path: ${{ env.APK_NAME }}
+          if-no-files-found: error
