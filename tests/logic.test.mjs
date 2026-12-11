@@ -1,0 +1,1555 @@
+/* اختبارات منطق دفتر: بتستخرج الدوال النقية من index.html نفسه
+   (من أول أدوات المساعدة لحد قبل قاعدة البيانات) وبتشغلها في Node.
+   التشغيل: node tests/logic.test.mjs */
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const html = readFileSync(join(here, '..', 'index.html'), 'utf8');
+const start = html.indexOf('<script>/* ================= أدوات مساعدة');
+const end = html.indexOf('/* ================= قاعدة البيانات ================= */');
+assert.ok(start >= 0 && end > start, 'pure section markers found');
+const src = html.slice(start + '<script>'.length, end);
+const ctx = vm.createContext({ console, crypto: globalThis.crypto,
+  btoa: globalThis.btoa, atob: globalThis.atob,
+  TextEncoder, TextDecoder, setTimeout, clearTimeout, URLSearchParams });
+vm.runInContext(src + `
+;globalThis.__x = { toMinor, toLatinDigits, parseNumInput, parseQuick, normAr,
+  zakatBaseMinor, zakatWindow, isIncomeZakatEntry, settlementRemaining,
+  settlementStatus, csvCell, csvSignedMinor, monthTotals, budgetSpentMinor,
+  goldZakat, validateBackupData, sanitizeImportLinks, encryptBackupText,
+  decryptBackupText, planCommitments, commitmentSkippedMonths, MAX_MINOR,
+  nextTaskOccurrence, firstTaskOccurrence, normalizeRepeat, subtaskProgress,
+  resetSubtasks, entryDirection, paymentKindForDirection,
+  appliedPaymentsMinor, receivableOutstandingMinor, debtSummary,
+  subscriptionSummary, cancelledSavingsMinor, nextMonthlyRenewal,
+  isSnoozed, snoozeUntilTomorrow,
+  jarBalanceMinor, jarsEarmarkedMinor, jarMonthlyNeeded, donutSegments,
+  sixMonthBars, calendarGrid, reviewAnalytics, pomodoroElapsed,
+  parseShareParams, nativeNotifPlan, stableNotifId, catStyleFor,
+  cleanCatStyles, cleanSettingsRows, addDaysISO,
+  APP_VERSION, parseSemver, compareSemver, cleanUpdateManifest,
+  updateCheckDue, updateDecision, backupReminderState,
+  obligationsForecast, mergeVoiceTranscript,
+  parseSms, smsFingerprint, smsDuplicate, cleanSmsRules, smsCategoryFor,
+  dailyAllowance, hijriApproxDate, nextHijriApprox, seasonalSuggestion,
+  returnState, mitTasksOf, canAddMit, reconciliation, reconTrust,
+  cleanReservoir, reservoirSuggestion, distributeMinor, reservoirCoverage,
+  pipelineState, followUpLadder, followUpTemplate, clientConcentration,
+  clientLateness, dormantClients, backupTestSummary, bnplCalc, commitmentsRatio,
+  collectionQueue, habitMonthAttendance, computeStreak,
+  ZAKAT_METHODS, zakatMethodOf, nisabForMethod, cleanGoldPieces,
+  goldPieceCalc, goldZakatV2, taskStateOf, isTaskDeferred, isTaskWaiting,
+  isTaskOnHold, isTaskActive, taskReviewDue, taskFollowUpDue,
+  taskWaitingDays, transitionTaskState, REVIEW_STEPS, cleanReviewDraft,
+  reviewWizardStep, reviewWizardProgress, cleanNuqut, nuqutSummary,
+  cleanDocuments, cleanMeds, memoryDueItems, isTaxEntry, taxRegisterRows,
+  taxRegisterSummary, taxRegisterCSV, cleanLockConfig, pinHashB64,
+  verifyPin, constantTimeEqual, pinThrottleDelaySec, pinThrottleState,
+  lockShouldEngage, isValidPin, normalizePin, daysBetween,
+  REMINDER_STEPS, DEFAULT_REMINDER_TEMPLATES, cleanReminderTemplates,
+  renderReminderTemplate, cleanReminderLog, debtReminderQueue,
+  personInsights, PERSON_TAGS, cleanPersonTags, personTagOf,
+  filterGroupsByTag, balanceConfirmText, parseCsvText, guessCsvMapping,
+  parseCsvDate, csvDirectionOf, csvImportPlan };`, ctx);
+const X = ctx.__x;
+
+let passed = 0;
+const t = (name, fn) => { fn(); passed++; console.log('ok -', name); };
+const ta = async (name, fn) => { await fn(); passed++; console.log('ok -', name); };
+
+/* ---- toMinor ---- */
+t('toMinor arabic digits and thousands', () => {
+  assert.equal(X.toMinor('١٬٢٥٠٫٥٠'), 125050);
+  assert.equal(X.toMinor('1.250'), 125000);
+  assert.equal(X.toMinor('12.50'), 1250);
+  assert.equal(X.toMinor('-50'), -5000);
+  assert.equal(X.toMinor(''), 0);
+});
+t('parseNumInput arabic + zero', () => {
+  assert.equal(X.parseNumInput('٥٠'), 50);
+  assert.equal(X.parseNumInput('٠'), 0);
+  assert.ok(Number.isNaN(X.parseNumInput('')));
+});
+
+/* ---- parser: number words ---- */
+const TODAY = '2026-12-11'; /* جمعة */
+t('parser مية وخمسين', () => {
+  const p = X.parseQuick('صرفت مية وخمسين مواصلات', TODAY);
+  assert.equal(p.kind, 'expense'); assert.equal(p.amountMinor, 15000);
+});
+t('parser ألف ونص / نص ألف / خمسة آلاف / ميتين', () => {
+  assert.equal(X.parseQuick('قبضت ألف ونص من أحمد', TODAY).amountMinor, 150000);
+  assert.equal(X.parseQuick('صرفت نص ألف أكل', TODAY).amountMinor, 50000);
+  assert.equal(X.parseQuick('قبضت خمسة آلاف', TODAY).amountMinor, 500000);
+  assert.equal(X.parseQuick('صرفت ميتين جنيه', TODAY).amountMinor, 20000);
+  assert.equal(X.parseQuick('دخلت تلتمية', TODAY).kind, 'income');
+  assert.equal(X.parseQuick('دخلت تلتمية', TODAY).amountMinor, 30000);
+  assert.equal(X.parseQuick('جالي ستين جنيه', TODAY).amountMinor, 6000);
+});
+t('parser الأسبوع الجاي / الشهر الجاي / كمان أسبوع', () => {
+  assert.equal(X.parseQuick('مهمة أراجع الحسابات الأسبوع الجاي', TODAY).dateISO, '2026-12-18');
+  assert.equal(X.parseQuick('مهمة أراجع الحسابات الشهر الجاي', TODAY).dateISO, '2027-01-11');
+  assert.equal(X.parseQuick('فكرني أكلم العميل كمان أسبوع', TODAY).dateISO, '2026-12-18');
+  assert.equal(X.parseQuick('فكرني أكلم العميل كمان شهر', TODAY).dateISO, '2027-01-11');
+});
+t('parser أول الشهر / آخر الشهر', () => {
+  assert.equal(X.parseQuick('هدفع ٥٠٠٠ الإيجار أول الشهر', TODAY).dateISO, '2027-01-01');
+  assert.equal(X.parseQuick('مهمة جرد آخر الشهر', TODAY).dateISO, '2026-12-31');
+});
+t('parser كل جمعة repeat + title clean', () => {
+  const p = X.parseQuick('مهمة مراجعة كل جمعة', TODAY);
+  assert.equal(p.kind, 'task');
+  assert.deepEqual({ ...p.repeat }, { freq: 'weekly', weekday: 5 });
+  assert.equal(p.dateISO, TODAY); /* النهاردة جمعة */
+  assert.ok(!p.title.includes('جمعة'));
+});
+t('parser كل شهر commitment monthly', () => {
+  const p = X.parseQuick('إيجار ٥٠٠٠ كل شهر', TODAY);
+  assert.equal(p.kind, 'commitment'); assert.equal(p.recurrence, 'monthly');
+  assert.equal(p.amountMinor, 500000);
+  const p2 = X.parseQuick('عليا ٣٠٠ نت كل أول شهر', TODAY);
+  assert.equal(p2.recurrence, 'monthly'); assert.equal(p2.dateISO, '2027-01-01');
+});
+t('parser كل يوم / كل يومين task repeat', () => {
+  assert.deepEqual({ ...X.parseQuick('مهمة قراءة كل يوم', TODAY).repeat }, { freq: 'daily' });
+  assert.deepEqual({ ...X.parseQuick('مهمة رياضة كل يومين', TODAY).repeat },
+    { freq: 'daily', interval: 2 });
+});
+t('parser client name 4 words', () => {
+  const p = X.parseQuick('ليا عند أحمد محمد علي حسن ٥٠٠', TODAY);
+  assert.equal(p.kind, 'receivable');
+  assert.equal(p.clientName, 'أحمد محمد علي حسن');
+  assert.equal(p.amountMinor, 50000);
+});
+t('parser strips الجاية from title', () => {
+  const p = X.parseQuick('مهمة اجتماع الجمعة الجاية', TODAY);
+  assert.ok(!p.title.includes('الجاية'));
+  assert.equal(p.dateISO, '2026-12-18');
+});
+t('parser past explicit date rolls year', () => {
+  assert.equal(X.parseQuick('مهمة تجديد 12/1', TODAY).dateISO, '2027-01-12');
+  assert.equal(X.parseQuick('مهمة تجديد 20/12', TODAY).dateISO, '2026-12-20');
+});
+t('parser numeric beats small word', () => {
+  const p = X.parseQuick('اشتريت خمسة كتب بـ٢٠٠', TODAY);
+  assert.equal(p.amountMinor, 20000);
+});
+
+/* ---- zakat window ---- */
+const zak = (id, date, createdAt, extra = {}) => ({ id, kind: 'sadaqah',
+  status: 'suggested', date, createdAt, zakatKind: 'income',
+  zakatCoveredUntil: date, note: 'زكاة مستحقة عن دخل لحد ' + date, ...extra });
+const inc = (id, date, createdAt, amountMinor) => ({ id, kind: 'income',
+  status: 'paid', date, createdAt, amountMinor });
+t('zakat window reopens after deleting last zakat', () => {
+  const entries = [inc('i1', '2026-12-01', '2026-12-01T10:00:00Z', 100000),
+    zak('z1', '2026-12-05', '2026-12-05T10:00:00Z')];
+  let w = X.zakatWindow(entries);
+  assert.equal(w.coveredUntil, '2026-12-05');
+  assert.equal(X.zakatBaseMinor(entries, w.coveredUntil, w.lastZakatAt, TODAY), 0);
+  w = X.zakatWindow(entries.filter(e => e.id !== 'z1'));
+  assert.equal(w.found, false);
+  assert.equal(X.zakatBaseMinor(entries, w.coveredUntil, w.lastZakatAt, TODAY), 100000);
+});
+t('zakat backdated income recorded after zakat enters base', () => {
+  const entries = [zak('z1', '2026-12-05', '2026-12-05T10:00:00Z'),
+    inc('i-old', '2026-11-20', '2026-12-01T10:00:00Z', 50000),
+    inc('i-back', '2026-11-25', '2026-12-09T10:00:00Z', 70000),
+    inc('i-same', '2026-12-05', '2026-12-05T12:00:00Z', 30000)];
+  const w = X.zakatWindow(entries);
+  assert.equal(X.zakatBaseMinor(entries, w.coveredUntil, w.lastZakatAt, TODAY), 100000);
+});
+t('gold zakat entry does not close income window', () => {
+  const g = { id: 'g', kind: 'sadaqah', status: 'suggested', date: TODAY,
+    createdAt: TODAY + 'T10:00:00Z', zakatKind: 'gold', note: 'زكاة ذهب عن حول' };
+  assert.equal(X.zakatWindow([g]).found, false);
+});
+
+/* ---- settlement ---- */
+t('settlement remaining/status honest after write-off', () => {
+  assert.equal(X.settlementRemaining(100000, 40000, 60000), 0);
+  assert.equal(X.settlementStatus(100000, 40000, 60000), 'paid');
+  /* دفعة اتحذفت: الشطب الجزئي ما بيجمّدش الحالة */
+  assert.equal(X.settlementRemaining(100000, 0, 60000), 40000);
+  assert.equal(X.settlementStatus(100000, 0, 60000), 'due');
+});
+
+/* ---- month totals future exclusion ---- */
+t('monthTotals/budget exclude future-dated paid', () => {
+  const entries = [
+    { kind: 'income', status: 'paid', date: '2026-12-20', amountMinor: 90000 },
+    { kind: 'income', status: 'paid', date: '2026-12-10', amountMinor: 10000 },
+    { kind: 'expense', status: 'paid', date: '2026-12-25', amountMinor: 5000, category: 'أكل' },
+    { kind: 'expense', status: 'paid', date: '2026-12-09', amountMinor: 3000, category: 'أكل' }];
+  const mt = X.monthTotals(entries, '2026-12', TODAY);
+  assert.equal(mt.incomeMinor, 10000); assert.equal(mt.expenseMinor, 3000);
+  assert.equal(X.budgetSpentMinor(entries, 'أكل', '2026-12', TODAY), 3000);
+});
+
+/* ---- gold ---- */
+t('gold karat nisab on pure grams + needPrice + rate', () => {
+  const noPrice = X.goldZakat({ goldGrams: 100, goldKarat: 21,
+    goldPricePerGramMinor: 0, hawlStartDate: '2025-01-01', today: TODAY });
+  assert.equal(noPrice.aboveNisab, true); assert.equal(noPrice.needPrice, true);
+  assert.equal(noPrice.zakatMinor, 0);
+  const under = X.goldZakat({ goldGrams: 90, goldKarat: 18,
+    goldPricePerGramMinor: 300000, hawlStartDate: '2025-01-01', today: TODAY });
+  assert.equal(under.aboveNisab, false); /* 67.5 صافي */
+  const due = X.goldZakat({ goldGrams: 100, goldKarat: 24,
+    goldPricePerGramMinor: 100000, hawlStartDate: '2025-01-01', today: TODAY,
+    zakatRate: 5 });
+  assert.equal(due.zakatMinor, Math.round(100 * 100000 * 0.05));
+});
+
+/* ---- csv ---- */
+t('csvCell formula guard + signed amounts', () => {
+  assert.equal(X.csvCell('=SUM(A1)'), '"\'=SUM(A1)"');
+  assert.equal(X.csvCell('  +cmd'), '"\'  +cmd"');
+  assert.equal(X.csvCell('\n@x'), '"\'\n@x"');
+  assert.equal(X.csvCell('-123.45'), '"-123.45"');
+  assert.equal(X.csvSignedMinor({ kind: 'expense', amountMinor: 500 }), -500);
+  assert.equal(X.csvSignedMinor({ kind: 'commitment', amountMinor: 500 }), -500);
+  assert.equal(X.csvSignedMinor({ kind: 'income', amountMinor: 500 }), 500);
+  assert.equal(X.csvSignedMinor({ kind: 'receivable', amountMinor: 500 }), 500);
+  assert.equal(X.csvSignedMinor({ kind: 'transfer', amountMinor: 500 }), 0);
+});
+
+/* ---- commitments backfill ---- */
+t('planCommitments backfills up to 12 months + skipped count', () => {
+  const tpl = { id: 't1', kind: 'commitment', recurrence: 'monthly',
+    status: 'due', amountMinor: 1000, dueDate: '2025-01-15', date: '2025-01-15' };
+  const planned = X.planCommitments([tpl], TODAY);
+  assert.equal(planned.length, 12);
+  assert.ok(X.commitmentSkippedMonths([tpl], TODAY) > 0);
+});
+
+/* ---- backup validation ---- */
+const goodPayload = () => ({ app: 'life-os', schemaVersion: 2, data: {
+  clients: [{ id: 'c1', name: 'أحمد', contact: '0100', note: '' }],
+  projects: [{ id: 'p1', clientId: 'c1', name: 'موقع', valueMinor: 100000,
+    status: 'شغال', waitingFor: '', nextStep: 'تسليم' }],
+  tasks: [{ id: 't1', title: 'مهمة', status: 'open', estimateMin: 30,
+    repeat: { freq: 'weekly', weekday: 5 } }],
+  entries: [{ id: 'e1', kind: 'income', status: 'paid', amountMinor: 50000,
+    date: '2026-12-01', accountId: 'a1', clientId: 'c1', projectId: 'p1',
+    note: 'دفعة', currency: 'ج.م', charityType: 'زكاة', writeOffMinor: 0 }],
+  accounts: [{ id: 'a1', name: 'كاش', openingMinor: 0 }],
+  events: [{ id: 'ev1', title: 'ميتنج', start: '2026-12-12T10:00',
+    end: '2026-12-12T11:00', location: 'المكتب', type: 'ميتنج', uid: 'u1' }],
+  inbox: [], goals: [{ id: 'g1', title: 'هدف', target: 100, current: 10,
+    measure: 'جنيه', status: 'نشط' }],
+  learning: [{ id: 'l1', topic: 'صيني', source: 'كورس', url: 'https://x',
+    progress: 40, state: 'شغال' }],
+  settings: [{ key: 'prefs', value: { zakatRate: 2.5 } },
+    { key: 'review:2026-12-11', value: { achievement: 'خلصت', problem: '',
+      next: 'أكمل', incomeWeek: 1000 } }],
+  dailyNotes: [{ id: '2026-12-11', date: '2026-12-11', successLine: 'يوم حلو' }],
+  habits: [], habitLogs: [],
+  gam3eyas: [{ id: 'gm1', name: 'جمعية', amountMinor: 100000, members: 10,
+    startMonth: '2026-01', myTurnMonth: '2026-06', paidMonths: ['2026-01', '2026-02'],
+    linkMoney: true }],
+  budgets: [{ id: 'b1', category: 'أكل', limitMinor: 300000 }] } });
+t('validateBackup accepts good payload', () => {
+  assert.equal(X.validateBackupData(goodPayload()), '');
+});
+t('validateBackup rejects bad cases', () => {
+  const bad = (mutate, label) => {
+    const p = goodPayload(); mutate(p);
+    assert.notEqual(X.validateBackupData(p), '', label);
+  };
+  bad(p => { p.data.entries[0].note = 42; }, 'entry note type');
+  bad(p => { p.data.entries[0].note = 'x'.repeat(5000); }, 'entry note length');
+  bad(p => { p.data.entries[0].writeOffMinor = 999999; }, 'writeOff > amount');
+  bad(p => { p.data.entries[0].linkId = 'e1'; }, 'self link');
+  bad(p => { p.data.entries[0].templateId = 'e1'; }, 'self template');
+  bad(p => { p.data.clients[0].contact = {}; }, 'client contact type');
+  bad(p => { p.data.projects[0].waitingFor = 5; }, 'project waitingFor');
+  bad(p => { p.data.events[0].end = '2026-12-11T09:00'; }, 'event end<start');
+  bad(p => { p.data.events[0].uid = 7; }, 'event uid type');
+  bad(p => { p.data.goals[0].target = -1; }, 'goal target negative');
+  bad(p => { p.data.learning[0].progress = 140; }, 'learning progress');
+  bad(p => { p.data.dailyNotes[0].successLine = 3; }, 'daily successLine');
+  bad(p => { p.data.settings[1].value.achievement = 'x'.repeat(3000); }, 'review length');
+  bad(p => { p.data.gam3eyas[0].myTurnMonth = '2027-06'; }, 'gam3eya turn out of range');
+  bad(p => { p.data.gam3eyas[0].paidMonths = ['2027-01']; }, 'gam3eya paid out of range');
+  bad(p => { p.data.entries[0].accountId = 'ghost'; }, 'dangling account link');
+});
+t('sanitizeImportLinks revives referenced deleted + nulls dead links', () => {
+  const p = goodPayload();
+  p.data.accounts[0].deletedAt = '2026-12-01T00:00:00Z';
+  p.data.tasks[0].goalId = 'g1';
+  p.data.goals[0].deletedAt = '2026-12-01T00:00:00Z';
+  const res = X.sanitizeImportLinks(p.data);
+  assert.equal(p.data.accounts[0].deletedAt, null);
+  assert.equal(res.revived, 1);
+  assert.equal(p.data.tasks[0].goalId, '');
+  assert.equal(res.nulled, 1);
+});
+
+/* ---- encryption envelope ---- */
+await ta('encryption envelope v1 roundtrip + legacy decrypt', async () => {
+  const sealed = await X.encryptBackupText('{"hello":"دفتر"}', 'secret-123');
+  assert.equal(sealed.v, 1);
+  assert.equal(sealed.kdf.iterations, 210000);
+  assert.equal(await X.decryptBackupText(sealed, 'secret-123'), '{"hello":"دفتر"}');
+  const legacy = { app: 'life-os', encrypted: true,
+    salt: sealed.salt, iv: sealed.iv, data: sealed.data };
+  assert.equal(await X.decryptBackupText(legacy, 'secret-123'), '{"hello":"دفتر"}');
+  await assert.rejects(() => X.decryptBackupText(sealed, 'wrong-pass'));
+});
+
+/* ---- Phase 2A: recurring tasks ---- */
+t('next occurrence daily / every 2 / every N skip missed', () => {
+  assert.equal(X.nextTaskOccurrence({ freq: 'daily' }, TODAY, TODAY), '2026-12-12');
+  /* متأخرة ٣ أيام: بتتخطى اللي فات، مفيش تراكم */
+  assert.equal(X.nextTaskOccurrence({ freq: 'daily' }, '2026-12-08', TODAY), '2026-12-12');
+  assert.equal(X.nextTaskOccurrence({ freq: 'daily', interval: 2 }, '2026-12-08', TODAY), '2026-12-12');
+  assert.equal(X.nextTaskOccurrence({ freq: 'daily', interval: 3 }, TODAY, TODAY), '2026-12-14');
+  /* إتمام بدري: اللي بعد الاستحقاق نفسه مش بكرة */
+  assert.equal(X.nextTaskOccurrence({ freq: 'daily' }, '2026-12-20', TODAY), '2026-12-21');
+});
+t('next occurrence weekly weekday skip missed + early', () => {
+  /* النهاردة جمعة؛ مهمة كل جمعة استحقاقها النهاردة -> الجمعة الجاية */
+  assert.equal(X.nextTaskOccurrence({ freq: 'weekly', weekday: 5 }, TODAY, TODAY), '2026-12-18');
+  /* متأخرة ٣ أسابيع واتعملت النهاردة (جمعة) -> الجمعة الجاية بس */
+  assert.equal(X.nextTaskOccurrence({ freq: 'weekly', weekday: 5 }, '2026-11-20', TODAY), '2026-12-18');
+  /* كل جمعة واتعملت الاتنين قبل معادها -> الجمعة اللي بعد الاستحقاق */
+  assert.equal(X.nextTaskOccurrence({ freq: 'weekly', weekday: 5 }, '2026-12-18', '2026-12-14'), '2026-12-25');
+  assert.equal(X.firstTaskOccurrence({ freq: 'weekly', weekday: 5 }, TODAY), TODAY);
+  assert.equal(X.firstTaskOccurrence({ freq: 'weekly', weekday: 6 }, TODAY), '2026-12-12');
+});
+t('next occurrence monthly clamp 31 -> Feb 28/29 no drift', () => {
+  assert.equal(X.nextTaskOccurrence({ freq: 'monthly', day: 31 }, '2027-01-31', '2027-01-31'), '2027-02-28');
+  assert.equal(X.nextTaskOccurrence({ freq: 'monthly', day: 31 }, '2028-01-31', '2028-01-31'), '2028-02-29');
+  /* بعد فبراير المقصوص بيرجع ٣١ مارس (اليوم الأصلي محفوظ) */
+  assert.equal(X.nextTaskOccurrence({ freq: 'monthly', day: 31 }, '2027-02-28', '2027-02-28'), '2027-03-31');
+  assert.equal(X.nextTaskOccurrence({ freq: 'monthly', day: 1 }, '2026-12-01', TODAY), '2027-01-01');
+  /* متأخرة شهور: أول مرة جاية بس */
+  assert.equal(X.nextTaskOccurrence({ freq: 'monthly', day: 15 }, '2026-09-15', TODAY), '2026-12-15');
+  assert.equal(X.firstTaskOccurrence({ freq: 'monthly', day: 31 }, '2027-02-10'), '2027-02-28');
+  assert.equal(X.nextTaskOccurrence(null, TODAY, TODAY), '');
+  assert.equal(X.normalizeRepeat({ freq: 'yearly' }), null);
+});
+t('parser كل ٣ أيام + subtask progress/reset', () => {
+  assert.deepEqual({ ...X.parseQuick('مهمة رياضة كل 3 أيام', TODAY).repeat },
+    { freq: 'daily', interval: 3 });
+  const subs = [{ id: '1', title: 'أ', done: true }, { id: '2', title: 'ب', done: false },
+    { id: '3', title: 'ج', done: true }, { id: '4', title: 'د', done: false },
+    { id: '5', title: 'هـ', done: false }];
+  assert.deepEqual({ ...X.subtaskProgress(subs) }, { done: 2, total: 5, pct: 40 });
+  assert.ok(X.resetSubtasks(subs).every(x => !x.done));
+  assert.deepEqual({ ...X.subtaskProgress(null) }, { done: 0, total: 0, pct: 0 });
+});
+
+/* ---- Phase 2A: debt direction ---- */
+t('parser عليّ لأحمد / مديون لأحمد = out, ليا عند = in', () => {
+  const a = X.parseQuick('عليّ لأحمد 500', TODAY);
+  assert.equal(a.kind, 'receivable'); assert.equal(a.direction, 'out');
+  assert.equal(a.clientName, 'أحمد'); assert.equal(a.amountMinor, 50000);
+  const b = X.parseQuick('مديون لأحمد 500', TODAY);
+  assert.equal(b.direction, 'out'); assert.equal(b.clientName, 'أحمد');
+  const c = X.parseQuick('عليا 500 لأحمد محمد', TODAY);
+  assert.equal(c.direction, 'out'); assert.equal(c.clientName, 'أحمد محمد');
+  const d = X.parseQuick('ليا عند أحمد 500', TODAY);
+  assert.equal(d.direction, 'in'); assert.equal(d.clientName, 'أحمد');
+});
+t('settlement direction out: expense payments settle payable', () => {
+  assert.equal(X.paymentKindForDirection('out'), 'expense');
+  assert.equal(X.paymentKindForDirection('in'), 'income');
+  assert.equal(X.entryDirection({}), 'in'); /* بيانات قديمة */
+  const payable = { id: 'r1', kind: 'receivable', direction: 'out',
+    status: 'due', amountMinor: 50000, writeOffMinor: 0 };
+  const entries = [payable,
+    { id: 'p1', kind: 'expense', status: 'paid', linkId: 'r1', amountMinor: 20000, date: TODAY },
+    { id: 'p2', kind: 'income', status: 'paid', linkId: 'r1', amountMinor: 99900, date: TODAY },
+    { id: 'p3', kind: 'expense', status: 'paid', linkId: 'r1', amountMinor: 5000, date: '2027-01-01' }];
+  /* الدخل المرتبط والمستقبلي ما بيسوّوش دين عليّ */
+  assert.equal(X.appliedPaymentsMinor(entries, payable, TODAY), 20000);
+  assert.equal(X.receivableOutstandingMinor(payable, 20000), 30000);
+  assert.equal(X.csvSignedMinor(payable), -50000);
+  assert.equal(X.csvSignedMinor({ kind: 'receivable', amountMinor: 500 }), 500);
+});
+t('debtSummary groups by person, net + overdue', () => {
+  const entries = [
+    { id: 'a', kind: 'receivable', direction: 'in', status: 'due',
+      amountMinor: 100000, personName: 'أحمد', dueDate: '2026-12-01' },
+    { id: 'b', kind: 'receivable', direction: 'out', status: 'due',
+      amountMinor: 40000, personName: 'أحمد', dueDate: '2026-12-20' },
+    { id: 'c', kind: 'receivable', status: 'due', amountMinor: 30000,
+      personName: 'سارة', dueDate: '2026-12-20' },
+    { id: 'd', kind: 'receivable', direction: 'out', status: 'paid',
+      amountMinor: 10000, personName: 'سارة', dueDate: '2026-12-01' }];
+  const sum = X.debtSummary(entries, { a: 25000, d: 10000 }, null, TODAY);
+  assert.equal(sum.inMinor, 105000);   /* 750 + 300 */
+  assert.equal(sum.outMinor, 40000);
+  assert.equal(sum.netMinor, 65000);
+  assert.equal(sum.groups[0].person, 'أحمد');  /* المتأخر الأول */
+  assert.equal(sum.groups[0].overdueMinor, 75000);
+  assert.equal(sum.groups[0].netMinor, 35000);
+});
+
+/* ---- Phase 2A: subscriptions + snooze ---- */
+t('parser اشتراك نتفليكس كل شهر; دفعت اشتراك = expense', () => {
+  const p = X.parseQuick('اشتراك نتفليكس 200 كل شهر', TODAY);
+  assert.equal(p.kind, 'commitment'); assert.equal(p.subscription, true);
+  assert.equal(p.recurrence, 'monthly'); assert.equal(p.title, 'نتفليكس');
+  assert.equal(p.amountMinor, 20000);
+  const paid = X.parseQuick('دفعت اشتراك نتفليكس 200', TODAY);
+  assert.equal(paid.kind, 'expense'); assert.equal(paid.subscription, false);
+});
+t('subscription totals, renewal clamp, cancelled savings, stale', () => {
+  const tpl = (id, amountMinor, extra = {}) => ({ id, kind: 'commitment',
+    recurrence: 'monthly', subscription: true, status: 'due', amountMinor,
+    note: id, dueDate: '2026-01-31', date: '2026-01-31', ...extra });
+  const entries = [tpl('netflix', 20000, { lastUsedAt: TODAY }),
+    tpl('gym', 50000, { lastUsedAt: '2026-10-01' }),
+    tpl('old', 30000, { status: 'void', cancelledAt: '2026-09-15' }),
+    { id: 'rent', kind: 'commitment', recurrence: 'monthly', status: 'due',
+      amountMinor: 99900, dueDate: '2026-12-01' }];
+  const sum = X.subscriptionSummary(entries, TODAY);
+  assert.equal(sum.monthlyMinor, 70000);
+  assert.equal(sum.yearlyMinor, 840000);
+  assert.equal(sum.count, 2);
+  /* اتلغى سبتمبر، النهاردة ديسمبر: ٣ شهور × ٣٠٠ */
+  assert.equal(sum.savedMinor, 90000);
+  assert.equal(X.cancelledSavingsMinor(entries[2], '2026-09-20'), 0);
+  assert.equal(X.nextMonthlyRenewal('2026-01-31', '2027-02-10'), '2027-02-28');
+  assert.equal(sum.active.find(i => i.entry.id === 'gym').stale, true);
+  assert.equal(sum.active.find(i => i.entry.id === 'netflix').stale, false);
+});
+t('snooze visibility: hidden until tomorrow', () => {
+  const until = X.snoozeUntilTomorrow(TODAY);
+  assert.equal(until, '2026-12-12');
+  assert.equal(X.isSnoozed({ snoozedUntil: until }, TODAY), true);
+  assert.equal(X.isSnoozed({ snoozedUntil: until }, '2026-12-12'), false);
+  assert.equal(X.isSnoozed({ snoozedUntil: '' }, TODAY), false);
+  assert.equal(X.isSnoozed({}, TODAY), false);
+});
+t('validateBackup Phase 2A fields + old payload still ok', () => {
+  const p = goodPayload();
+  p.data.tasks[0].subtasks = [{ id: 's1', title: 'خطوة', done: true }];
+  p.data.tasks[0].doneLog = [{ at: '2026-12-11T10:00:00Z', dueDate: TODAY }];
+  p.data.tasks[0].doneCount = 3;
+  p.data.tasks[0].snoozedUntil = '2026-12-12';
+  p.data.entries.push({ id: 'e2', kind: 'receivable', direction: 'out',
+    status: 'due', amountMinor: 50000, date: TODAY, accountId: 'a1',
+    personName: 'أحمد', snoozedUntil: '2026-12-12', note: 'عليّ لأحمد' });
+  p.data.entries.push({ id: 'e3', kind: 'commitment', recurrence: 'monthly',
+    subscription: true, status: 'void', amountMinor: 20000, date: TODAY,
+    dueDate: TODAY, accountId: 'a1', lastUsedAt: '2026-11-01',
+    cancelledAt: '2026-12-01', note: 'نتفليكس' });
+  assert.equal(X.validateBackupData(p), '');
+  const bad = (mutate, label) => {
+    const q = goodPayload(); mutate(q);
+    assert.notEqual(X.validateBackupData(q), '', label);
+  };
+  bad(q => { q.data.entries[0].direction = 'sideways'; }, 'bad direction');
+  bad(q => { q.data.entries[0].subscription = 'yes'; }, 'bad subscription');
+  bad(q => { q.data.entries[0].snoozedUntil = '2026-02-30'; }, 'bad snooze date');
+  bad(q => { q.data.tasks[0].subtasks = [{ id: 's', title: 5 }]; }, 'bad subtask');
+  bad(q => { q.data.tasks[0].doneLog = [{ at: 'مش تاريخ' }]; }, 'bad doneLog');
+  bad(q => { q.data.tasks[0].doneCount = -1; }, 'bad doneCount');
+});
+
+
+/* ---- Phase 2B: حصّالات ---- */
+t('jar balance/earmark: in-out, future excluded, clamp per jar', () => {
+  const jars = [
+    { id: 'j1', name: 'العربية', goalMinor: 1000000, targetDate: '2027-06-11', accountId: 'a1' },
+    { id: 'j2', name: 'السفر', goalMinor: 0, accountId: 'a1' },
+    { id: 'j3', name: 'محذوفة', goalMinor: 0, deletedAt: '2026-12-01T00:00:00Z' }];
+  const entries = [
+    { jarId: 'j1', jarDir: 'in', status: 'paid', date: '2026-12-01', amountMinor: 50000 },
+    { jarId: 'j1', jarDir: 'in', status: 'paid', date: '2026-12-20', amountMinor: 99900 },
+    { jarId: 'j1', jarDir: 'out', status: 'paid', date: '2026-12-05', amountMinor: 20000 },
+    { jarId: 'j1', jarDir: 'in', status: 'due', date: '2026-12-05', amountMinor: 70000 },
+    { jarId: 'j2', jarDir: 'out', status: 'paid', date: '2026-12-05', amountMinor: 30000 },
+    { jarId: 'j3', jarDir: 'in', status: 'paid', date: '2026-12-05', amountMinor: 40000 }];
+  assert.equal(X.jarBalanceMinor(entries, 'j1', TODAY), 30000);
+  /* j2 سالبة بتتقف عند صفر، والمحذوفة بره الحساب */
+  assert.equal(X.jarsEarmarkedMinor(jars, entries, TODAY), 30000);
+});
+t('jar monthly needed: ontrack/done/overdue/nodate', () => {
+  const jar = { goalMinor: 600000, targetDate: '2027-06-11' };
+  const need = X.jarMonthlyNeeded(jar, 0, TODAY);
+  assert.equal(need.state, 'ontrack'); assert.equal(need.months, 6);
+  assert.equal(need.monthlyMinor, 100000);
+  assert.equal(X.jarMonthlyNeeded(jar, 600000, TODAY).state, 'done');
+  assert.equal(X.jarMonthlyNeeded(jar, 100000, '2027-07-01').state, 'overdue');
+  assert.equal(X.jarMonthlyNeeded({ goalMinor: 1000 }, 0, TODAY).state, 'nodate');
+  assert.equal(X.jarMonthlyNeeded({ goalMinor: 0 }, 0, TODAY).state, 'nogoal');
+});
+t('parser حوشت للعربية / سحبت من حصالة', () => {
+  const a = X.parseQuick('حوشت 500 للعربية', TODAY);
+  assert.equal(a.kind, 'jar'); assert.equal(a.jarName, 'العربية');
+  assert.equal(a.jarDir, 'in'); assert.equal(a.amountMinor, 50000);
+  const b = X.parseQuick('حوشت خمسمية في حصالة السفر', TODAY);
+  assert.equal(b.jarName, 'السفر'); assert.equal(b.amountMinor, 50000);
+  const c = X.parseQuick('سحبت 200 من حصالة العربية', TODAY);
+  assert.equal(c.kind, 'jar'); assert.equal(c.jarDir, 'out');
+  assert.equal(c.jarName, 'العربية'); assert.equal(c.amountMinor, 20000);
+  /* سحب عادي من غير حصالة مش تحويش */
+  assert.notEqual((X.parseQuick('سحبت 200 من البنك', TODAY) || {}).kind, 'jar');
+});
+
+/* ---- Phase 2B: رسوم وألوان ---- */
+t('donut segments sum + colors; six month bars', () => {
+  const byCat = [{ category: 'أكل', minor: 75000 }, { category: 'مواصلات', minor: 25000 }];
+  const segs = X.donutSegments(byCat, { 'أكل': { color: '#2f7d4f', icon: '☕' } });
+  assert.equal(segs.length, 2);
+  assert.equal(Math.round(segs[0].pct), 75);
+  assert.equal(segs[0].color, '#2f7d4f'); assert.equal(segs[0].icon, '☕');
+  assert.ok(Math.abs(segs[1].offset + 75) < 0.001);
+  assert.equal(X.donutSegments([], {}).length, 0);
+  const entries = [
+    { kind: 'income', status: 'paid', date: '2026-12-01', amountMinor: 100000 },
+    { kind: 'expense', status: 'paid', date: '2026-12-02', amountMinor: 50000, category: 'أكل' },
+    { kind: 'income', status: 'paid', date: '2026-07-15', amountMinor: 200000 },
+    { kind: 'expense', status: 'paid', date: '2026-12-20', amountMinor: 99900, category: 'أكل' }];
+  const bars = X.sixMonthBars(entries, '2026-12', TODAY);
+  assert.equal(bars.length, 6);
+  assert.equal(bars[0].month, '2026-07'); assert.equal(bars[0].incomeMinor, 200000);
+  assert.equal(bars[0].incomePct, 100);
+  assert.equal(bars[5].expenseMinor, 50000); /* المستقبلي بره */
+  assert.equal(bars[5].expensePct, 25);
+});
+t('catStyle defaults + clean styles drops junk', () => {
+  assert.equal(X.catStyleFor({}, 'أكل').icon, '🍔');
+  assert.equal(X.catStyleFor({}, 'تصنيف جديد').color,
+    X.catStyleFor({}, 'تصنيف جديد').color);
+  const cleaned = X.cleanCatStyles({
+    'أكل': { color: 'red;evil', icon: '<script>' },
+    'شغل': { color: '#2f7d4f', icon: '💼' }, 'x': 'nope' });
+  assert.deepEqual(JSON.parse(JSON.stringify(cleaned)), { 'شغل': { color: '#2f7d4f', icon: '💼' } });
+});
+
+/* ---- Phase 2B: تقويم الشهر ---- */
+t('calendar grid 42 cells, Saturday start, leap Feb', () => {
+  const dec = X.calendarGrid(2026, 12, 6);
+  assert.equal(dec.length, 42);
+  assert.equal(dec[0].dow, 6); /* السبت أول عمود */
+  const first = dec.find(c => c.inMonth && c.day === 1);
+  assert.equal(first.iso, '2026-12-01');
+  assert.equal(dec.filter(c => c.inMonth).length, 31);
+  const feb28 = X.calendarGrid(2028, 2, 6);
+  assert.equal(feb28.filter(c => c.inMonth).length, 29); /* سنة كبيسة */
+  assert.ok(feb28.some(c => c.iso === '2028-02-29' && c.inMonth));
+  const feb27 = X.calendarGrid(2027, 2, 6);
+  assert.equal(feb27.filter(c => c.inMonth).length, 28);
+  /* شهر بيبدأ سبت: مفيش خلايا من الشهر اللي فات قبله */
+  const aug = X.calendarGrid(2026, 8, 6); /* 2026-08-01 سبت */
+  assert.equal(aug[0].iso, '2026-08-01');
+});
+
+/* ---- Phase 2B: تحليلات المراجعة ---- */
+t('analytics completion rate this vs last + small sample', () => {
+  /* TODAY جمعة 2026-12-11، الأسبوع السبت 12-05 لحد الجمعة 12-11 */
+  const tasks = [
+    { id: 'a', status: 'done', dueDate: '2026-12-07',
+      doneLog: [{ at: '2026-12-07T10:00:00', dueDate: '2026-12-07' }] },
+    { id: 'b', status: 'open', dueDate: '2026-12-09' },
+    { id: 'c', status: 'open', dueDate: '2026-12-14',
+      doneLog: [{ at: '2026-12-10T10:00:00', dueDate: '2026-12-10' }] },
+    { id: 'd', status: 'done', dueDate: '2026-12-01',
+      doneLog: [{ at: '2026-12-01T10:00:00', dueDate: '2026-12-01' }] }];
+  const an = X.reviewAnalytics({ tasks, habits: [], habitLogs: [],
+    entries: [], focusSessions: [] }, TODAY);
+  assert.equal(an.tasksCur.due, 3); assert.equal(an.tasksCur.done, 2);
+  assert.equal(an.tasksCur.rate, 67); assert.equal(an.tasksCur.smallSample, false);
+  assert.equal(an.tasksPrev.due, 1); assert.equal(an.tasksPrev.rate, 100);
+  assert.equal(an.tasksPrev.smallSample, true);
+});
+t('analytics movers + no-spend + focus + habit heat', () => {
+  const entries = [
+    { kind: 'expense', status: 'paid', date: '2026-11-10', amountMinor: 100000, category: 'أكل' },
+    { kind: 'expense', status: 'paid', date: '2026-12-10', amountMinor: 120000, category: 'أكل' },
+    { kind: 'expense', status: 'paid', date: '2026-11-10', amountMinor: 50000, category: 'مواصلات' },
+    { kind: 'expense', status: 'paid', date: '2026-12-09', amountMinor: 25000, category: 'مواصلات' }];
+  const habits = [{ id: 'h1', name: 'قراءة' }, { id: 'h2', name: 'رياضة' }];
+  const habitLogs = [];
+  for (let i = 0; i < 20; i++) {
+    habitLogs.push({ habitId: 'h1', date: X.addDaysISO(TODAY, -i), done: 'full' });
+  }
+  for (let i = 0; i < 4; i++) {
+    habitLogs.push({ habitId: 'h2', date: X.addDaysISO(TODAY, -i * 3), done: 'minimal' });
+  }
+  const an = X.reviewAnalytics({ tasks: [], habits, habitLogs, entries,
+    focusSessions: [{ date: TODAY, minutes: 50 }, { date: '2026-12-01', minutes: 25 }] }, TODAY);
+  /* الترتيب بحجم الحركة: مواصلات قلت ٢٥٠، أكل زاد ٢٠٠ (+٢٠٪) */
+  assert.equal(an.movers[0].category, 'مواصلات');
+  assert.equal(an.movers[0].pct, -50);
+  assert.equal(an.movers[1].category, 'أكل');
+  assert.equal(an.movers[1].pct, 20);
+  /* الأسبوع 12-05..12-11، مصروف يومين بس (9 و10) */
+  assert.equal(an.noSpendDays, 5);
+  assert.equal(an.focusCurMin, 50); assert.equal(an.focusPrevMin, 25);
+  assert.equal(an.strongestHabit.habit.id, 'h1');
+  assert.equal(an.weakestHabit.habit.id, 'h2');
+  assert.equal(an.habits[0].cells.length, 28);
+});
+
+/* ---- Phase 2B: بومودورو + مشاركة + إشعارات محلية ---- */
+t('pomodoro elapsed running/paused/done', () => {
+  const t0 = 1000000000000;
+  const st = { running: true, paused: false, phase: 'work',
+    startedAt: t0, endsAt: t0 + 25 * 60000, plannedMin: 25, breakMin: 5 };
+  let info = X.pomodoroElapsed(st, t0 + 10 * 60000);
+  assert.equal(info.remainingMs, 15 * 60000);
+  assert.equal(info.elapsedMs, 10 * 60000);
+  assert.equal(info.done, false); assert.equal(info.progressPct, 40);
+  info = X.pomodoroElapsed(st, t0 + 30 * 60000);
+  assert.equal(info.done, true); assert.equal(info.remainingMs, 0);
+  const paused = { running: false, paused: true, phase: 'work',
+    pausedRemainingMs: 7 * 60000, plannedMin: 25, breakMin: 5 };
+  info = X.pomodoroElapsed(paused, t0 + 999 * 60000);
+  assert.equal(info.remainingMs, 7 * 60000); assert.equal(info.done, false);
+  assert.equal(X.pomodoroElapsed(null, t0).remainingMs, 25 * 60000);
+});
+t('share params caps + url scheme guard + action whitelist', () => {
+  const p = X.parseShareParams('?title=' + encodeURIComponent('عنوان') +
+    '&text=' + encodeURIComponent('نص <b>مهم</b>') +
+    '&url=' + encodeURIComponent('https://example.com/x'));
+  assert.equal(p.title, 'عنوان');
+  assert.ok(p.combined.includes('https://example.com/x'));
+  const evil = X.parseShareParams('?text=hi&url=' +
+    encodeURIComponent('javascript:alert(1)') + '&action=delete');
+  assert.equal(evil.url, ''); assert.equal(evil.action, '');
+  const long = X.parseShareParams('?text=' + 'x'.repeat(5000));
+  assert.ok(long.text.length <= 2000);
+  assert.equal(X.parseShareParams('?action=expense').action, 'expense');
+  assert.equal(X.parseShareParams('').combined, '');
+});
+t('native notif plan: future 14d only, stable ids, dedup', () => {
+  const now = 1000000000000;
+  const items = [
+    { key: 'task-1', title: 'مهمة', at: now + 3600000, tab: 'tasks', refTable: 'tasks', refId: '1' },
+    { key: 'task-1', title: 'مكررة', at: now + 7200000 },
+    { key: 'past', title: 'فاتت', at: now - 1000 },
+    { key: 'far', title: 'بعيدة', at: now + 20 * 86400000 },
+    { key: 'entry-2', title: 'التزام', at: now + 13 * 86400000, tab: 'money', refTable: 'entries', refId: '2' }];
+  const plan = X.nativeNotifPlan(items, now, 14);
+  assert.equal(plan.length, 2);
+  assert.equal(plan[0].key, 'task-1');
+  assert.equal(plan[0].id, X.stableNotifId('task-1'));
+  assert.ok(plan[0].id > 0 && plan[0].id < 2000000000);
+});
+t('validateBackup Phase 2B prefs + jar entry; old payload ok', () => {
+  const p = goodPayload();
+  p.data.settings[0].value.jars = [{ id: 'j1', name: 'العربية',
+    goalMinor: 100000, targetDate: '2027-06-01', accountId: 'a1' }];
+  p.data.settings[0].value.catStyles = { 'أكل': { color: '#2f7d4f', icon: '🍔' } };
+  p.data.settings[0].value.focusSessions = [{ id: 'f1', date: TODAY, minutes: 25 }];
+  p.data.settings[0].value.focusState = { running: false, plannedMin: 25 };
+  p.data.settings[0].value.currencyLabel = 'ر.س';
+  p.data.settings[0].value.checklistDismissed = true;
+  p.data.entries.push({ id: 'e9', kind: 'transfer', status: 'paid',
+    amountMinor: 50000, date: TODAY, accountId: 'a1', toAccountId: 'a1',
+    jarId: 'j1', jarDir: 'in', category: 'حصالة', note: 'تحويش' });
+  assert.equal(X.validateBackupData(p), '');
+  const bad = (mutate, label) => {
+    const q = goodPayload(); mutate(q);
+    assert.notEqual(X.validateBackupData(q), '', label);
+  };
+  bad(q => { q.data.settings[0].value.jars = 'nope'; }, 'jars type');
+  bad(q => { q.data.settings[0].value.currencyLabel = 'x'.repeat(30); }, 'currency len');
+  bad(q => { q.data.entries[0].jarId = 'j1'; q.data.entries[0].jarDir = 'side'; }, 'jarDir');
+  /* تنقية الإعدادات بترمي البايظ بدل ما ترفض الملف كله */
+  const cleaned = X.cleanSettingsRows([{ key: 'prefs', value: {
+    jars: [{ id: 'j1', name: 'عربية', goalMinor: -5 }, { name: 'من غير id' }],
+    catStyles: { 'أكل': { color: 'evil', icon: '🍔' } },
+    focusSessions: [{ date: 'مش تاريخ', minutes: 25 }, { date: TODAY, minutes: 30 }],
+    currencyLabel: '  ر.س  ' } }])[0];
+  assert.equal(cleaned.value.jars.length, 1);
+  assert.equal(cleaned.value.jars[0].goalMinor, 0);
+  assert.deepEqual({ ...cleaned.value.catStyles['أكل'] }, { color: '', icon: '🍔' });
+  assert.equal(cleaned.value.focusSessions.length, 1);
+  assert.equal(cleaned.value.currencyLabel, 'ر.س');
+});
+
+/* ---- v2.2: فحص تحديث التطبيق ---- */
+t('semver parse/compare', () => {
+  assert.deepEqual([...X.parseSemver('2.2.0')], [2, 2, 0]);
+  assert.deepEqual([...X.parseSemver('v10.0.3')], [10, 0, 3]);
+  assert.equal(X.parseSemver('2.2'), null);
+  assert.equal(X.parseSemver('2.2.0-beta'), null);
+  assert.equal(X.parseSemver(''), null);
+  assert.equal(X.compareSemver('2.2.0', '2.1.9'), 1);
+  assert.equal(X.compareSemver('2.2.0', '2.2.0'), 0);
+  assert.equal(X.compareSemver('2.2.0', '2.10.0'), -1); /* رقمي مش نصي */
+  assert.equal(X.compareSemver('x', '2.2.0'), null);
+  assert.equal(X.APP_VERSION, '2.4.0');
+});
+t('cleanUpdateManifest accepts official, rejects tampered', () => {
+  const good = { version: '2.3.0', notes: 'جديد',
+    apkUrl: 'https://github.com/HossamAldeenHassan/Daftar/releases/download/v2.3.0/daftar-2.3.0.apk',
+    minSupported: '2.0.0' };
+  const m = X.cleanUpdateManifest(good);
+  assert.equal(m.version, '2.3.0'); assert.equal(m.minSupported, '2.0.0');
+  const bad = (mut, label) => {
+    const q = { ...good }; mut(q);
+    assert.equal(X.cleanUpdateManifest(q), null, label);
+  };
+  bad(q => { q.apkUrl = 'https://evil.example.com/daftar.apk'; }, 'foreign host');
+  bad(q => { q.apkUrl = 'http://github.com/HossamAldeenHassan/Daftar/releases/download/v2.3.0/daftar-2.3.0.apk'; }, 'http');
+  bad(q => { q.apkUrl = 'https://github.com/HossamAldeenHassan/Daftar/releases/download/v2.3.0/daftar.zip'; }, 'not apk');
+  bad(q => { q.apkUrl = 'https://github.com/SomeoneElse/Daftar/releases/download/v2.3.0/daftar-2.3.0.apk'; }, 'other repo');
+  bad(q => { q.version = 'latest'; }, 'bad version');
+  bad(q => { q.minSupported = 'قديم'; }, 'bad minSupported');
+  assert.equal(X.cleanUpdateManifest(null), null);
+  assert.equal(X.cleanUpdateManifest('2.3.0'), null);
+  /* ملاحظات طويلة بتتقص مش بتترفض */
+  assert.equal(X.cleanUpdateManifest({ ...good, notes: 'x'.repeat(5000) }).notes.length, 1000);
+});
+t('updateCheckDue once a day + clock skew', () => {
+  const now = Date.parse('2026-12-11T12:00:00Z');
+  assert.equal(X.updateCheckDue('', now), true);
+  assert.equal(X.updateCheckDue('مش تاريخ', now), true);
+  assert.equal(X.updateCheckDue('2026-12-11T11:00:00Z', now), false);
+  assert.equal(X.updateCheckDue('2026-12-10T12:00:00Z', now), true);
+  assert.equal(X.updateCheckDue('2026-12-10T12:00:01Z', now), false);
+  assert.equal(X.updateCheckDue('2027-06-01T00:00:00Z', now), true); /* ساعة غلط */
+});
+t('updateDecision available/snoozed/urgent', () => {
+  const man = { version: '2.3.0', apkUrl: 'x', notes: '', minSupported: '' };
+  assert.equal(X.updateDecision('2.2.0', man, '', TODAY).show, true);
+  assert.equal(X.updateDecision('2.3.0', man, '', TODAY).available, false);
+  assert.equal(X.updateDecision('2.4.0', man, '', TODAY).available, false);
+  /* غفوة لحد ١٤: مخفي ١١ و١٣، بيظهر ١٤ */
+  assert.equal(X.updateDecision('2.2.0', man, '2026-12-14', TODAY).show, false);
+  assert.equal(X.updateDecision('2.2.0', man, '2026-12-14', '2026-12-13').show, false);
+  assert.equal(X.updateDecision('2.2.0', man, '2026-12-14', '2026-12-14').show, true);
+  /* عاجل: أقدم من أقل مدعوم — الغفوة ما بتخفيهوش */
+  const urgent = { ...man, minSupported: '2.2.0' };
+  const d = X.updateDecision('2.1.0', urgent, '2027-01-01', TODAY);
+  assert.equal(d.urgent, true); assert.equal(d.show, true);
+  assert.equal(X.updateDecision('2.2.0', urgent, '', TODAY).urgent, false);
+});
+
+/* ---- v2.2: تذكير النسخة الاحتياطية ---- */
+t('backupReminderState 30 days / never / snooze', () => {
+  assert.equal(X.backupReminderState('2026-11-11T09:00:00Z', TODAY, '', true).due, true); /* ٣٠ يوم */
+  assert.equal(X.backupReminderState('2026-11-12T09:00:00Z', TODAY, '', true).due, false); /* ٢٩ */
+  assert.equal(X.backupReminderState('', TODAY, '', true).due, true);
+  assert.equal(X.backupReminderState('', TODAY, '', false).due, false); /* لسه فاضي */
+  assert.equal(X.backupReminderState('2026-10-01T09:00:00Z', TODAY, '2026-12-18', true).due, false);
+  assert.equal(X.backupReminderState('2026-10-01T09:00:00Z', TODAY, '2026-12-11', true).due, true);
+  assert.equal(X.backupReminderState('2026-12-11T09:00:00Z', TODAY, '', true).days, 0);
+});
+
+/* ---- v2.2: أعمار الديون ---- */
+t('debt aging buckets by days overdue', () => {
+  const mk = (id, dir, amt, due) => ({ id, kind: 'receivable', direction: dir,
+    status: 'due', amountMinor: amt, personName: 'أحمد', dueDate: due });
+  const entries = [
+    mk('cur', 'in', 10000, '2026-12-20'),          /* لسه في معاده */
+    mk('nodue', 'out', 5000, ''),                  /* من غير استحقاق */
+    mk('b1', 'in', 20000, '2026-11-20'),           /* ٢١ يوم */
+    mk('b2', 'in', 30000, '2026-10-25'),           /* ٤٧ يوم */
+    mk('b3', 'out', 40000, '2026-09-25'),          /* ٧٧ يوم */
+    mk('b4', 'in', 50000, '2026-08-01')];          /* ١٣٢ يوم */
+  const sum = X.debtSummary(entries, {}, null, TODAY);
+  assert.equal(sum.aging.currentInMinor, 10000);
+  assert.equal(sum.aging.noDueOutMinor, 5000);
+  const byKey = Object.fromEntries(sum.aging.buckets.map(b => [b.key, b]));
+  assert.equal(byKey.d1_30.inMinor, 20000);
+  assert.equal(byKey.d31_60.inMinor, 30000);
+  assert.equal(byKey.d61_90.outMinor, 40000);
+  assert.equal(byKey.d90p.inMinor, 50000);
+  assert.equal(sum.groups[0].oldestOverdueDays, 132);
+  const item = sum.groups[0].items.find(i => i.entry.id === 'b4');
+  assert.equal(item.ageDays, 132); assert.equal(item.bucket, 'd90p');
+  /* مجموع الأعمار = إجمالي الديون */
+  const aged = sum.aging.currentInMinor + sum.aging.currentOutMinor +
+    sum.aging.noDueInMinor + sum.aging.noDueOutMinor +
+    sum.aging.buckets.reduce((n, b) => n + b.inMinor + b.outMinor, 0);
+  assert.equal(aged, sum.inMinor + sum.outMinor);
+});
+
+/* ---- v2.2: توقع الالتزامات ---- */
+t('forecast horizons: commitments, template future, debts, gam3eya, zakat', () => {
+  const entries = [
+    /* قالب إيجار شهري يوم ٥ + نسخة ديسمبر المتولدة (مستحقة ومتأخرة) */
+    { id: 'tpl', kind: 'commitment', recurrence: 'monthly', status: 'due',
+      amountMinor: 100000, dueDate: '2026-12-05', date: '2026-12-05' },
+    { id: 'copy12', kind: 'commitment', recurrence: 'none', status: 'due',
+      amountMinor: 100000, dueDate: '2026-12-05', date: '2026-12-05',
+      templateId: 'tpl', genMonth: '2026-12' },
+    /* التزام مرة واحدة بعد ٤٥ يوم */
+    { id: 'once', kind: 'commitment', recurrence: 'none', status: 'due',
+      amountMinor: 50000, dueDate: '2027-01-25', date: TODAY },
+    /* دين عليّ متبقي ٣٠٠ بعد دفعة ٢٠٠، ودين ليّ ٨٠٠ جاي */
+    { id: 'pay', kind: 'receivable', direction: 'out', status: 'due',
+      amountMinor: 50000, dueDate: '2026-12-20', date: TODAY },
+    { id: 'rec', kind: 'receivable', direction: 'in', status: 'due',
+      amountMinor: 80000, dueDate: '2026-12-20', date: TODAY },
+    { id: 'zak', kind: 'sadaqah', status: 'due', amountMinor: 10000,
+      dueDate: TODAY, date: TODAY },
+    /* ملغي/مدفوع بره */
+    { id: 'void', kind: 'commitment', recurrence: 'none', status: 'void',
+      amountMinor: 99900, dueDate: TODAY, date: TODAY }];
+  const gam = [{ id: 'g1', amountMinor: 20000, members: 4,
+    startMonth: '2026-12', myTurnMonth: '2027-02', paidMonths: ['2026-12'] }];
+  const f = X.obligationsForecast(entries, gam, { pay: 20000 }, TODAY, 200000);
+  const [h30, h60, h90] = f.horizons;
+  /* ٣٠ يوم (لحد ١٠ يناير): نسخة ديسمبر ١٠٠٠ + إيجار ٥ يناير ١٠٠٠
+     + دين عليّ ٣٠٠ + زكاة ١٠٠ + قسط جمعية يناير ٢٠٠ = ٢٦٠٠ */
+  assert.equal(h30.commitmentsMinor, 200000);
+  assert.equal(h30.payableMinor, 30000);
+  assert.equal(h30.zakatMinor, 10000);
+  assert.equal(h30.gam3eyaMinor, 20000);
+  assert.equal(h30.obligationsMinor, 260000);
+  assert.equal(h30.expectedInMinor, 80000);
+  assert.equal(h30.remainingMinor, -60000);
+  /* ٦٠ يوم: + إيجار ٥ فبراير + التزام ٢٥ يناير + جمعية فبراير */
+  assert.equal(h60.obligationsMinor, 260000 + 100000 + 50000 + 20000);
+  /* ٩٠ يوم: + إيجار ٥ مارس + جمعية مارس */
+  assert.equal(h90.obligationsMinor, 430000 + 100000 + 20000);
+  assert.equal(h90.remainingMinor, 200000 - 550000);
+});
+t('forecast: paid copy month not double-counted, cancelled template out', () => {
+  const entries = [
+    { id: 'tpl', kind: 'commitment', recurrence: 'monthly', status: 'due',
+      amountMinor: 100000, dueDate: '2026-12-20', date: '2026-12-20' },
+    { id: 'copy12', kind: 'commitment', recurrence: 'none', status: 'paid',
+      amountMinor: 100000, dueDate: '2026-12-20', date: '2026-12-20',
+      templateId: 'tpl', genMonth: '2026-12' },
+    { id: 'dead', kind: 'commitment', recurrence: 'monthly', status: 'void',
+      cancelledAt: '2026-12-01', amountMinor: 70000,
+      dueDate: '2026-12-15', date: '2026-12-15' }];
+  const f = X.obligationsForecast(entries, [], {}, TODAY, 0);
+  /* ديسمبر مدفوع، فأول مرة جاية ٢٠ يناير جوه الـ٦٠ مش الـ٣٠ */
+  assert.equal(f.horizons[0].obligationsMinor, 0);
+  assert.equal(f.horizons[1].obligationsMinor, 100000);
+  assert.equal(f.horizons[2].obligationsMinor, 200000); /* + ٢٠ فبراير */
+});
+
+/* ---- v2.2: صوت + إعدادات جديدة ---- */
+t('mergeVoiceTranscript appends and caps', () => {
+  assert.equal(X.mergeVoiceTranscript('', 'صرفت ٢٠٠ مواصلات'), 'صرفت ٢٠٠ مواصلات');
+  assert.equal(X.mergeVoiceTranscript('مهمة', 'أتصل بأحمد بكرة'), 'مهمة أتصل بأحمد بكرة');
+  assert.equal(X.mergeVoiceTranscript('مهمة', '  '), 'مهمة');
+  assert.ok(X.mergeVoiceTranscript('', 'x'.repeat(2000)).length <= 500);
+});
+t('validateBackup v2.2 prefs + old payload ok; clean drops junk', () => {
+  const p = goodPayload();
+  p.data.settings[0].value.updateLastCheckAt = '2026-12-11T10:00:00Z';
+  p.data.settings[0].value.updateSnoozeUntil = '2026-12-14';
+  p.data.settings[0].value.backupRemindSnoozeUntil = '2026-12-18';
+  assert.equal(X.validateBackupData(p), '');
+  const bad = (mutate, label) => {
+    const q = goodPayload(); mutate(q);
+    assert.notEqual(X.validateBackupData(q), '', label);
+  };
+  bad(q => { q.data.settings[0].value.updateSnoozeUntil = '2026-02-30'; }, 'snooze date');
+  bad(q => { q.data.settings[0].value.updateLastCheckAt = 'امبارح'; }, 'check stamp');
+  const cleaned = X.cleanSettingsRows([{ key: 'prefs', value: {
+    updateLastCheckAt: 'مش تاريخ', updateSnoozeUntil: '2026-13-01',
+    backupRemindSnoozeUntil: '2026-12-18' } }])[0];
+  assert.equal(cleaned.value.updateLastCheckAt, '');
+  assert.equal(cleaned.value.updateSnoozeUntil, '');
+  assert.equal(cleaned.value.backupRemindSnoozeUntil, '2026-12-18');
+});
+
+
+/* ---- v2.3: SMS ---- */
+t('sms instapay in + balance + reference', () => {
+  const p = X.parseSms('InstaPay: تم استلام مبلغ 1,250.50 جنيه من أحمد محمد. رقم العملية: IPN123456. رصيدك الحالي 5,000 جنيه', TODAY);
+  assert.equal(p.ok, true); assert.equal(p.provider, 'instapay');
+  assert.equal(p.direction, 'in'); assert.equal(p.amountMinor, 125050);
+  assert.equal(p.balanceAfterMinor, 500000);
+  assert.equal(p.reference, 'IPN123456');
+  assert.ok(p.counterparty.includes('أحمد'));
+});
+t('sms vodafone cash out arabic digits, balance not amount', () => {
+  const p = X.parseSms('فودافون كاش: تم خصم ٢٠٠ جنيه من محفظتك. رصيدك الحالي ٣٥٠٫٥٠ جنيه', TODAY);
+  assert.equal(p.ok, true); assert.equal(p.provider, 'vodafone');
+  assert.equal(p.direction, 'out'); assert.equal(p.amountMinor, 20000);
+  assert.equal(p.balanceAfterMinor, 35050);
+});
+t('sms orange/etisalat/we/bank english', () => {
+  const o = X.parseSms('Orange Cash: You received EGP 300 from 01001234567. Balance is EGP 900', TODAY);
+  assert.equal(o.provider, 'orange'); assert.equal(o.amountMinor, 30000);
+  assert.equal(o.direction, 'in'); assert.equal(o.balanceAfterMinor, 90000);
+  const e = X.parseSms('اتصالات كاش: تم إرسال 150 جنيه إلى سارة. رسوم 2 جنيه. الرصيد 400 جنيه', TODAY);
+  assert.equal(e.provider, 'etisalat'); assert.equal(e.direction, 'out');
+  assert.equal(e.amountMinor, 15000); assert.equal(e.feeMinor, 200);
+  const w = X.parseSms('WE Pay: تم دفع 99.99 جنيه. رصيدك 1000 جنيه', TODAY);
+  assert.equal(w.provider, 'we'); assert.equal(w.amountMinor, 9999);
+  const b = X.parseSms('بنك مصر: تم خصم 750 جنيه من حسابك بتاريخ 10/12/2026. المرجع: TXN9988', TODAY);
+  assert.equal(b.provider, 'bank'); assert.equal(b.amountMinor, 75000);
+  assert.equal(b.dateISO, '2026-12-10'); assert.equal(b.reference, 'TXN9988');
+});
+t('sms transfer phrasing direction fallback', () => {
+  const out = X.parseSms('فودافون كاش: تم تحويل 200 جنيه لرقم 01001234567. رصيدك 300 جنيه', TODAY);
+  assert.equal(out.ok, true); assert.equal(out.direction, 'out');
+  assert.equal(out.counterparty, '01001234567');
+  const inn = X.parseSms('تم تحويل مبلغ 700 جنيه إلى حسابك. الرصيد 2000 جنيه', TODAY);
+  assert.equal(inn.direction, 'in'); assert.equal(inn.amountMinor, 70000);
+});
+t('sms unrecognized never ok', () => {
+  assert.equal(X.parseSms('أهلًا بيك في عرضنا الجديد، خصومات لحد 50%', TODAY).ok, false);
+  assert.equal(X.parseSms('تم استلام رسالتك، هنرد عليك قريب', TODAY).ok, false);
+  assert.equal(X.parseSms('', TODAY).ok, false);
+  assert.equal(X.parseSms('رصيدك الحالي 500 جنيه', TODAY).ok, false);
+});
+t('sms fingerprint + duplicate by ref and by same-day party', () => {
+  const p = X.parseSms('InstaPay: تم استلام 500 جنيه من أحمد. رقم العملية: ABC123', TODAY);
+  const fp = X.smsFingerprint(p, TODAY);
+  const entries = [{ id: 'e1', kind: 'income', status: 'paid', date: TODAY,
+    amountMinor: 50000, smsRef: 'ABC123', smsProvider: 'instapay',
+    smsFingerprint: fp, personName: 'أحمد' }];
+  assert.equal(X.smsDuplicate(entries, p, TODAY).id, 'e1');
+  const p2 = { ok: true, provider: 'vodafone', amountMinor: 20000,
+    direction: 'out', counterparty: 'سارة', reference: '', dateISO: TODAY };
+  const entries2 = [{ id: 'e2', kind: 'expense', status: 'paid', date: TODAY,
+    amountMinor: 20000, personName: 'سارة' }];
+  assert.equal(X.smsDuplicate(entries2, p2, TODAY).id, 'e2');
+  /* يوم تاني أو مبلغ تاني مش تكرار */
+  assert.equal(X.smsDuplicate(entries2, p2, '2026-12-10'), null);
+  assert.equal(X.smsDuplicate(entries2, { ...p2, amountMinor: 21000 }, TODAY), null);
+});
+t('sms learned category rule', () => {
+  const rules = X.cleanSmsRules({ [X.normAr('أحمد')]: 'شغل', junk: 5 });
+  assert.equal(X.smsCategoryFor(rules, 'أحمد'), 'شغل');
+  assert.equal(X.smsCategoryFor(rules, 'سارة'), '');
+});
+
+/* ---- v2.3: مسموح يومي + مواسم ---- */
+t('daily allowance math + components', () => {
+  const a = X.dailyAllowance({ availableActuallyMinor: 210000,
+    reservedMinor: 30000, today: TODAY }); /* 11 ديسمبر: 21 يوم باقيين */
+  assert.equal(a.remainingDays, 21);
+  assert.equal(a.spendableMinor, 180000);
+  assert.equal(a.perDayMinor, Math.floor(180000 / 21));
+  const neg = X.dailyAllowance({ availableActuallyMinor: -1000,
+    reservedMinor: 0, today: '2026-12-31' });
+  assert.equal(neg.remainingDays, 1); assert.equal(neg.perDayMinor, -1000);
+});
+t('hijri approx + next occurrence', () => {
+  assert.equal(X.hijriApproxDate(1447, 1, 1), '2025-06-26');
+  const ramadan = X.nextHijriApprox(9, 1, TODAY); /* 1 رمضان بعد ديسمبر 2026 */
+  assert.ok(ramadan > TODAY && ramadan < '2027-04-01', ramadan);
+  assert.equal(X.nextHijriApprox(13, 1, TODAY), X.nextHijriApprox(13, 1, TODAY));
+  assert.equal(X.hijriApproxDate(1447, 13, 1), '');
+});
+t('seasonal monthly required + last-year suggestion', () => {
+  const jar = { goalMinor: 120000, targetDate: '2027-02-18', type: 'seasonal' };
+  const need = X.jarMonthlyNeeded(jar, 20000, TODAY);
+  assert.equal(need.remainingMinor, 100000);
+  assert.ok(need.monthlyMinor >= 33334 && need.monthlyMinor <= 50000);
+  const entries = [
+    { kind: 'expense', status: 'paid', date: '2026-02-10', amountMinor: 80000, category: 'أكل' },
+    { kind: 'expense', status: 'paid', date: '2026-02-20', amountMinor: 20000, category: 'أكل' },
+    { kind: 'expense', status: 'paid', date: '2026-02-15', amountMinor: 99900, category: 'مواصلات' },
+    { kind: 'expense', status: 'paid', date: '2026-03-01', amountMinor: 50000, category: 'أكل' }];
+  const s = X.seasonalSuggestion(entries, 'أكل', '2027-02-18', TODAY);
+  assert.equal(s.suggestedMinor, 100000); assert.equal(s.count, 2);
+  const cleaned = X.cleanSettingsRows([{ key: 'prefs', value: { jars: [
+    { id: 'j1', name: 'رمضان', goalMinor: 100000, type: 'seasonal',
+      calendar: 'hijri', hijriMonth: 9, hijriDay: 1, category: 'أكل',
+      targetDate: '2027-02-18' }] } }])[0];
+  assert.equal(cleaned.value.jars[0].type, 'seasonal');
+  assert.equal(cleaned.value.jars[0].hijriMonth, 9);
+});
+
+/* ---- v2.3: عودة + MIT ---- */
+t('return state >=7 days only', () => {
+  assert.equal(X.returnState('2026-12-04T10:00:00Z', TODAY).show, true);
+  assert.equal(X.returnState('2026-12-04T10:00:00Z', TODAY).days, 7);
+  assert.equal(X.returnState('2026-12-10T10:00:00Z', TODAY).show, false);
+  assert.equal(X.returnState('', TODAY).show, false);
+});
+t('MIT max 3, toggle off allowed', () => {
+  const tasks = [1, 2, 3].map(i => ({ id: 't' + i, status: 'open', mitDate: TODAY }));
+  assert.equal(X.mitTasksOf(tasks, TODAY).length, 3);
+  assert.equal(X.canAddMit(tasks, TODAY, 't9').ok, false);
+  assert.equal(X.canAddMit(tasks, TODAY, 't1').removing, true);
+  assert.equal(X.canAddMit(tasks.slice(0, 2), TODAY, 't9').ok, true);
+  const done = [{ id: 't1', status: 'done', mitDate: TODAY }];
+  assert.equal(X.mitTasksOf(done, TODAY).length, 0);
+});
+
+/* ---- v2.3: تسوية + اختبار نسخة ---- */
+t('reconciliation diff direction, zero needs no entry', () => {
+  assert.deepEqual({ ...X.reconciliation(100000, 100000) },
+    { bookMinor: 100000, actualMinor: 100000, diffMinor: 0,
+      needsEntry: false, kind: '', amountMinor: 0 });
+  const up = X.reconciliation(100000, 105000);
+  assert.equal(up.kind, 'income'); assert.equal(up.amountMinor, 5000);
+  const down = X.reconciliation(100000, 90000);
+  assert.equal(down.kind, 'expense'); assert.equal(down.diffMinor, -10000);
+  assert.equal(X.reconTrust({}, 'a1', TODAY).state, 'never');
+  assert.equal(X.reconTrust({ a1: { lastAt: '2026-11-01', actualMinor: 0, diffMinor: 0 } }, 'a1', TODAY).stale, true);
+  assert.equal(X.reconTrust({ a1: { lastAt: '2026-12-10', actualMinor: 0, diffMinor: 0 } }, 'a1', TODAY).state, 'fresh');
+});
+t('backup test summary without importing', () => {
+  const s = X.backupTestSummary(goodPayload());
+  assert.equal(s.ok, true); assert.equal(s.counts.entries, 1);
+  assert.ok(s.total > 5);
+  const bad = X.backupTestSummary({ app: 'life-os', schemaVersion: 2, data: {} });
+  assert.equal(bad.ok, false); assert.ok(bad.error);
+});
+
+/* ---- v2.3: خزّان ومرتب ---- */
+t('reservoir distribution sums exactly, pct validation data', () => {
+  const rows = X.distributeMinor(100001,
+    { commitments: 40, gam3eya: 15, smoothing: 20, zakat: 5, spending: 20 });
+  assert.equal(rows.reduce((s, r) => s + r.minor, 0), 100001);
+  assert.equal(rows.find(r => r.bucket === 'zakat').minor, 5000);
+  const odd = X.distributeMinor(999, { commitments: 33, gam3eya: 33,
+    smoothing: 33, zakat: 1, spending: 0 });
+  assert.equal(odd.reduce((s, r) => s + r.minor, 0), 999);
+  const r = X.cleanReservoir({ enabled: true, pct: { commitments: 50 } });
+  assert.equal(r.enabled, true);
+  assert.equal(X.cleanReservoir(null).enabled, false); /* مقفول افتراضيًا */
+});
+t('reservoir suggestion + coverage ladder', () => {
+  const entries = [];
+  for (const mk of ['2026-09', '2026-10', '2026-11']) {
+    entries.push({ kind: 'income', status: 'paid', date: mk + '-05', amountMinor: 300000 });
+    entries.push({ kind: 'expense', status: 'paid', date: mk + '-10', amountMinor: 200000 });
+  }
+  entries.push({ kind: 'income', status: 'paid', date: '2026-12-01', amountMinor: 999900 });
+  const s = X.reservoirSuggestion(entries, TODAY);
+  assert.equal(s.avgIncomeMinor, 300000);
+  assert.equal(s.baselineMinor, 200000);
+  assert.equal(s.suggestedMinor, 200000);
+  const cov = X.reservoirCoverage(400000, 200000);
+  assert.ok(cov.weeks > 8 && cov.weeks < 9);
+  assert.equal(cov.ladder[0].done, true);
+  assert.equal(cov.ladder[1].done, true);
+  assert.equal(cov.ladder[2].done, false);
+});
+
+/* ---- v2.3: خط قبض العملاء ---- */
+t('pipeline states due/held/received + milestones clean', () => {
+  const due = X.pipelineState({ valueMinor: 100000, paymentDueDate: '2026-12-01' }, 40000, TODAY);
+  assert.equal(due.state, 'due'); assert.equal(due.overdueDays, 10);
+  assert.equal(due.remainingMinor, 60000);
+  const held = X.pipelineState({ valueMinor: 100000, payState: 'held',
+    payReleaseDate: '2026-12-25', depositMinor: 20000,
+    milestones: [{ id: 'm1', title: 'دفعة', amountMinor: 50000, state: 'held' },
+      { title: '' }] }, 0, TODAY);
+  assert.equal(held.state, 'held'); assert.equal(held.releaseInDays, 14);
+  assert.equal(held.depositMinor, 20000); assert.equal(held.milestones.length, 1);
+  assert.equal(X.pipelineState({ valueMinor: 100000 }, 100000, TODAY).state, 'received');
+});
+t('follow-up ladder + Egyptian templates', () => {
+  const ladder = X.followUpLadder('2026-12-04', TODAY);
+  assert.equal(ladder.length, 5);
+  assert.equal(ladder[0].date, '2026-12-01');
+  assert.equal(ladder.filter(x => x.reached).length, 4); /* لحد +7 */
+  const txt = X.followUpTemplate('plus7', { clientName: 'أحمد',
+    projectName: 'هوية', amountText: '500 ج.م', dueLabel: '4 ديسمبر' });
+  assert.ok(txt.includes('أحمد') && txt.includes('هوية') && txt.includes('500'));
+  assert.ok(X.followUpTemplate('before', {}).length > 10);
+});
+t('concentration >30% warns; lateness + dormant', () => {
+  const clients = [{ id: 'c1', name: 'كبير' }, { id: 'c2', name: 'صغير' },
+    { id: 'c3', name: 'خامل', createdAt: '2026-01-01T00:00:00Z' }];
+  const entries = [
+    { kind: 'income', status: 'paid', date: '2026-11-01', amountMinor: 80000, clientId: 'c1' },
+    { kind: 'income', status: 'paid', date: '2026-11-02', amountMinor: 20000, clientId: 'c2' },
+    { id: 'r1', kind: 'receivable', status: 'paid', date: '2026-10-01',
+      dueDate: '2026-10-10', amountMinor: 50000, clientId: 'c1', direction: 'in' },
+    { id: 'pay1', kind: 'income', status: 'paid', date: '2026-10-20',
+      amountMinor: 50000, clientId: 'c1', linkId: 'r1' }];
+  const conc = X.clientConcentration(entries, clients, TODAY, 6);
+  assert.equal(conc.top.clientId, 'c1'); assert.equal(conc.top.warn, true);
+  assert.ok(conc.top.sharePct > 30);
+  const late = X.clientLateness(entries, 'c1', TODAY);
+  assert.equal(late.latePayments, 1); assert.equal(late.avgLateDays, 10);
+  assert.ok(late.score < 85);
+  assert.equal(X.clientLateness(entries, 'c2', TODAY).score, null);
+  const dorm = X.dormantClients(clients, [], entries, TODAY, 90);
+  assert.ok(dorm.some(r => r.client.id === 'c3'));
+  assert.ok(!dorm.some(r => r.client.id === 'c1'));
+});
+t('validateBackup v2.3 fields + old payload still ok; clean prefs', () => {
+  const p = goodPayload();
+  p.data.entries[0].smsRef = 'ABC123';
+  p.data.entries[0].smsProvider = 'instapay';
+  p.data.entries[0].smsFingerprint = 'ref|instapay|abc123|50000';
+  p.data.entries[0].smsBalanceAfterMinor = 90000;
+  p.data.tasks[0].mitDate = TODAY;
+  p.data.projects[0].payState = 'held';
+  p.data.projects[0].payReleaseDate = '2026-12-25';
+  p.data.projects[0].depositMinor = 20000;
+  p.data.projects[0].milestones = [{ id: 'm1', title: 'دفعة',
+    amountMinor: 50000, dueDate: TODAY, state: 'due' }];
+  p.data.clients[0].nextStep = 'أبعت العرض';
+  p.data.clients[0].nextStepDate = TODAY;
+  Object.assign(p.data.settings[0].value, {
+    lastOpenAt: '2026-12-11T09:00:00Z', hideOverdueUntil: '2026-12-18',
+    smsRules: { 'أحمد': 'شغل' },
+    dayClose: { '2026-12-11': { done: 'خلصت', carried: '', firstStep: 'أبدأ' } },
+    reservoir: { enabled: true, accountId: 'a1', salaryMinor: 200000,
+      pct: { commitments: 40, gam3eya: 15, smoothing: 20, zakat: 5, spending: 20 } },
+    recon: { a1: { lastAt: TODAY, actualMinor: 1000, diffMinor: 0 } },
+    returnPending: { days: 9, since: '2026-12-02' } });
+  assert.equal(X.validateBackupData(p), '');
+  const bad = (mutate, label) => {
+    const q = goodPayload(); mutate(q);
+    assert.notEqual(X.validateBackupData(q), '', label);
+  };
+  bad(q => { q.data.projects[0].payState = 'maybe'; }, 'payState');
+  bad(q => { q.data.projects[0].milestones = [{ title: 'x', state: 'no' }]; }, 'milestone state');
+  bad(q => { q.data.tasks[0].mitDate = '2026-02-30'; }, 'mitDate');
+  bad(q => { q.data.settings[0].value.reservoir = 'yes'; }, 'reservoir type');
+  const cleaned = X.cleanSettingsRows([{ key: 'prefs', value: {
+    lastOpenAt: 'مش تاريخ', smsRules: { a: 'شغل', b: 3 },
+    dayClose: { '2026-12-11': { done: 'x' }, 'bad': { done: 'y' } },
+    reservoir: { enabled: 'yes' }, recon: { a1: { lastAt: 'bad' } },
+    returnPending: { days: 2 } } }])[0];
+  assert.equal(cleaned.value.lastOpenAt, '');
+  assert.deepEqual({ ...cleaned.value.smsRules }, { a: 'شغل' });
+  assert.ok(cleaned.value.dayClose['2026-12-11']);
+  assert.equal(cleaned.value.reservoir.enabled, false);
+  assert.deepEqual({ ...cleaned.value.recon }, {});
+  assert.equal(cleaned.value.returnPending, null);
+});
+
+
+
+/* ---- v2.3 فجوات إضافية: BNPL + تحصيل + تجميد عادات ---- */
+t('bnpl true cost + burden warning', () => {
+  const r = X.bnplCalc({ cashMinor: 1000000, installmentMinor: 95000,
+    count: 12, feesMinor: 0, monthlyIncomeMinor: 300000 });
+  assert.equal(r.ok, true);
+  assert.equal(r.totalMinor, 1140000);
+  assert.equal(r.extraMinor, 140000);
+  assert.equal(r.extraPct, 14);
+  assert.equal(r.burdenWarn, true); /* 950/3000 > 30% */
+  assert.equal(X.bnplCalc({ cashMinor: 0, installmentMinor: 1, count: 1 }).ok, false);
+  assert.equal(X.commitmentsRatio(60000, 100000).warn, true);
+  assert.equal(X.commitmentsRatio(10000, 0).pct, null);
+});
+t('collection queue overdue first, grouped by person', () => {
+  const entries = [
+    { id: 'r1', kind: 'receivable', status: 'due', direction: 'in',
+      amountMinor: 50000, dueDate: '2026-12-01', personName: 'أحمد' },
+    { id: 'r2', kind: 'receivable', status: 'due', direction: 'in',
+      amountMinor: 90000, dueDate: '2026-12-20', personName: 'سارة' },
+    { id: 'r3', kind: 'receivable', status: 'due', direction: 'out',
+      amountMinor: 99900, dueDate: '2026-11-01', personName: 'عليّ' }];
+  const q = X.collectionQueue(entries, { r1: 10000 },
+    e => e.personName, TODAY);
+  assert.equal(q.length, 2);
+  assert.equal(q[0].person, 'أحمد');
+  assert.equal(q[0].totalMinor, 40000);
+  assert.equal(q[0].oldestOverdueDays, 10);
+});
+t('habit freeze preserves streak + month attendance', () => {
+  const logs = [
+    { date: '2026-12-01', done: 'full' }, { date: '2026-12-02', done: 'full' },
+    { date: '2026-12-03', done: 'minimal' }];
+  const frozen = X.computeStreak(logs, TODAY, 0,
+    { from: '2026-12-04', until: '2026-12-10' });
+  assert.equal(frozen.streak, 3); /* التجميد ما كسرش السلسلة */
+  const unfrozen = X.computeStreak(logs, TODAY, 0);
+  assert.equal(unfrozen.streak, 0);
+  assert.equal(X.habitMonthAttendance(logs, '2026-12'), 3);
+  assert.equal(X.habitMonthAttendance(logs, '2026-11'), 0);
+});
+
+
+/* ---- v2.4: zakat methods + gold pieces ---- */
+t('zakat nisab both methods + edge', () => {
+  assert.equal(X.nisabForMethod('ifta21').pureGrams, 74.375);
+  assert.equal(X.nisabForMethod('pure24').pureGrams, 85);
+  assert.equal(X.nisabForMethod('bogus').method, 'pure24');
+  /* ٨٥ جرام عيار ٢١ بالظبط: فوق نصاب دار الإفتاء، تحت الخالص */
+  const edge = X.goldZakatV2({ method: 'ifta21', legacyGrams: 85,
+    legacyKarat: 21, pricePerGramMinor: 400000, priceKarat: 21,
+    hawlStartDate: '2025-01-01', today: TODAY });
+  assert.equal(edge.aboveNisab, true);
+  assert.equal(edge.otherAboveNisab, false);
+  assert.equal(edge.valueMinor, 85 * 400000);
+  assert.equal(edge.zakatMinor, Math.round(85 * 400000 * 0.025));
+  assert.equal(edge.otherZakatMinor, 0);
+  const edgePure = X.goldZakatV2({ method: 'pure24', legacyGrams: 85,
+    legacyKarat: 21, pricePerGramMinor: 400000, priceKarat: 21,
+    hawlStartDate: '2025-01-01', today: TODAY });
+  assert.equal(edgePure.aboveNisab, false);
+  assert.equal(edgePure.zakatMinor, 0);
+  /* تحت النصاب بجرام واحد في المنهجين */
+  const under = X.goldZakatV2({ method: 'ifta21', legacyGrams: 84,
+    legacyKarat: 21, pricePerGramMinor: 400000, priceKarat: 21,
+    hawlStartDate: '2025-01-01', today: TODAY });
+  assert.equal(under.aboveNisab, false);
+  /* حول لسه ما كملش: مفيش زكاة حتى فوق النصاب */
+  const hawl = X.goldZakatV2({ method: 'pure24', legacyGrams: 100,
+    legacyKarat: 24, pricePerGramMinor: 400000, priceKarat: 24,
+    hawlStartDate: '2026-12-01', today: TODAY });
+  assert.equal(hawl.aboveNisab, true);
+  assert.equal(hawl.hawlComplete, false);
+  assert.equal(hawl.zakatMinor, 0);
+  /* من غير سعر: needPrice ومفيش رقم وهمي */
+  const noPrice = X.goldZakatV2({ method: 'pure24', legacyGrams: 100,
+    legacyKarat: 24, pricePerGramMinor: 0, hawlStartDate: '2025-01-01',
+    today: TODAY });
+  assert.equal(noPrice.needPrice, true);
+  assert.equal(noPrice.zakatMinor, 0);
+});
+t('gold piece break-even + gain/loss + pieces in zakat base', () => {
+  const piece = { id: 'g1', name: 'سبيكة', grams: 10, karat: 21,
+    purchaseMinor: 3000000, makingMinor: 200000, purchaseDate: '2026-01-01' };
+  const c = X.goldPieceCalc(piece, 400000, 21);
+  assert.equal(c.costMinor, 3200000);
+  assert.equal(c.breakEvenPerGramMinor, 320000);
+  assert.equal(c.valueMinor, 4000000);
+  assert.equal(c.gainMinor, 800000);
+  assert.equal(c.aboveBreakEven, true);
+  const loss = X.goldPieceCalc(piece, 300000, 21);
+  assert.equal(loss.gainMinor, -200000);
+  assert.equal(loss.aboveBreakEven, false);
+  /* سعر عيار مختلف بيتناسب مع النقاوة: جرام ٢١ من سعر ٢٤ */
+  const conv = X.goldPieceCalc(piece, 480000, 24);
+  assert.equal(conv.gramPriceMinor, 420000);
+  /* القطع + المجمّع سطور منفصلة في الأساس */
+  const z = X.goldZakatV2({ method: 'ifta21', pieces: [piece,
+    { id: 'g2', name: 'محذوفة', grams: 100, karat: 24,
+      deletedAt: '2026-01-01T00:00:00Z' }],
+    legacyGrams: 80, legacyKarat: 21,
+    pricePerGramMinor: 400000, priceKarat: 21,
+    priceSource: 'صائغ الحي', priceDate: TODAY,
+    hawlStartDate: '2025-01-01', today: TODAY });
+  assert.equal(z.lines.length, 2);
+  assert.equal(z.totalGrams, 90);
+  assert.equal(z.pureGrams, 78.75);
+  assert.equal(z.aboveNisab, true);
+  assert.equal(z.priceSource, 'صائغ الحي');
+  assert.equal(z.priceDate, TODAY);
+  assert.equal(X.cleanGoldPieces([{ id: 'x', grams: -5, karat: 99 }])[0].grams, 0);
+  assert.equal(X.cleanGoldPieces([{ id: 'x', grams: 1, karat: 99 }])[0].karat, 21);
+});
+
+/* ---- v2.4: task states ---- */
+t('task states transitions + activity + review/follow-up due', () => {
+  const base = { id: 't1', title: 'مهمة', status: 'open', dueDate: '2026-12-01' };
+  const deferred = X.transitionTaskState(base, 'defer',
+    { until: '2026-12-20' }, TODAY);
+  assert.equal(X.isTaskDeferred(deferred, TODAY), true);
+  assert.equal(X.isTaskActive(deferred, TODAY), false);
+  assert.equal(X.isTaskActive(deferred, '2026-12-20'), true);
+  assert.equal(base.deferUntil, undefined); /* الأصل ما اتلمسش */
+  const waiting = X.transitionTaskState(base, 'waiting',
+    { who: 'أحمد', followUpDate: '2026-12-11' }, TODAY);
+  assert.equal(X.isTaskWaiting(waiting), true);
+  assert.equal(X.isTaskActive(waiting, TODAY), false);
+  assert.equal(waiting.waitingSince, TODAY);
+  assert.equal(X.taskFollowUpDue(waiting, TODAY), true);
+  assert.equal(X.taskWaitingDays(waiting, '2026-12-18'), 7);
+  const onhold = X.transitionTaskState(waiting, 'onhold', {}, TODAY);
+  assert.equal(X.isTaskOnHold(onhold), true);
+  const resumed = X.transitionTaskState(onhold, 'resume', {}, TODAY);
+  assert.equal(X.taskStateOf(resumed), '');
+  assert.equal(resumed.waitingFor, '');
+  assert.equal(X.isTaskActive(resumed, TODAY), true);
+  const review = X.transitionTaskState(base, 'review',
+    { date: '2026-12-10' }, TODAY);
+  assert.equal(X.taskReviewDue(review, TODAY), true);
+  assert.equal(X.taskReviewDue(
+    X.transitionTaskState(review, 'clearReview', {}, TODAY), TODAY), false);
+  /* مهمة قديمة من غير حقول: نشطة زي ما هي */
+  assert.equal(X.isTaskActive(base, TODAY), true);
+  assert.equal(X.taskStateOf(base), '');
+});
+
+/* ---- v2.4: Friday review wizard ---- */
+t('review wizard state machine resumable + skippable', () => {
+  let d = X.reviewWizardStep(null, 'start', { date: TODAY });
+  assert.equal(d.step, 0); assert.equal(d.finished, false);
+  d = X.reviewWizardStep(d, 'next');
+  assert.equal(d.doneSteps.join(','), 'inbox');
+  assert.equal(d.step, 1);
+  d = X.reviewWizardStep(d, 'skip');
+  assert.equal(d.skippedSteps.join(','), 'overdue');
+  d = X.reviewWizardStep(d, 'back');
+  assert.equal(d.step, 1);
+  d = X.reviewWizardStep(d, 'goto', { step: 5 });
+  assert.equal(d.step, 5);
+  /* المسودة بتتنضف وترجع زي ما هي (استكمال) */
+  const restored = X.cleanReviewDraft(JSON.parse(JSON.stringify(d)));
+  assert.equal(restored.step, 5);
+  assert.equal(restored.doneSteps.join(','), 'inbox');
+  const prog = X.reviewWizardProgress(d);
+  assert.equal(prog.done, 1); assert.equal(prog.skipped, 1);
+  assert.equal(prog.total, 7);
+  const fin = X.reviewWizardStep(
+    Object.assign({}, d, { step: 6 }), 'finish');
+  assert.equal(fin.finished, true);
+  assert.ok(fin.doneSteps.includes('gratitude'));
+  assert.equal(X.cleanReviewDraft({ date: 'مش تاريخ' }), null);
+  assert.equal(X.cleanReviewDraft(null), null);
+});
+
+/* ---- v2.4: memory module ---- */
+t('nuqut balance per person + reciprocity', () => {
+  const s = X.nuqutSummary([
+    { id: 'n1', person: 'أحمد', dir: 'given', amountMinor: 50000, date: '2026-01-01' },
+    { id: 'n2', person: 'أحمد', dir: 'received', amountMinor: 30000, date: '2026-06-01' },
+    { id: 'n3', person: 'سارة', dir: 'received', amountMinor: 20000, date: '2026-06-02' },
+    { id: 'n4', person: 'أحمد', dir: 'given', amountMinor: 99900,
+      deletedAt: '2026-06-03T00:00:00Z' }]);
+  assert.equal(s.givenMinor, 50000);
+  assert.equal(s.receivedMinor, 50000);
+  assert.equal(s.netMinor, 0);
+  const ahmed = s.people.find(p => p.person === 'أحمد');
+  assert.equal(ahmed.netMinor, 20000); /* اديت أكتر */
+  assert.equal(ahmed.count, 2);
+});
+t('documents + meds due dates', () => {
+  const items = X.memoryDueItems({
+    documents: [
+      { id: 'd1', name: 'ضمان تلاجة', expiryDate: '2026-12-20', remindDays: 30 },
+      { id: 'd2', name: 'رخصة', expiryDate: '2026-11-01', remindDays: 30 },
+      { id: 'd3', name: 'بعيد', expiryDate: '2027-12-01', remindDays: 30 },
+      { id: 'd4', name: 'محذوف', expiryDate: '2026-12-12', remindDays: 30,
+        deletedAt: '2026-01-01T00:00:00Z' }],
+    meds: [
+      { id: 'm1', person: 'أمي', med: 'دواء ضغط', refillDate: '2026-12-11', remindDays: 3 },
+      { id: 'm2', med: 'فيتامين', refillDate: '2027-01-01', remindDays: 3 }] }, TODAY);
+  assert.equal(items.length, 3);
+  assert.equal(items[0].id, 'd2'); assert.equal(items[0].state, 'overdue');
+  assert.equal(items[0].daysLeft, -40);
+  assert.equal(items[1].id, 'm1'); assert.equal(items[1].state, 'today');
+  assert.equal(items[2].id, 'd1'); assert.equal(items[2].state, 'soon');
+  assert.equal(items[2].daysLeft, 9);
+});
+
+/* ---- v2.4: tax register ---- */
+t('tax register totals + CSV accountant-friendly', () => {
+  const entries = [
+    { id: 'e1', kind: 'income', status: 'paid', amountMinor: 1000000,
+      date: '2026-03-05', taxFlag: true, taxCategory: 'إيراد خدمات',
+      taxDocRef: 'INV-1', clientId: 'c1', note: 'مشروع' },
+    { id: 'e2', kind: 'expense', status: 'paid', amountMinor: 200000,
+      date: '2026-03-20', taxFlag: true, category: 'أدوات', note: '=SUM(A1)' },
+    { id: 'e3', kind: 'income', status: 'paid', amountMinor: 500000,
+      date: '2026-04-01', taxFlag: false },
+    { id: 'e4', kind: 'income', status: 'due', amountMinor: 700000,
+      date: '2026-04-02', taxFlag: true },
+    { id: 'e5', kind: 'income', status: 'paid', amountMinor: 900000,
+      date: '2025-12-01', taxFlag: true }];
+  const s = X.taxRegisterSummary(entries, { year: '2026', estimateRatePct: 10 });
+  assert.equal(s.count, 2);
+  assert.equal(s.incomeMinor, 1000000);
+  assert.equal(s.expenseMinor, 200000);
+  assert.equal(s.netMinor, 800000);
+  assert.equal(s.months.length, 1);
+  assert.equal(s.months[0].month, '2026-03');
+  assert.equal(s.estimateMinor, 80000);
+  const noRate = X.taxRegisterSummary(entries, { year: '2026' });
+  assert.equal(noRate.estimateMinor, 0); /* مفيش نسبة مفروضة */
+  const csv = X.taxRegisterCSV(entries, { year: '2026' },
+    id => id === 'c1' ? 'عميل أحمد' : '');
+  const lines = csv.split('\r\n');
+  assert.equal(lines.length, 3);
+  assert.ok(lines[0].includes('مرجع المستند'));
+  assert.ok(lines[1].includes('10000.00'));
+  assert.ok(lines[1].includes('INV-1'));
+  assert.ok(lines[2].includes('-2000.00'));
+  assert.ok(lines[2].includes("'=SUM(A1)")); /* حارس حقن الصيغ */
+});
+
+/* ---- v2.4: PIN lock logic ---- */
+await ta('PIN salted hash verify + throttle + lock timing', async () => {
+  const salt = X.b64encodeForTest
+    ? X.b64encodeForTest(new Uint8Array(16).fill(7))
+    : Buffer.from(new Uint8Array(16).fill(7)).toString('base64');
+  const hash = await X.pinHashB64('1234', salt, 10000);
+  const cfg = { enabled: true, salt, hash, iterations: 10000,
+    timeoutMin: 5, failCount: 0, lastFailAt: '' };
+  assert.equal(await X.verifyPin('1234', cfg), true);
+  assert.equal(await X.verifyPin('9999', cfg), false);
+  assert.equal(await X.verifyPin('', cfg), false);
+  /* نفس الـPIN بملح مختلف = بصمة مختلفة */
+  const salt2 = Buffer.from(new Uint8Array(16).fill(9)).toString('base64');
+  assert.notEqual(await X.pinHashB64('1234', salt2, 10000), hash);
+  assert.equal(X.cleanLockConfig({ enabled: false, salt, hash }), null);
+  assert.equal(X.cleanLockConfig(null), null);
+  assert.equal(X.isValidPin('١٢٣٤'), true);
+  assert.equal(X.normalizePin('١٢٣٤'), '1234');
+  assert.equal(X.isValidPin('123'), false);
+  assert.equal(X.isValidPin('123456789'), false);
+  /* تهدئة: أول ٤ من غير انتظار، وبعدها تضاعف بسقف */
+  assert.equal(X.pinThrottleDelaySec(4), 0);
+  assert.equal(X.pinThrottleDelaySec(5), 30);
+  assert.equal(X.pinThrottleDelaySec(6), 60);
+  assert.equal(X.pinThrottleDelaySec(20), 900);
+  const now = Date.parse('2026-12-11T12:00:00Z');
+  const throttled = Object.assign({}, cfg, { failCount: 5,
+    lastFailAt: new Date(now - 10000).toISOString() });
+  assert.equal(X.pinThrottleState(throttled, now).waitSec, 20);
+  assert.equal(X.pinThrottleState(cfg, now).waitSec, 0);
+  /* خمول: صفر = عند الفتح بس، و٥ دقايق بتقفل بعدها */
+  assert.equal(X.lockShouldEngage(
+    Object.assign({}, cfg, { timeoutMin: 0 }), now - 3600000, now), false);
+  assert.equal(X.lockShouldEngage(cfg, now - 4 * 60000, now), false);
+  assert.equal(X.lockShouldEngage(cfg, now - 5 * 60000, now), true);
+  assert.equal(X.constantTimeEqual('abc', 'abc'), true);
+  assert.equal(X.constantTimeEqual('abc', 'abd'), false);
+});
+
+/* ---- v2.4: old backups still import; lock never travels ---- */
+t('v2.0-era backup validates + lock row dropped on clean', () => {
+  const p = goodPayload();
+  /* نسخة قديمة: مفيش أي حقول v2.4 خالص */
+  assert.equal(X.validateBackupData(p), '');
+  const rows = X.cleanSettingsRows([
+    { key: 'prefs', value: { zakatRate: 2.5 } },
+    { key: 'lock', value: { enabled: true, salt: 'x', hash: 'y' } },
+    { key: 'review:2026-12-11', value: { achievement: 'أ', mits: ['١', '٢'],
+      gratitude: 'شكرًا', stepsDone: ['inbox', 'bogus'], cashMinor: 100 } }]);
+  assert.equal(rows.length, 2); /* القفل اترمى */
+  assert.equal(rows[0].value.zakatMethod, 'pure24'); /* الافتراضي القديم */
+  assert.equal(rows[0].value.goldPieces.length, 0);
+  assert.equal(rows[0].value.memoryEnabled, false);
+  assert.equal(rows[1].value.mits.join(','), '١,٢');
+  assert.equal(rows[1].value.stepsDone.join(','), 'inbox');
+  /* حقول v2.4 السليمة بتعدي التحقق، والبايظة بتترفض */
+  const q = goodPayload();
+  q.data.tasks[0].state = 'waiting';
+  q.data.tasks[0].waitingFor = 'أحمد';
+  q.data.tasks[0].reviewDate = '2026-12-20';
+  q.data.entries[0].taxFlag = true;
+  q.data.entries[0].taxCategory = 'إيراد';
+  q.data.entries[0].taxDocRef = 'INV-9';
+  q.data.settings[0].value.zakatMethod = 'ifta21';
+  q.data.settings[0].value.goldPieces = [{ id: 'g1', grams: 10, karat: 21 }];
+  assert.equal(X.validateBackupData(q), '');
+  const badState = goodPayload();
+  badState.data.tasks[0].state = 'bogus';
+  assert.notEqual(X.validateBackupData(badState), '');
+  const badMethod = goodPayload();
+  badMethod.data.settings[0].value.zakatMethod = 'bogus';
+  assert.notEqual(X.validateBackupData(badMethod), '');
+});
+
+
+/* ---- v2.4 debt: templates + queue + ladder ---- */
+t('reminder templates render placeholders, unknown stays visible', () => {
+  const tpl = X.cleanReminderTemplates({ due: 'يا {name} ادفع {amount} يوم {due} {foo}' });
+  assert.equal(X.renderReminderTemplate(tpl.due,
+    { name: 'أحمد', amount: '500 ج.م', due: '١١ ديسمبر' }),
+    'يا أحمد ادفع 500 ج.م يوم ١١ ديسمبر {foo}');
+  /* قالب فاضي بيرجع للافتراضي */
+  assert.ok(X.cleanReminderTemplates({ due: '  ' }).due.includes('{name}'));
+  assert.ok(X.DEFAULT_REMINDER_TEMPLATES.confirm.includes('{balance}'));
+});
+t('reminder queue ladder steps + sent log + one per debt', () => {
+  const entries = [
+    { id: 'r1', kind: 'receivable', status: 'due', direction: 'in',
+      amountMinor: 50000, dueDate: '2026-12-14', personName: 'أحمد' },
+    { id: 'r2', kind: 'receivable', status: 'due', direction: 'in',
+      amountMinor: 90000, dueDate: '2026-12-04', personName: 'سارة' },
+    { id: 'r3', kind: 'receivable', status: 'due', direction: 'out',
+      amountMinor: 90000, dueDate: '2026-12-04', personName: 'عليّ' },
+    { id: 'r4', kind: 'receivable', status: 'due', direction: 'in',
+      amountMinor: 10000, dueDate: '2027-01-01', personName: 'بعيد' },
+    { id: 'r5', kind: 'receivable', status: 'due', direction: 'in',
+      amountMinor: 10000, personName: 'من غير تاريخ' }];
+  const q = X.debtReminderQueue(entries, {}, e => e.personName, TODAY, {});
+  assert.equal(q.length, 2);
+  /* سارة: الاستحقاق ٤ ديسمبر، النهاردة ١١ = خطوة +٧ */
+  assert.equal(q[0].person, 'سارة'); assert.equal(q[0].step, 'plus7');
+  assert.equal(q[0].overdueDays, 7);
+  /* أحمد: الاستحقاق ١٤، خطوة قبل بـ٣ وصلت النهاردة */
+  assert.equal(q[1].person, 'أحمد'); assert.equal(q[1].step, 'before');
+  /* خطوة اتبعتت بتخرج من الطابور، واللي بعدها بتيجي في معادها */
+  const q2 = X.debtReminderQueue(entries, {}, e => e.personName, TODAY,
+    { 'r2:plus7': TODAY });
+  assert.equal(q2.length, 1);
+  const q3 = X.debtReminderQueue(entries, {}, e => e.personName,
+    '2026-12-18', { 'r2:plus7': TODAY });
+  assert.equal(q3.find(x => x.entryId === 'r2').step, 'plus14');
+  /* مدفوع جزئيًا: المبلغ هو المتبقي */
+  const q4 = X.debtReminderQueue(entries, { r1: 20000 },
+    e => e.personName, TODAY, {});
+  assert.equal(q4.find(x => x.entryId === 'r1').amountMinor, 30000);
+});
+t('person insights heuristics + insufficient data honest', () => {
+  const mk = (id, due, payDate) => ([
+    { id, kind: 'receivable', status: 'paid', direction: 'in',
+      amountMinor: 10000, dueDate: due, personName: 'أحمد' },
+    { id: id + 'p', kind: 'income', status: 'paid', amountMinor: 10000,
+      date: payDate, linkId: id, personName: 'أحمد' }]);
+  const entries = [].concat(
+    mk('a', '2026-09-04', '2026-09-04'),   /* جمعة، في المعاد */
+    mk('b', '2026-10-02', '2026-10-02'),   /* جمعة، في المعاد */
+    mk('c', '2026-11-06', '2026-11-13'));  /* متأخر أسبوع */
+  const applied = { a: 10000, b: 10000, c: 10000 };
+  const i = X.personInsights(entries, applied, e => e.personName,
+    'أحمد', TODAY);
+  assert.equal(i.payments, 3);
+  assert.equal(i.settled, 3);
+  assert.equal(Math.round(i.onTimeRatio * 100), 67);
+  assert.equal(i.avgDelayDays, 2.3);
+  assert.equal(i.usualWeekday, 5); /* الجمعة */
+  assert.equal(i.enoughData, true);
+  assert.equal(i.risk, 'medium');
+  const none = X.personInsights([], {}, e => e.personName, 'جديد', TODAY);
+  assert.equal(none.risk, 'unknown');
+  assert.equal(none.enoughData, false);
+  assert.equal(none.onTimeRatio, null);
+});
+t('person tags filter', () => {
+  const tags = { 'احمد': 'صاحب', 'سارة': 'عميل' };
+  assert.equal(X.personTagOf(tags, 'أحمد'), 'صاحب');
+  const groups = [{ person: 'أحمد' }, { person: 'سارة' }, { person: 'علي' }];
+  assert.equal(X.filterGroupsByTag(groups, tags, 'عميل').length, 1);
+  assert.equal(X.filterGroupsByTag(groups, tags, '').length, 3);
+  assert.equal(X.cleanPersonTags({ x: 'مش وسم' }).x, undefined);
+});
+t('balance confirm text with movements', () => {
+  const text = X.balanceConfirmText({
+    person: 'أحمد', inMinor: 50000, outMinor: 10000, netMinor: 40000,
+    movements: [{ date: '2026-12-01', label: 'ليّ: سلفة', amountMinor: 50000 }] },
+    m => (m / 100) + ' ج.م', d => d);
+  assert.ok(text.includes('أحمد'));
+  assert.ok(text.includes('400 ج.م ليّ'));
+  assert.ok(text.includes('ليّ: سلفة'));
+  assert.ok(text.includes('أكّدلي'));
+});
+t('CSV parse + mapping guess + import plan dedup/errors', () => {
+  const csv = 'الاسم,المبلغ,الاتجاه,تاريخ الاستحقاق,ملاحظة\r\n' +
+    '"أحمد, الكبير","1,250",ليّ,20/12/2026,سلفة\r\n' +
+    'سارة,٥٠٠,عليّ,2026-12-25,\r\n' +
+    '"أحمد, الكبير",1250,ليّ,2026-12-20,مكرر جوه الملف\r\n' +
+    ',100,ليّ,,\r\n' +
+    'علي,مش رقم,ليّ,,\r\n';
+  const rows = X.parseCsvText(csv);
+  assert.equal(rows.length, 6);
+  assert.equal(rows[1][0], 'أحمد, الكبير');
+  const mapping = X.guessCsvMapping(rows[0]);
+  assert.equal(mapping.name, 0); assert.equal(mapping.amount, 1);
+  assert.equal(mapping.dueDate, 3);
+  const existing = [{ id: 'x1', kind: 'receivable', status: 'due',
+    direction: 'in', amountMinor: 50000, dueDate: '2026-12-25',
+    personName: 'سارة' }];
+  const plan = X.csvImportPlan(rows.slice(1), mapping, existing,
+    e => e.personName);
+  assert.equal(plan.rows[0].amountMinor, 125000);
+  assert.equal(plan.rows[0].dueDate, '2026-12-20');
+  assert.equal(plan.rows[0].include, true);
+  assert.equal(plan.rows[1].direction, 'out');
+  assert.equal(plan.rows[1].amountMinor, 50000);
+  /* سارة عليّ في الملف والموجود ليّ: مش مكرر لاختلاف الاتجاه */
+  assert.equal(plan.rows[1].duplicate, false);
+  assert.equal(plan.rows[2].duplicate, true); /* مكرر جوه الملف */
+  assert.equal(plan.rows[2].include, false);
+  assert.ok(plan.rows[3].error); /* من غير اسم */
+  assert.ok(plan.rows[4].error); /* مبلغ بايظ */
+  assert.equal(plan.errors, 2);
+  /* فاصلة منقوطة ونقطة عشرية */
+  const semi = X.parseCsvText('name;amount\nAhmed;12.50');
+  assert.equal(semi[1][1], '12.50');
+  assert.equal(X.parseCsvDate('31/02/2026'), '');
+});
+
+console.log(`\n${passed} tests passed`);

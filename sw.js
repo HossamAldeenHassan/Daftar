@@ -1,11 +1,11 @@
-/* دفتر — service worker (v2.0.0)
+/* دفتر — service worker (v2.4.0)
    - التثبيت: بيخزّن الأساسيات، ولو حاجة فشلت بيطبع الخطأ في الكونسول
      وبيكمّل تفعيل عادي (مش بيبلع الخطأ في صمت، ومش بيوقف التطبيق).
    - التنقّل والصفحة الرئيسية: الشبكة الأول عشان التحديث يبان على طول،
      والكاش بديل لو مفيش نت.
    - باقي الملفات (أيقونات، manifest): الكاش الأول.
    - ما بيخزّنش غير الردود السليمة (r.ok) بس. */
-const CACHE = 'life-os-v2.0.0';
+const CACHE = 'life-os-v2.4.0';
 const ASSETS = [
   './',
   './index.html',
@@ -106,5 +106,24 @@ self.addEventListener('fetch', e => {
       console.error('[daftar-sw] fetch failed and not cached:', req.url, err);
       return new Response('', { status: 504, statusText: 'Offline' });
     }
+  })());
+});
+
+/* نقر الإشعار: ركّز على نافذة دفتر المفتوحة وروّح لتاب النهاردة،
+   أو افتح التطبيق لو مش مفتوح */
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const tab = (e.notification.data && e.notification.data.tab) || 'today';
+  const hash = { today: 'today', agenda: 'agenda', money: 'money',
+    tasks: 'tasks', clients: 'clients', growth: 'goals', backup: 'settings' }[tab] || 'today';
+  e.waitUntil((async () => {
+    const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const win of wins) {
+      if ('focus' in win) {
+        try { await win.navigate('./#' + hash); } catch (err) { /* نفس الأصل غالبًا */ }
+        return win.focus();
+      }
+    }
+    if (self.clients.openWindow) return self.clients.openWindow('./#' + hash);
   })());
 });

@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""بيظبط android/app/build.gradle اللي Capacitor بيولّده في CI:
+"""بيظبط ملفات أندرويد اللي Capacitor بيولّدها في CI:
 
 - versionCode / versionName من أرقام الـworkflow (run_number).
+- صلاحيات الإشعارات المحلية في AndroidManifest.xml
+  (POST_NOTIFICATIONS + SCHEDULE_EXACT_ALARM) — بتتضاف مرة واحدة
+  بس، وإعادة التشغيل ما بتكررهاش.
 - لو --signing: بيضيف signingConfigs.release بيقرأ من متغيرات بيئة
   (KEYSTORE_PATH, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD) —
   كلمات السر ما بتتكتبش في الملف أبدًا، وبيوصّلها بـbuildTypes.release.
 
 أي anchor مش موجود = فشل بصوت عالي وexit 1، مش تخطّي في صمت.
 الاستخدام:
-  python3 scripts/patch-android.py --version-code 42 --version-name 2.0.42 [--signing]
+  python3 scripts/patch-android.py --version-code 42 --version-name 2.2.0 [--signing]
 """
 import argparse
 import re
@@ -39,6 +42,44 @@ def replace_once(text, pattern, repl, what):
     return new
 
 
+NOTIFICATION_PERMISSIONS = [
+    "android.permission.POST_NOTIFICATIONS",
+    "android.permission.SCHEDULE_EXACT_ALARM",
+]
+
+
+def patch_manifest(mpath):
+    """يضمن صلاحيات الإشعارات المحلية في الـmanifest المولّد.
+
+    idempotent: الصلاحية الموجودة ما بتتكررش. أي anchor مفقود
+    (ملف مش موجود أو مفيش وسم <manifest) = فشل بصوت عالي.
+    """
+    if not mpath.is_file():
+        fail(f"{mpath} does not exist — did `npx cap add android` run? "
+             "Notification permissions cannot be added without it.")
+    mtext = mpath.read_text(encoding="utf-8")
+    missing = [perm for perm in NOTIFICATION_PERMISSIONS
+               if f'android:name="{perm}"' not in mtext
+               and f"android:name='{perm}'" not in mtext]
+    if not missing:
+        print(f"patch-android: {mpath} already has notification permissions")
+        return
+    # حط الصلاحيات بعد وسم فتح <manifest ...> على طول
+    m = re.search(r"<manifest\b[^>]*>", mtext)
+    if not m:
+        fail(f"anchor not found for <manifest ...> in {mpath} — "
+             "cannot insert notification permissions. "
+             "The Capacitor android template may have changed — "
+             "fix scripts/patch-android.py.")
+    block = "".join(
+        f'\n    <uses-permission android:name="{perm}" />'
+        for perm in missing)
+    mtext = mtext[:m.end()] + block + mtext[m.end():]
+    mpath.write_text(mtext, encoding="utf-8")
+    print(f"patch-android: {mpath} patched "
+          f"(added {', '.join(missing)})")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--version-code", required=True, type=int)
@@ -46,6 +87,8 @@ def main():
     ap.add_argument("--signing", action="store_true",
                     help="inject release signing config (env vars read at Gradle time)")
     ap.add_argument("--gradle", default="android/app/build.gradle")
+    ap.add_argument("--manifest",
+                    default="android/app/src/main/AndroidManifest.xml")
     args = ap.parse_args()
 
     path = Path(args.gradle)
@@ -81,6 +124,7 @@ def main():
         fail("patch produced no changes — something is wrong.")
 
     path.write_text(text, encoding="utf-8")
+    patch_manifest(Path(args.manifest))
     print(f"patch-android: {path} patched "
           f"(versionCode={args.version_code}, versionName={args.version_name}, "
           f"signing={'release' if args.signing else 'none/debug'})")
