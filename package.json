@@ -1,1 +1,22 @@
-{"dependencies":{"@capacitor/android":"^7.6.11","@capacitor/core":"^7.6.11","@capacitor/local-notifications":"^7.0.0"},"description":"دفتر — مهام وفلوس وعادات وعملاء. تطبيق عربي من ملف واحد، APK عبر Capacitor وGitHub Actions، والويب نسخة تانية.","devDependencies":{"@capacitor/cli":"^7.6.11"},"engines":{"node":">=20"},"name":"daftar","private":true,"scripts":{"cap:sync":"npm run prepare:www && cap sync android","prepare:www":"node scripts/prepare-www.mjs"},"version":"2.4.0"}
+{
+  "name": "noor-al-islam",
+  "version": "1.7.9",
+  "private": true,
+  "description": "نور الإسلام – Noor Al Islam Offline-First Islamic & Quran App (PWA + Android APK)",
+  "scripts": {
+    "prepare:www": "node scripts/prepare-www.mjs",
+    "cap:sync": "npm run prepare:www && npx cap sync android",
+    "android:widget": "node scripts/setup-android-widget.js android",
+    "fetch:model": "node scripts/fetch-model.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/app": "^6.0.1",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/local-notifications": "^6.1.1",
+    "@capacitor/preferences": "^6.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}
