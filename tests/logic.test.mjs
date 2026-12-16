@@ -64,7 +64,8 @@ vm.runInContext(src + `
   quoteStateOf, quoteAmountOf, applyQuoteTransition, quoteText,
   cleanCommissions, commissionSummary, projectProfit, trueProfitSummary,
   cleanCatalog, MODULE_DEFS, cleanModules, moduleOn,
-  cleanAuditLog, appendAuditLog };`, ctx);
+  cleanAuditLog, appendAuditLog,
+  evalMathExpr, cleanCoupons, couponStatus, hasDangerousKeys };`, ctx);
 const X = ctx.__x;
 
 let passed = 0;
@@ -2096,6 +2097,38 @@ t('v2.8 markers present, manual whatsapp only, no cloud/serial surface', () => {
     assert.ok(html.includes(marker), marker);
   }
   assert.ok(!/serial|freemium|premium lock/i.test(html));
+});
+
+t('safe inline math parser: valid expressions, Arabic digits, division by zero & injection safe', () => {
+  assert.equal(X.evalMathExpr('150+75'), 225);
+  assert.equal(X.evalMathExpr('١٥٠ + ٢٥ × ٢'), 200);
+  assert.equal(X.evalMathExpr('(100-20)/4'), 20);
+  assert.ok(Number.isNaN(X.evalMathExpr('10/0')));
+  assert.ok(Number.isNaN(X.evalMathExpr('alert(1)')));
+  assert.ok(Number.isNaN(X.evalMathExpr('constructor')));
+  assert.ok(Number.isNaN(X.evalMathExpr('10++2')));
+});
+
+t('personal coupons tracker: clean, status badges, backup prefs roundtrip', () => {
+  const rows = X.cleanCoupons([
+    { id: 'c1', code: 'SAVE15', store: 'متجر', discount: '15%', expiresAt: '2026-12-20' },
+    { id: 'c2', code: 'OLD', expiresAt: '2026-12-01' },
+    { id: 'c3', code: '' },
+  ]);
+  assert.equal(rows.length, 2);
+  assert.equal(X.couponStatus(rows[0], '2026-12-16').state, 'soon');
+  assert.equal(X.couponStatus(rows[1], '2026-12-16').state, 'expired');
+  const prefs = X.cleanSettingsRows([{ key: 'prefs', value: { coupons: rows } }])[0].value;
+  assert.equal(prefs.coupons.length, 2);
+});
+
+t('security & UNSLOP: CSP present, zero CSS gradients, nested __proto__ rejected', () => {
+  const html = readFileSync(join(here, '..', 'index.html'), 'utf8');
+  assert.ok(html.includes('Content-Security-Policy'));
+  assert.ok(!/linear-gradient|radial-gradient/.test(html.slice(0, html.indexOf('</style>'))));
+  assert.ok(!html.includes("'_blank', 'noopener')"));
+  const bad = JSON.parse('{"schemaVersion":2,"data":{"clients":[],"projects":[],"tasks":[],"entries":[],"accounts":[],"events":[],"inbox":[],"goals":[],"learning":[],"settings":[],"dailyNotes":[],"habits":[],"habitLogs":[],"gam3eyas":[],"budgets":[],"__proto__":{"x":1}}}');
+  assert.notEqual(X.validateBackupData(bad), '');
 });
 
 console.log(`\n${passed} tests passed`);

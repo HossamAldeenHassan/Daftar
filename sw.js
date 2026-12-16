@@ -5,7 +5,7 @@
      والكاش بديل لو مفيش نت.
    - باقي الملفات (أيقونات، manifest): الكاش الأول.
    - ما بيخزّنش غير الردود السليمة (r.ok) بس. */
-const CACHE = 'life-os-v2.8.0';
+const CACHE = 'life-os-v2.8.1';
 const ASSETS = [
   './',
   './index.html',

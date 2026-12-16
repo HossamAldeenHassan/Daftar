@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- CSP: 'unsafe-eval' is required by bundled Alpine.js 3.14.1 expression evaluator; no external scripts/CDNs, network restricted to GitHub version check only. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://raw.githubusercontent.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>دفتر</title>
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f1e7">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121a28">
@@ -121,10 +123,7 @@
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
   body{
-    background:
-      radial-gradient(900px 500px at 88% -8%, var(--glow-1) 0%, transparent 60%),
-      radial-gradient(700px 420px at 4% 2%, var(--glow-2) 0%, transparent 55%),
-      var(--bg);
+    background:var(--bg);
     color:var(--text);
     /* خطوط نظام مقصودة: مفيش خط ويب (أوفلاين وحجم ملف واحد)، فبنعتمد على
        خطوط عربية موجودة أصلًا — Noto على أندرويد/لينكس، Segoe UI على ويندوز،
@@ -173,7 +172,7 @@
   .who{display:flex;align-items:center;gap:10px;min-width:0}
   .who .avatar{
     width:40px;height:40px;flex:0 0 40px;border-radius:14px;
-    background:linear-gradient(150deg,#cfe3ec,#9dc0d4);color:#1d3242;
+    background:var(--blue-soft);color:var(--blue-text);
     display:grid;place-items:center;font-weight:700;font-size:16px;
   }
   .who .hello{font-size:var(--fs-xs);color:var(--text-3);line-height:1.2}
@@ -226,10 +225,7 @@
   /* ---------- بطاقة الساعة ---------- */
   .clockcard{
     border-radius:var(--r-xl);padding:22px;color:#f4eee1;position:relative;overflow:hidden;
-    background:
-      radial-gradient(320px 200px at 110% -20%, rgba(185,138,46,.55), rgba(185,138,46,0) 65%),
-      radial-gradient(280px 220px at -20% 120%, rgba(143,179,201,.35), rgba(143,179,201,0) 60%),
-      linear-gradient(160deg,#26303f 0%,#1b2330 60%,#161d28 100%);
+    background:#1b2330;
     box-shadow:0 18px 40px -24px rgba(32,41,58,.8);
   }
   .clockcard .row1{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
@@ -244,16 +240,13 @@
   .clockcard .cta:hover{background:#fffdf8}
   .clockcard .done{font-size:var(--fs-xs);color:#c9bfa9;margin-top:10px;text-align:center}
   :root[data-theme="dark"] .clockcard{
-    background:
-      radial-gradient(320px 200px at 110% -20%, rgba(217,178,100,.4), rgba(217,178,100,0) 65%),
-      radial-gradient(280px 220px at -20% 120%, rgba(143,179,201,.28), rgba(143,179,201,0) 60%),
-      linear-gradient(160deg,#1e2a3f 0%,#141e2e 60%,#0f1622 100%);
+    background:#141e2e;
     border:1px solid var(--line);
     box-shadow:0 18px 40px -24px rgba(0,0,0,.85);
   }
   .moon{width:38px;height:38px;border-radius:50%;flex:0 0 38px;
-    background:radial-gradient(circle at 34% 32%,#fdf0cd 0%,#eccf95 45%,#d3a95f 100%);
-    box-shadow:0 0 26px rgba(236,207,149,.45), inset -3px -3px 8px rgba(150,110,40,.25)}
+    background:#e6c87e;
+    box-shadow:0 0 20px rgba(230,200,126,.35), inset -3px -3px 8px rgba(150,110,40,.25)}
 
   /* ---------- كروت ---------- */
   .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px;box-shadow:none}
@@ -851,9 +844,7 @@
     padding:14px;background:var(--surface-2);min-width:0}
   .wizardstep h3{margin:0 0 6px;font-size:var(--fs-lg)}
   .lockoverlay{position:fixed;inset:0;z-index:200;display:grid;place-items:center;
-    padding:16px;background:var(--bg);
-    background-image:radial-gradient(900px 500px at 88% -8%,var(--glow-1) 0%,transparent 60%),
-      radial-gradient(700px 420px at 4% 2%,var(--glow-2) 0%,transparent 55%)}
+    padding:16px;background:var(--bg)}
   .lockcard{width:min(420px,100%);background:var(--surface);
     border:1px solid var(--line);border-radius:var(--r-xl);
     box-shadow:var(--sh);padding:24px;text-align:center}
@@ -1876,9 +1867,11 @@
                     <option value="sadaqah">زكاة</option>
                     <option value="transfer">تحويل داخلي</option>
                   </select></div>
-                <div><label for="entryAmount">المبلغ</label>
+                <div><label for="entryAmount">المبلغ (أو عملية حسابية زي 150+75)</label>
                   <input id="entryAmount" inputmode="decimal" x-model="entryDraft.amountText" placeholder="0"
-                         :aria-invalid="!!errs.entryAmount" aria-describedby="entryAmountErr" @input="clearErr('entryAmount')">
+                         :aria-invalid="!!errs.entryAmount" aria-describedby="entryAmountErr"
+                         @input="clearErr('entryAmount')" @blur="resolveEntryMath()" @keydown.enter.prevent="resolveEntryMath()">
+                  <p class="muted" style="margin:4px 0 0" x-show="entryAmountCalcHint" x-text="entryAmountCalcHint"></p>
                   <p class="ferr" id="entryAmountErr" x-show="errs.entryAmount" x-text="errs.entryAmount"></p></div>
                 <div><label for="entryAccount">الحساب</label>
                   <select id="entryAccount" x-model="entryDraft.accountId">
@@ -2797,6 +2790,43 @@
                 <div class="inline" style="margin-top:10px">
                   <button class="btn primary tall" @click="saveMed()"
                           x-text="editMedId ? 'احفظ الدواء' : 'ضيف دواء'"></button>
+                </div>
+              </div>
+              <div>
+                <h3>أكواد خصم وكوبونات</h3>
+                <div class="list">
+                  <template x-for="cp in couponsAlive" :key="cp.id">
+                    <div class="item">
+                      <div class="grow"><p class="title"><span class="ltr" x-text="cp.code"></span> <span x-show="cp.store" x-text="'— ' + cp.store"></span></p>
+                        <p class="sub" x-text="[cp.discount, cp.expiresAt ? ('ينتهي ' + shortDate(cp.expiresAt)) : 'بدون انتهاء', cp.note].filter(Boolean).join(' · ')"></p></div>
+                      <span class="pill" x-show="cp.expiresAt"
+                            :class="couponStateOf(cp, today).tone"
+                            x-text="couponStateOf(cp, today).label"></span>
+                      <button class="btn sm" @click="copyCoupon(cp)">نسخ</button>
+                      <button class="btn sm ghost" @click="editCoupon(cp)">تعديل</button>
+                      <button class="btn sm danger" @click="deleteCoupon(cp)">حذف</button>
+                    </div>
+                  </template>
+                </div>
+                <div class="empty" x-show="!couponsAlive.length"><b>مفيش كوبونات لسه</b>سجّل أكواد الخصم بتاعتك وتاريخ انتهائها عشان ما تضيعش.</div>
+                <div class="fields" style="margin-top:12px">
+                  <div><label for="cpCode">الكود</label>
+                    <input id="cpCode" class="ltr" x-model="couponDraft.code" placeholder="SAVE20"
+                           :aria-invalid="!!errs.coupon" aria-describedby="couponErr" @input="clearErr('coupon')"></div>
+                  <div><label for="cpStore">المتجر / الجهة</label>
+                    <input id="cpStore" x-model="couponDraft.store" placeholder="نون، أمازون، صيدلية…"></div>
+                  <div><label for="cpDiscount">الخصم</label>
+                    <input id="cpDiscount" x-model="couponDraft.discount" placeholder="15% أو 100 ج"></div>
+                  <div><label for="cpExp">تاريخ الانتهاء</label>
+                    <span class="datebox"><input id="cpExp" type="date" lang="ar-EG" x-model="couponDraft.expiresAt">
+                      <span class="dval" x-text="couponDraft.expiresAt ? shortDate(couponDraft.expiresAt) : 'اختار تاريخ'"></span></span></div>
+                  <div><label for="cpNote">ملاحظة</label>
+                    <input id="cpNote" x-model="couponDraft.note" placeholder="حد أدنى، شروط…"></div>
+                </div>
+                <p class="ferr" id="couponErr" x-show="errs.coupon" x-text="errs.coupon"></p>
+                <div class="inline" style="margin-top:10px">
+                  <button class="btn primary tall" @click="saveCoupon()"
+                          x-text="editCouponId ? 'احفظ الكوبون' : 'ضيف كوبون'"></button>
                 </div>
               </div>
             </div>
@@ -5496,6 +5526,57 @@ const parseNumInput = v => {
   if (t === '') return NaN;
   return Number(t);
 };
+/* حاسبة آمنة داخل حقل المبلغ (بدون eval): تدعم + − × ÷ والأقواس والأرقام العربية */
+const evalMathExpr = raw => {
+  const s = toLatinDigits(raw == null ? '' : String(raw))
+    .replace(/٫/g, '.').replace(/[×✕]/g, '*').replace(/[÷]/g, '/')
+    .replace(/[−–]/g, '-').replace(/[,٬\s]/g, '');
+  if (!s || s.length > 80 || !/^[0-9+\-*/().]+$/.test(s) || /[+\-*/]{2,}/.test(s)) return NaN;
+  let pos = 0;
+  const peek = () => s[pos];
+  const parseExpr = () => {
+    let v = parseTerm();
+    while (peek() === '+' || peek() === '-') {
+      const op = s[pos++];
+      const rhs = parseTerm();
+      v = op === '+' ? v + rhs : v - rhs;
+    }
+    return v;
+  };
+  const parseTerm = () => {
+    let v = parseFactor();
+    while (peek() === '*' || peek() === '/') {
+      const op = s[pos++];
+      const rhs = parseFactor();
+      if (op === '/' && rhs === 0) return NaN;
+      v = op === '*' ? v * rhs : v / rhs;
+    }
+    return v;
+  };
+  const parseFactor = () => {
+    if (peek() === '+' || peek() === '-') {
+      const sign = s[pos++] === '-' ? -1 : 1;
+      return sign * parseFactor();
+    }
+    if (peek() === '(') {
+      pos++;
+      const v = parseExpr();
+      if (s[pos++] !== ')') return NaN;
+      return v;
+    }
+    const start = pos;
+    let dots = 0;
+    while (pos < s.length && ((s[pos] >= '0' && s[pos] <= '9') || s[pos] === '.')) {
+      if (s[pos] === '.') dots++;
+      pos++;
+    }
+    if (pos === start || dots > 1) return NaN;
+    const n = Number(s.slice(start, pos));
+    return isFinite(n) ? n : NaN;
+  };
+  const out = parseExpr();
+  return (pos === s.length && isFinite(out)) ? Math.round(out * 100) / 100 : NaN;
+};
 const fmtNum = (n, latin) => Number(n).toLocaleString(latin ? 'en-US' : 'ar-EG',
   { maximumFractionDigits: 2, minimumFractionDigits: 0 });
 
@@ -8131,6 +8212,35 @@ const cleanMeds = v => {
   }
   return out;
 };
+const cleanCoupons = v => {
+  const out = [], seen = new Set();
+  if (!Array.isArray(v)) return out;
+  for (const c of v.slice(0, 500)) {
+    if (!c || typeof c !== 'object' || Array.isArray(c)) continue;
+    const id = String(c.id || '').slice(0, 120);
+    const code = String(c.code || '').trim().slice(0, 80);
+    if (!id || !code || seen.has(id)) continue;
+    seen.add(id);
+    out.push({
+      id, code,
+      store: String(c.store || '').trim().slice(0, 120),
+      discount: String(c.discount || '').trim().slice(0, 80),
+      expiresAt: isRealISODate(c.expiresAt) ? c.expiresAt : '',
+      note: String(c.note || '').trim().slice(0, 400),
+      deletedAt: (typeof c.deletedAt === 'string' && c.deletedAt)
+        ? c.deletedAt.slice(0, 40) : null
+    });
+  }
+  return out;
+};
+const couponStatus = (c, today) => {
+  const day = isRealISODate(today) ? today : todayISO();
+  if (!c || !c.expiresAt) return { state: 'open', tone: '', label: 'بدون انتهاء', daysLeft: null };
+  const d = daysBetween(day, c.expiresAt);
+  if (d < 0) return { state: 'expired', tone: 'bad', label: 'منتهي', daysLeft: d };
+  if (d <= 7) return { state: 'soon', tone: 'warn', label: d === 0 ? 'ينتهي النهاردة' : 'ينتهي قريبًا', daysLeft: d };
+  return { state: 'active', tone: 'ok', label: 'ساري', daysLeft: d };
+};
 /* عناصر الذاكرة اللي قربت تستحق: منتهية/النهاردة/قريبة، مرتبة
    بالأقرب. daysLeft سالب = عدى معاده. */
 const memoryDueItems = (memory, today) => {
@@ -9192,7 +9302,7 @@ const PREFS_KEYS = ['zakatRate', 'lastBackupAt', 'weekReviewAt', 'digits', 'them
   /* v2.3 */ 'lastOpenAt', 'returnPending', 'hideOverdueUntil',
   'smsRules', 'dayClose', 'reservoir', 'recon',
   /* v2.4 */ 'zakatMethod', 'goldPriceSource', 'goldPriceDate',
-  'goldPieces', 'memoryEnabled', 'nuqut', 'documents', 'meds',
+  'goldPieces', 'memoryEnabled', 'nuqut', 'documents', 'meds', 'coupons',
   'taxRateEstimate', 'reviewDraft',
   /* v2.4 تحصيل محلي */ 'reminderTemplates', 'reminderLog', 'personTags',
   /* v2.6 */ 'heroMode',
@@ -9262,6 +9372,7 @@ const cleanSettingsRows = rows => {
       v.nuqut = cleanNuqut(v.nuqut);
       v.documents = cleanDocuments(v.documents);
       v.meds = cleanMeds(v.meds);
+      v.coupons = cleanCoupons(v.coupons);
       v.taxRateEstimate = (typeof v.taxRateEstimate === 'number' &&
         isFinite(v.taxRateEstimate) && v.taxRateEstimate >= 0 &&
         v.taxRateEstimate <= 100) ? v.taxRateEstimate : 0;
@@ -9319,6 +9430,11 @@ const cleanSettingsRows = rows => {
    بيرجع '' لو سليم، أو رسالة عربي واضحة بسبب الرفض.
    جزء الفلوس: مبلغ الحركة قروش صحيحة غير سالبة بسقف معقول،
    والنوع والحالة من القيم المعروفة بس. */
+const hasDangerousKeys = (v, depth = 0) => {
+  if (!v || typeof v !== 'object' || depth > 10) return depth > 10;
+  return Object.keys(v).some(k => k === '__proto__' || k === 'constructor' || k === 'prototype'
+    || hasDangerousKeys(v[k], depth + 1));
+};
 const validateBackupData = payload => {
   const KINDS = ['receivable', 'income', 'commitment', 'expense', 'sadaqah', 'transfer'];
   const STATUSES = ['expected', 'suggested', 'due', 'paid', 'void'];
@@ -9336,6 +9452,7 @@ const validateBackupData = payload => {
       typeof payload.data !== 'object' || Array.isArray(payload.data)) {
     return 'الملف مش نسخة من النظام';
   }
+  if (hasDangerousKeys(payload)) return 'الملف فيه مفاتيح غير آمنة — اترفض والبيانات الحالية زي ما هي';
   const sv = Number(payload.schemaVersion);
   if (!Number.isInteger(sv) || sv < 1) return 'الملف بإصدار بيانات غير مفهوم';
   if (sv > SCHEMA_VERSION) return 'النسخة أحدث من التطبيق — حدّث التطبيق الأول';
@@ -9865,6 +9982,7 @@ function appData() {
     editDocId: '', docDraft: { name: '', expiryDate: '', remindDays: '30', note: '' },
     editMedId: '', medDraft: { person: '', med: '', schedule: '',
       refillDate: '', remindDays: '3', note: '' },
+    editCouponId: '', couponDraft: { code: '', store: '', discount: '', expiresAt: '', note: '' },
     taxYear: '', taxRateDraft: '',
     lockCfg: null, locked: false, lockPinDraft: '', lockMsg: '',
     lockNewPin: '', lockNewPin2: '', lockDisablePin: '',
@@ -9878,7 +9996,7 @@ function appData() {
     settings: { zakatRate: 2.5, lastBackupAt: '', weekReviewAt: '', digits: 'latin', theme: 'auto', uiFont: 15, dayStartedAt: '', lastZakatAt: '', zakatCoveredUntil: '', notify: false, notified: {}, goldGrams: 0, goldPricePerGramMinor: 0, hawlStartDate: '', goldKarat: 24, starterDone: false, jars: [], catStyles: {}, focusSessions: [], focusState: null, currencyLabel: 'ج.م', checklistDismissed: false, updateLastCheckAt: '', updateSnoozeUntil: '', backupRemindSnoozeUntil: '', lastOpenAt: '', returnPending: null, hideOverdueUntil: '', smsRules: {}, dayClose: {}, reservoir: cleanReservoir(null), recon: {},
       zakatMethod: 'pure24', goldPriceSource: '', goldPriceDate: '',
       goldPieces: [], memoryEnabled: false, nuqut: [], documents: [],
-      meds: [], taxRateEstimate: 0, reviewDraft: null,
+      meds: [], coupons: [], taxRateEstimate: 0, reviewDraft: null,
       reminderTemplates: cleanReminderTemplates(null), reminderLog: {},
       personTags: {}, heroMode: 'available', insightDismissals: {},
       modules: cleanModules(null), commissions: [], catalog: [],
@@ -10465,6 +10583,7 @@ function appData() {
       this.settings.nuqut = cleanNuqut(this.settings.nuqut);
       this.settings.documents = cleanDocuments(this.settings.documents);
       this.settings.meds = cleanMeds(this.settings.meds);
+      this.settings.coupons = cleanCoupons(this.settings.coupons);
       this.settings.taxRateEstimate =
         (typeof this.settings.taxRateEstimate === 'number' &&
          isFinite(this.settings.taxRateEstimate) &&
@@ -10527,6 +10646,7 @@ function appData() {
         nuqut: cleanNuqut(this.settings.nuqut),
         documents: cleanDocuments(this.settings.documents),
         meds: cleanMeds(this.settings.meds),
+        coupons: cleanCoupons(this.settings.coupons),
         taxRateEstimate: Number(this.settings.taxRateEstimate) || 0,
         reviewDraft: cleanReviewDraft(this.settings.reviewDraft),
         reminderTemplates: cleanReminderTemplates(this.settings.reminderTemplates),
@@ -12441,7 +12561,7 @@ function appData() {
       const url = phone.length >= 11
         ? 'https://wa.me/' + phone + '?text=' + text
         : 'https://wa.me/?text=' + text;
-      window.open(url, '_blank', 'noopener');
+      window.open(url, '_blank', 'noopener,noreferrer');
     },
     get concentration() {
       return clientConcentration(this.entries, this.clients, this.today, 6);
@@ -12607,7 +12727,7 @@ function appData() {
       const url = phone.length >= 11
         ? 'https://wa.me/' + phone + '?text=' + encodeURIComponent(text)
         : 'https://wa.me/?text=' + encodeURIComponent(text);
-      window.open(url, '_blank', 'noopener');
+      window.open(url, '_blank', 'noopener,noreferrer');
     },
     whatsappQuote(p) {
       const c = this.clients.find(x => x.id === p.clientId);
@@ -14284,7 +14404,7 @@ function appData() {
     },
     whatsappDebt(g) {
       window.open('https://wa.me/?text=' + encodeURIComponent(this.debtWhatsappText(g)),
-        '_blank', 'noopener');
+        '_blank', 'noopener,noreferrer');
     },
     async copyDebt(g) {
       try {
@@ -14372,7 +14492,21 @@ function appData() {
       };
       this.showEntryForm = true;
     },
+    get entryAmountCalcHint() {
+      const raw = this.entryDraft && this.entryDraft.amountText;
+      if (!raw || !/[+\-*/×÷()]/.test(String(raw))) return '';
+      const val = evalMathExpr(raw);
+      return isFinite(val) && val > 0 ? ('= ' + this.fmtPlain(val) + ' ' + this.cur) : '';
+    },
+    resolveEntryMath() {
+      if (!this.entryDraft) return;
+      const raw = String(this.entryDraft.amountText || '');
+      if (!/[+\-*/×÷()]/.test(raw)) return;
+      const val = evalMathExpr(raw);
+      if (isFinite(val) && val >= 0) this.entryDraft.amountText = String(val);
+    },
     async saveEntry() {
+      this.resolveEntryMath();
       const d = this.entryDraft;
       const amountMinor = toMinor(d.amountText);
       if (!amountMinor || amountMinor < 0) { this.setErr('entryAmount', MSG.badAmount, 'entryAmount'); this.flash(MSG.badAmount); return; }
@@ -16072,6 +16206,49 @@ function appData() {
         remindDays: String(m.remindDays == null ? 3 : m.remindDays),
         note: m.note || '' };
     },
+    get couponsAlive() {
+      return cleanCoupons(this.settings.coupons).filter(c => !c.deletedAt);
+    },
+    couponStateOf(cp, day) { return couponStatus(cp, day); },
+    async saveCoupon() {
+      const d = this.couponDraft;
+      const code = String(d.code || '').trim();
+      if (!code) { this.setErr('coupon', 'اكتب كود الخصم', 'cpCode'); return; }
+      if (d.expiresAt && !isRealISODate(d.expiresAt)) {
+        this.setErr('coupon', 'تاريخ الانتهاء مش سليم', 'cpExp'); return;
+      }
+      this.clearErr('coupon');
+      const row = { id: this.editCouponId || uid(), code: code.slice(0, 80),
+        store: String(d.store || '').trim().slice(0, 120),
+        discount: String(d.discount || '').trim().slice(0, 80),
+        expiresAt: d.expiresAt || '',
+        note: String(d.note || '').trim().slice(0, 400), deletedAt: null };
+      const list = cleanCoupons(this.settings.coupons);
+      const i = list.findIndex(x => x.id === row.id);
+      if (i >= 0) list[i] = row; else list.push(row);
+      this.settings.coupons = list;
+      await this.savePrefs();
+      this.editCouponId = '';
+      this.couponDraft = { code: '', store: '', discount: '', expiresAt: '', note: '' };
+      this.flash('اتحفظ الكوبون');
+    },
+    editCoupon(cp) {
+      this.editCouponId = cp.id;
+      this.couponDraft = { code: cp.code, store: cp.store || '', discount: cp.discount || '',
+        expiresAt: cp.expiresAt || '', note: cp.note || '' };
+    },
+    async deleteCoupon(cp) {
+      if (!confirm('تحذف كوبون «' + cp.code + '»؟')) return;
+      const now = new Date().toISOString();
+      this.settings.coupons = cleanCoupons(this.settings.coupons)
+        .map(x => x.id === cp.id ? Object.assign({}, x, { deletedAt: now }) : x);
+      await this.savePrefs();
+      this.flash(MSG.deleted);
+    },
+    async copyCoupon(cp) {
+      try { await navigator.clipboard.writeText(cp.code); this.flash('اتنسخ الكود: ' + cp.code); }
+      catch { this.flash(cp.code); }
+    },
     dueDaysLabel(daysLeft) {
       if (daysLeft < 0) return 'عدى من ' + this.pl(-daysLeft, 'يوم', 'يومين', 'أيام', 'يوم');
       if (daysLeft === 0) return 'النهاردة';
@@ -16376,7 +16553,7 @@ function appData() {
     },
     async sendReminderWhatsapp(item) {
       window.open('https://wa.me/?text=' +
-        encodeURIComponent(this.reminderTextFor(item)), '_blank', 'noopener');
+        encodeURIComponent(this.reminderTextFor(item)), '_blank', 'noopener,noreferrer');
       await this.markReminderSent(item);
       this.flash('اتجهزت رسالة ' + item.person +
         ' في واتساب — الإرسال نفسه منك، وعلّمنا الخطوة دي إنها اتعملت');
@@ -16484,7 +16661,7 @@ function appData() {
     },
     whatsappBalanceConfirm(g) {
       window.open('https://wa.me/?text=' +
-        encodeURIComponent(this.balanceConfirmFor(g)), '_blank', 'noopener');
+        encodeURIComponent(this.balanceConfirmFor(g)), '_blank', 'noopener,noreferrer');
     },
     async shareBalanceConfirm(g) {
       const text = this.balanceConfirmFor(g);
@@ -16891,7 +17068,7 @@ function appData() {
       const text = this.statementText();
       if (!text) return;
       window.open('https://wa.me/?text=' + encodeURIComponent(text),
-        '_blank', 'noopener');
+        '_blank', 'noopener,noreferrer');
     },
     async copyStatement() {
       const text = this.statementText();
@@ -17325,7 +17502,7 @@ function appData() {
       this.settings = Object.assign({ zakatRate: 2.5, lastBackupAt: '', weekReviewAt: '', digits: 'latin', theme: 'auto', dayStartedAt: '', lastZakatAt: '', zakatCoveredUntil: '', notify: false, notified: {}, goldGrams: 0, goldPricePerGramMinor: 0, hawlStartDate: '', goldKarat: 24, starterDone: false, jars: [], catStyles: {}, focusSessions: [], focusState: null, currencyLabel: 'ج.م', checklistDismissed: false, updateLastCheckAt: '', updateSnoozeUntil: '', backupRemindSnoozeUntil: '', lastOpenAt: '', returnPending: null, hideOverdueUntil: '', smsRules: {}, dayClose: {}, reservoir: cleanReservoir(null), recon: {},
       zakatMethod: 'pure24', goldPriceSource: '', goldPriceDate: '',
       goldPieces: [], memoryEnabled: false, nuqut: [], documents: [],
-      meds: [], taxRateEstimate: 0, reviewDraft: null,
+      meds: [], coupons: [], taxRateEstimate: 0, reviewDraft: null,
       reminderTemplates: cleanReminderTemplates(null), reminderLog: {},
       personTags: {}, heroMode: 'available', insightDismissals: {} },
         (prefsAfter && prefsAfter.value) || {});
