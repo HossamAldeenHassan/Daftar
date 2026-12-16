@@ -20,7 +20,7 @@
 }catch(e){document.documentElement.dataset.theme='light';}})();
 </script>
 <!--
-  دفتر — v2.5.0
+  دفتر — v2.8.0
   ملف واحد، بدون build، بدون اعتماديات وقت التشغيل.
   المكتبات مضمّنة:
     Dexie 4.0.8      https://unpkg.com/dexie@4.0.8/dist/dexie.min.js
@@ -149,6 +149,14 @@
   .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
   .ferr{color:var(--bad-text);font-size:var(--fs-xs);margin:4px 2px 0;font-weight:600}
   [aria-invalid="true"]{border-color:var(--bad)!important}
+  html{scroll-padding-top:96px;scroll-padding-bottom:96px}
+  .insightrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line-2)}
+  .insightrow:last-child{border-bottom:0}
+  .insightrow .grow{min-width:0}
+  .insightrow .ititle{font-weight:700;margin:0}
+  .insightrow .isub{color:var(--text-2);font-size:var(--fs-sm);margin:2px 0 0}
+  .quickacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .quickacts .btn{min-height:44px}
   @media (prefers-reduced-motion: reduce){
     *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
   }
@@ -627,7 +635,7 @@
   .palette .qpreview{margin:10px 12px 0}
   .palette .grouphead{font-size:12px;font-weight:700;color:var(--text-3);
     padding:10px 12px 4px}
-  .morning-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+  .morning-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .mtile{text-align:start;border:1px solid var(--line-2);background:var(--surface-2);
     border-radius:var(--r-md);padding:12px;cursor:pointer;color:var(--text);font:inherit;min-height:44px}
   .mtile:hover{border-color:var(--gold-2)}
@@ -894,6 +902,99 @@
     .mobilebar button{min-width:0}
     .mobilebar button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   }
+
+  /* v2.6: رقم رئيسي + دوائر ملخص + معاينة قوالب — نفس الهوية والرموز،
+     بلاطات موحدة، من غير فيض على ٣٢٠px، وأهداف لمس ٤٤px */
+  .main > section > .card.homestats{order:0}
+  .herorow{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .herolabel{font-size:var(--fs-xs);color:var(--text-3)}
+  .herovalue{font-size:var(--fs-3xl);font-weight:800;line-height:1.15;color:var(--ink);overflow-wrap:anywhere}
+  .herovalue.neg{color:var(--bad-text)}
+  .herosub{font-size:var(--fs-xs);color:var(--text-2);margin-top:2px;overflow-wrap:anywhere}
+  .heroswitch{display:flex;gap:6px;flex-wrap:wrap}
+  .heroswitch button{min-height:44px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);
+    background:var(--surface-2);color:var(--text-2);font:inherit;font-size:var(--fs-xs);cursor:pointer}
+  .heroswitch button[aria-pressed="true"]{background:var(--gold-soft);border-color:var(--gold-text);
+    color:var(--gold-text);font-weight:700}
+  .statcircles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:14px}
+  .statcircle{border:0;background:transparent;color:var(--text);font:inherit;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 2px;border-radius:var(--r-md);
+    min-width:0;min-height:44px}
+  .statcircle:hover{background:var(--surface-2)}
+  .statcircle .ring{width:68px;height:68px;max-width:100%;aspect-ratio:1;border-radius:50%;
+    display:grid;place-items:center;flex:0 0 auto;
+    background:conic-gradient(var(--gold-text) calc(var(--p,0)*1%),var(--line-2) 0)}
+  .statcircle .ring b{background:var(--surface);width:54px;height:54px;max-width:82%;aspect-ratio:1;
+    border-radius:50%;display:grid;place-items:center;text-align:center;padding:2px;
+    font-size:13px;line-height:1.15;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+  .statcircle .slabel{font-size:var(--fs-xs);font-weight:600;color:var(--text-2);text-align:center;overflow-wrap:anywhere}
+  .statcircle .ssub{font-size:11px;color:var(--text-3);text-align:center;overflow-wrap:anywhere}
+  @media (max-width:700px){
+    .statcircles{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+    .statcircle .ring{width:62px;height:62px}
+    .statcircle .ring b{width:49px;height:49px;font-size:12px}
+    .herovalue{font-size:var(--fs-2xl)}
+  }
+  .tplpreview{width:min(520px,100%);max-height:calc(100dvh - 32px);overflow:auto;
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xl);
+    padding:20px;box-shadow:0 30px 70px -20px rgba(60,45,25,.45);margin:auto}
+  .tplpreview h2{margin:0;font-size:var(--fs-lg)}
+  .tplpreview ul{margin:8px 0;padding-inline-start:20px;font-size:var(--fs-sm);line-height:1.9;color:var(--text-2)}
+  .welcome{max-height:calc(100dvh - 32px);overflow:auto}
+
+  /* v2.8: تشغيل هادي — سجل زمني، ربح، وحدات، تدقيق.
+     خصائص منطقية (inline-start/end) عشان RTL يفضل سليم،
+     ومساحات تنفس بدل زحمة، من غير ألوان أو أصول منقولة. */
+  .timeline{list-style:none;margin:10px 0 0;padding:0;position:relative}
+  .timeline::before{content:"";position:absolute;inset-inline-start:7px;
+    top:8px;bottom:8px;width:2px;background:var(--line);border-radius:2px}
+  .timeline li{position:relative;padding:0 0 14px;padding-inline-start:28px}
+  .timeline li:last-child{padding-bottom:2px}
+  .timeline .tdot{position:absolute;inset-inline-start:1px;top:4px;
+    width:14px;height:14px;border-radius:50%;background:var(--surface);
+    border:3px solid var(--gold-deco);box-sizing:border-box}
+  .timeline li.k-quote .tdot{border-color:var(--blue)}
+  .timeline li.k-pay .tdot{border-color:var(--ok)}
+  .timeline li.k-followup .tdot{border-color:var(--warn)}
+  .timeline .tlabel{font-size:var(--fs-sm);font-weight:600;color:var(--text)}
+  .timeline .tdetail{font-size:var(--fs-xs);color:var(--text-3);margin-top:1px}
+  .timeline .twhen{font-size:var(--fs-xs);color:var(--text-3)}
+  .quotebox,.profitbox{background:var(--surface-2);border:1px solid var(--line-2);
+    border-radius:var(--r-md);padding:14px;margin-top:12px;width:100%}
+  .quotebox h3,.profitbox h3{margin:0 0 8px;font-size:var(--fs-sm)}
+  .profitgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+    gap:10px;margin-top:10px}
+  .profitgrid .kpi{padding:11px 13px}
+  .profitgrid .kpi .value{font-size:var(--fs-lg)}
+  .forgotrow{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;
+    padding:12px 0;border-bottom:1px solid var(--line-2)}
+  .forgotrow:last-child{border-bottom:0}
+  .modulerow{display:flex;gap:12px;align-items:center;justify-content:space-between;
+    padding:13px 0;border-bottom:1px solid var(--line-2)}
+  .modulerow:last-child{border-bottom:0}
+  .modulerow .mlabel{font-weight:600;font-size:var(--fs-sm)}
+  .modulerow .mhint{font-size:var(--fs-xs);color:var(--text-3);margin-top:1px}
+  .switch{position:relative;flex:0 0 auto;width:52px;height:32px}
+  .switch input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+  .switch .track{position:absolute;inset:0;border-radius:999px;
+    background:var(--line);transition:background .18s ease;pointer-events:none}
+  .switch .track::after{content:"";position:absolute;top:4px;
+    inset-inline-start:4px;width:24px;height:24px;border-radius:50%;
+    background:var(--surface);box-shadow:var(--sh-sm);
+    transition:transform .18s ease}
+  .switch input:checked + .track{background:var(--ok)}
+  .switch input:checked + .track::after{transform:translateX(-20px)}
+  .switch input:focus-visible + .track{outline:3px solid var(--gold-deco);
+    outline-offset:2px}
+  .auditlist{list-style:none;margin:6px 0 0;padding:0}
+  .auditlist li{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;
+    padding:9px 0;border-bottom:1px solid var(--line-2);font-size:var(--fs-sm)}
+  .auditlist li:last-child{border-bottom:0}
+  .auditlist .awhen{color:var(--text-3);font-size:var(--fs-xs);white-space:nowrap}
+  .auditlist .adetail{color:var(--text-3);font-size:var(--fs-xs)}
+  @media (prefers-reduced-motion: reduce){
+    .switch .track,.switch .track::after{transition:none}
+  }
 </style>
 </head>
 <body>
@@ -964,11 +1065,11 @@
 
     <nav class="tabs" role="tablist" aria-label="أقسام دفتر">
       <button role="tab" :aria-selected="tab==='today'" :class="tab==='today'?'on':''" @click="go('today')">النهاردة</button>
-      <button role="tab" :aria-selected="tab==='agenda'" :class="tab==='agenda'?'on':''" @click="go('agenda')">الأجندة</button>
+      <button role="tab" x-show="moduleOn('agenda')" :aria-selected="tab==='agenda'" :class="tab==='agenda'?'on':''" @click="go('agenda')">الأجندة</button>
       <button role="tab" :aria-selected="tab==='money'" :class="tab==='money'?'on':''" @click="go('money')">الفلوس</button>
       <button role="tab" :aria-selected="tab==='tasks'" :class="tab==='tasks'?'on':''" @click="go('tasks')">المهام</button>
-      <button role="tab" :aria-selected="tab==='clients'" :class="tab==='clients'?'on':''" @click="go('clients')">العملاء</button>
-      <button role="tab" :aria-selected="tab==='growth'" :class="tab==='growth'?'on':''" @click="go('growth')">الأهداف</button>
+      <button role="tab" x-show="moduleOn('clients')" :aria-selected="tab==='clients'" :class="tab==='clients'?'on':''" @click="go('clients')">العملاء</button>
+      <button role="tab" x-show="moduleOn('growth')" :aria-selected="tab==='growth'" :class="tab==='growth'?'on':''" @click="go('growth')">الأهداف</button>
       <button role="tab" :aria-selected="tab==='backup'" :class="tab==='backup'?'on':''" @click="go('backup')">الإعدادات</button>
     </nav>
 
@@ -1047,6 +1148,90 @@
 
       <!-- ============ النهاردة ============ -->
       <section role="tabpanel" aria-label="النهاردة" x-show="tab==='today'" style="display:flex;flex-direction:column;gap:14px">
+        <!-- v2.6: رقم رئيسي واحد + دوائر ملخص سريع من بياناتك الحالية -->
+        <div class="card homestats">
+          <div class="herorow">
+            <div style="min-width:0">
+              <div class="herolabel" x-text="heroLabel"></div>
+              <button type="button" class="herovalue money" style="border:0;background:transparent;padding:0;cursor:pointer;font:inherit;text-align:start"
+                      :class="heroNow.minor < 0 ? 'neg' : ''" @click="go('money')"
+                      :aria-label="heroLabel + ' ' + money(heroNow.minor) + ' — افتح الفلوس'"
+                      x-text="money(heroNow.minor)"></button>
+              <div class="herosub" x-text="heroSub"></div>
+            </div>
+            <div class="heroswitch" role="group" aria-label="الرقم الرئيسي يعرض إيه">
+              <button type="button" :aria-pressed="settings.heroMode==='available'"
+                      @click="setHeroMode('available')">المتاح</button>
+              <button type="button" :aria-pressed="settings.heroMode==='monthNet'"
+                      @click="setHeroMode('monthNet')">صافي الشهر</button>
+              <button type="button" :aria-pressed="settings.heroMode==='salaryLeft'"
+                      @click="setHeroMode('salaryLeft')">باقي المرتب</button>
+            </div>
+          </div>
+          <div class="statcircles">
+            <button type="button" class="statcircle" @click="taskFilter='today'; go('tasks')"
+                    :aria-label="'مهام خلصت النهاردة ' + fmtPlain(homeStats.tasksDoneToday) + ' — افتح المهام'">
+              <span class="ring" :style="'--p:' + circlePct(homeStats.tasksDoneToday, homeStats.tasksDoneToday + homeStats.tasksOpenToday)"><b x-text="fmtPlain(homeStats.tasksDoneToday)"></b></span>
+              <span class="slabel">مهام خلصت</span>
+              <span class="ssub" x-text="homeStats.tasksOpenToday ? 'باقي ' + fmtPlain(homeStats.tasksOpenToday) + ' النهاردة' : 'النهاردة'"></span>
+            </button>
+            <button type="button" class="statcircle" @click="go('money')"
+                    :aria-label="'دخل الشهر المدفوع ' + money(homeStats.monthIncomeMinor) + ' — افتح الفلوس'">
+              <span class="ring" :style="'--p:' + circlePct(homeStats.monthIncomeMinor, homeStats.monthIncomeMinor + homeStats.monthExpenseMinor)"><b x-text="compactMoney(homeStats.monthIncomeMinor)"></b></span>
+              <span class="slabel">دخل الشهر</span>
+              <span class="ssub" x-text="homeStats.sideMinor ? 'منه إضافي ' + compactMoney(homeStats.sideMinor) : 'مدفوع فعلًا'"></span>
+            </button>
+            <button type="button" class="statcircle" @click="go('money')"
+                    :aria-label="'مصروف الشهر المدفوع ' + money(homeStats.monthExpenseMinor) + ' — افتح الفلوس'">
+              <span class="ring" :style="'--p:' + circlePct(homeStats.monthExpenseMinor, homeStats.monthIncomeMinor + homeStats.monthExpenseMinor)"><b x-text="compactMoney(homeStats.monthExpenseMinor)"></b></span>
+              <span class="slabel">مصروف الشهر</span>
+              <span class="ssub" x-text="'الصافي ' + compactMoney(homeStats.monthNetMinor)"></span>
+            </button>
+            <button type="button" class="statcircle" @click="moneyView='debts'; go('money')"
+                    :aria-label="'مستحقات قربت ' + fmtPlain(homeStats.dueSoonCount) + ' — افتح ليّ وعليّ'">
+              <span class="ring" :style="'--p:' + (homeStats.dueSoonCount ? Math.max(12, 100 - homeStats.overdueCount * 25) : 100)"><b x-text="fmtPlain(homeStats.dueSoonCount)"></b></span>
+              <span class="slabel">مستحقات قربت</span>
+              <span class="ssub" x-text="homeStats.dueSoonCount ? ('ليك ' + compactMoney(homeStats.dueSoonInMinor) + ' · عليك ' + compactMoney(homeStats.dueSoonOutMinor)) : 'مفيش قريب'"></span>
+            </button>
+            <button type="button" class="statcircle" @click="go('clients')"
+                    :aria-label="'ربح صفقات الشهر المحصّل ' + money(homeStats.dealProfitMinor) + ' — افتح العملاء'">
+              <span class="ring" :style="'--p:' + circlePct(homeStats.dealProfitMinor, homeStats.dealCollectedMinor)"><b x-text="compactMoney(homeStats.dealProfitMinor)"></b></span>
+              <span class="slabel">ربح محصّل</span>
+              <span class="ssub">من غير الآجل</span>
+            </button>
+            <button type="button" class="statcircle" @click="go('growth')"
+                    :aria-label="'عادات النهاردة ' + fmtPlain(homeStats.habitsDoneToday) + ' من ' + fmtPlain(homeStats.habitsTotal) + ' — افتح الأهداف'">
+              <span class="ring" :style="'--p:' + circlePct(homeStats.habitsDoneToday, homeStats.habitsTotal)"><b x-text="fmtPlain(homeStats.habitsDoneToday) + '/' + fmtPlain(homeStats.habitsTotal)"></b></span>
+              <span class="slabel">عادات النهاردة</span>
+              <span class="ssub" x-text="homeStats.habitsTotal ? 'كامل وحد أدنى' : 'ضيف عادة'"></span>
+            </button>
+          </div>
+          <details class="more"><summary>اعرف المزيد</summary>
+            <p class="muted" style="margin:6px 0 0">الأرقام من حركاتك المسجلة بس: الدخل والمصروف المدفوعين في الشهر (المستحق والمتوقع برّه)، وربح الصفقات من المحصّل المرتبط بعميل/مشروع ناقص تكلفته المرتبطة — الآجل اللي لسه ما وصلش مش ربح. «باقي المرتب» = مرتب الشهر المدفوع (تصنيف مرتب/راتب/معاش) ناقص مصروف الشهر، ولو مفيش مرتب مسجل الشهر ده الرقم الرئيسي بيرجع للمتاح فعليًا وبيقول كده.</p>
+          </details>
+        </div>
+        <!-- v2.7: نظرة هادية — لحد ٣ تنبيهات بس، وبتختفي لو مفيش حاجة -->
+        <div class="card" x-show="insights.length" x-cloak aria-label="نظرة هادية">
+          <div class="card-head"><h2>نظرة هادية</h2>
+            <span class="muted">أهم اللي جاي، من غير زحمة</span></div>
+          <template x-for="it in insights" :key="it.key">
+            <div class="insightrow">
+              <span class="pill" :class="it.tone==='bad' ? 'bad' : (it.tone==='warn' ? 'warn' : 'ok')"
+                    x-text="it.tone==='bad' ? 'خلي بالك' : (it.tone==='warn' ? 'قرب' : 'تمام')"></span>
+              <div class="grow">
+                <p class="ititle" x-text="insightTitle(it)"></p>
+                <p class="isub" x-text="insightSub(it)"></p>
+              </div>
+              <button type="button" class="btn sm tall" @click="openInsight(it)">افتح</button>
+              <button type="button" class="btn sm tall ghost" @click="dismissInsight(it)"
+                      :aria-label="'اخفي تنبيه ' + insightTitle(it) + ' أسبوع'">اخفيها أسبوع</button>
+            </div>
+          </template>
+          <details class="more"><summary>اتحسبت إزاي؟</summary>
+            <p class="muted" style="margin:6px 0 0">أدنى رصيد متوقع خلال ٤٥ يوم من التزاماتك وديونك عليك وأقساط جمعياتك وزكاتك المستحقة مقابل كاش حساباتك — من غير دخل لسه ما وصلش ومن غير مستحقات ليك، فهو تقدير حذر مش وعد. تنبيه الميزانية بيظهر عند ٨٠٪ من الحد أو لما صرفك يسبق إيقاع الشهر بفرق واضح. «اخفيها أسبوع» بيخفي التنبيه ده بس، وبيرجع لو لسه قائم.</p>
+          </details>
+        </div>
+
         <div class="card qcap">
           <div class="card-head"><h2>اكتب بسرعة</h2>
             <span class="muted">مهمة، مصروف، دخل، مستحق… بكلامك العادي</span></div>
@@ -1085,6 +1270,13 @@
             <span class="muted" x-show="!quickParsed">مش فاهمها كفاية — هتتحفظ في صندوق الوارد زي ما هي، وترجع لها بعدين.</span>
           </div>
           <p class="ferr" id="captureErr" x-show="errs.capture" x-text="errs.capture"></p>
+          <div class="quickacts" role="group" aria-label="إجراءات سريعة">
+            <button type="button" class="btn tall" @click="quickAction('expense')">+ مصروف</button>
+            <button type="button" class="btn tall" @click="quickAction('income')">+ دخل</button>
+            <button type="button" class="btn tall" @click="quickAction('task')">+ مهمة</button>
+            <button type="button" class="btn tall" @click="quickAction('debt')">+ ليّ / عليّ</button>
+            <button type="button" class="btn tall ghost" @click="openPalette()">بحث ⌘K</button>
+          </div>
         </div>
 
 
@@ -1226,16 +1418,6 @@
               <div class="mvalue" x-text="todayEvents.length ? pl(todayEvents.length, 'موعد', 'موعدين', 'مواعيد') : 'يوم فاضي'"></div>
               <div class="msub" x-show="todayEvents.length"
                    x-text="todayEvents.length ? (eventTimeLabel(todayEvents[0]) + ' · ' + todayEvents[0].title) : ''"></div>
-            </button>
-            <button type="button" class="mtile" @click="go('money')">
-              <div class="mlabel" x-text="earmarkedMinor > 0 ? 'فلوس اليوم · المتاح فعليًا' : 'فلوس اليوم · المتاح'"></div>
-              <div class="mvalue money" x-text="money(earmarkedMinor > 0 ? availableActually : availableCash)"></div>
-              <div class="msub" x-text="'عليك ' + money(dueTodayCommitments) + ' · ليك ' + money(dueTodayReceivables) + (earmarkedMinor > 0 ? (' · محجوز حصّالات ' + money(earmarkedMinor)) : '')"></div>
-            </button>
-            <button type="button" class="mtile" @click="go('growth')">
-              <div class="mlabel">عادات النهاردة</div>
-              <div class="mvalue" x-text="habits.length ? (fmtPlain(habitsDoneToday) + ' من ' + fmtPlain(habits.length)) : 'مفيش عادات لسه'"></div>
-              <div class="msub" x-text="habits.length ? 'الكامل والحد الأدنى بيتحسبوا' : 'ضيف عادة من الأهداف'"></div>
             </button>
           </div>
           <div class="inline" style="margin-top:10px" x-show="sadaqahSuggestion > 0 || sadaqahDue > 0">
@@ -1732,7 +1914,7 @@
                     <template x-for="c in clients" :key="c.id"><option :value="c.id" x-text="c.name"></option></template>
                   </select></div>
                 <div><label for="entryProject">المشروع</label>
-                  <select id="entryProject" x-model="entryDraft.projectId"><option value="">بدون مشروع</option>
+                  <select id="entryProject" x-model="entryDraft.projectId" @change="onEntryProjectChange()"><option value="">بدون مشروع</option>
                     <template x-for="pr in entryProjects" :key="pr.id"><option :value="pr.id" x-text="pr.name"></option></template>
                   </select></div>
                 <div x-show="['income','expense','commitment','sadaqah'].includes(entryDraft.kind)">
@@ -1776,7 +1958,7 @@
         </div>
 
         <!-- v2.3: خزّان ومرتب (اختياري) -->
-        <div class="card" x-show="moneyView==='all'">
+        <div class="card" x-show="moneyView==='all' && moduleOn('reservoir')">
           <div class="card-head"><h2>الخزّان والمرتب</h2>
             <button class="btn tall" :aria-pressed="reservoir.enabled" @click="toggleReservoir()"
                     x-text="reservoir.enabled ? 'اقفل الخزّان' : 'فعّله'"></button></div>
@@ -1864,6 +2046,8 @@
               </div>
             </template>
           </div>
+          <p class="muted" style="margin:10px 0 0" x-show="forecast.lowPoint && forecast.lowPoint.obligationsMinor > 0"
+             x-text="'أدنى رصيد متوقع خلال ٤٥ يوم: ' + money(forecast.lowPoint.balanceMinor) + ' يوم ' + shortDate(forecast.lowPoint.date) + ' — بعد التزامات ' + money(forecast.lowPoint.obligationsMinor) + '، ومن غير أي دخل جاي.'"></p>
           <p class="muted" style="margin:10px 0 0">أقساط الجمعية بتتحسب بشهرها تقريبًا، والاشتراكات والالتزامات الشهرية بتتكرر كل شهر في التوقع زي ما هي مسجلة.</p>
         </div>
 
@@ -2261,6 +2445,11 @@
               <div class="delta" :class="deltaTone('income', report.deltaNet)" x-text="deltaLabel('الصافي', report.deltaNet)"></div></div>
           </div>
           <p class="muted" style="margin:10px 0 0">المصروف شامل المصروفات والالتزامات والزكاة المدفوعة في الشهر، ومتقسم بالتصنيف. المقارنة بالشهر اللي قبله على طول.</p>
+          <div class="breakdown" aria-label="كشف أرشيف الشهر">
+            <div class="brow"><span class="blabel">مرتب الشهر المدفوع<span class="bsub">تصنيف مرتب/راتب/معاش</span></span><b class="money" x-text="money(reportSplit.salaryMinor)"></b></div>
+            <div class="brow"><span class="blabel">دخل إضافي مدفوع<span class="bsub">باقي الدخل، منفصل عن المرتب</span></span><b class="money" x-text="money(reportSplit.sideMinor)"></b></div>
+            <div class="brow"><span class="blabel">ربح صفقات محصّل<span class="bsub">محصّل مرتبط بعميل/مشروع ناقص تكلفته — الآجل برّه</span></span><b class="money" x-text="money(reportDeals.profitMinor)"></b></div>
+          </div>
           <!-- Phase 2B: دونات التصنيفات + أعمدة ٦ شهور -->
           <div class="chartwrap" x-show="donut.length">
             <svg class="donut" viewBox="0 0 42 42" role="img" :aria-label="donutLabel">
@@ -2607,7 +2796,7 @@
         </div>
 
         <!-- v2.4: سجل ضريبي جاهز للمحاسب -->
-        <div class="card" x-show="moneyView==='all'">
+        <div class="card" x-show="moneyView==='all' && moduleOn('tax')">
           <details>
             <summary>سجل ضريبي جاهز للمحاسب <span class="pill">اختياري</span>
               <span class="pill gold" x-show="taxSummary.count" x-text="fmtPlain(taxSummary.count) + ' حركة متعلمة'"></span></summary>
@@ -3158,6 +3347,52 @@
           <p class="muted" style="margin:8px 0 0">حالة قبض كل مشروع ومراحله والعربون والخطوة الجاية بتتظبط من «تفاصيل» المشروع تحت، ورسالة المتابعة جاهزة بالعامية حسب مرحلة التأخير.</p>
         </div>
 
+        <!-- v2.8: منسي ومحتاج متابعة ٧/١٥/٣٠ -->
+        <div class="card" x-show="forgottenList.length" x-cloak>
+          <div class="card-head"><h2>منسي ومحتاج متابعة</h2>
+            <span class="pill warn" x-text="fmtPlain(forgottenList.length) + ' عنصر'"></span></div>
+          <p class="muted" style="margin:0">طلب أو عميل محتمل ما اتلمسش من ٧ أيام وطالع، ومن غير خطوة جاية مستقبلية. رسالة صغيرة، أو علّمها اتتابعت، أو أجّلها أسبوع — من غير زنّ ومن غير إرسال تلقائي.</p>
+          <template x-for="it in forgottenList" :key="it.kind + it.id">
+            <div class="forgotrow">
+              <span class="pill" :class="it.tier >= 30 ? 'bad' : (it.tier >= 15 ? 'warn' : 'gold')"
+                    x-text="'منسي ' + fmtPlain(it.idleDays) + ' يوم'"></span>
+              <div class="grow" style="flex:1;min-width:160px">
+                <b x-text="it.name"></b>
+                <span class="muted" x-text="[it.kind === 'project' ? ('طلب · ' + (it.status || '')) : ('عميل · ' + (it.status || '')), forgottenClientName(it) && it.kind === 'project' ? forgottenClientName(it) : '', it.nextStep ? ('الخطوة الجاية: ' + it.nextStep) : '', 'آخر لمسة ' + shortDate(it.lastAt)].filter(Boolean).join(' · ')"></span>
+              </div>
+              <div class="inline">
+                <button class="btn sm tall" @click="whatsappForgotten(it)">متابعة واتساب</button>
+                <button class="btn sm tall ghost" @click="copyForgotten(it)">انسخ الرسالة</button>
+                <button class="btn sm tall" @click="touchForgotten(it)">اتتابعت النهاردة ✓</button>
+                <button class="btn sm tall ghost" @click="snoozeForgotten(it)">أجّل أسبوع</button>
+              </div>
+            </div>
+          </template>
+        </div>
+
+        <!-- v2.8: ربح حقيقي لا إيراد -->
+        <div class="card" x-show="projects.length" x-cloak>
+          <div class="card-head"><h2>الربح الحقيقي</h2>
+            <span class="muted">المحصّل فعلًا ناقص التكاليف — الآجل مش ربح</span></div>
+          <div class="profitgrid" style="margin-top:0">
+            <div class="kpi"><div class="label">قيمة الطلبات</div>
+              <div class="value money" x-text="money(profitSummary.valueMinor)"></div>
+              <div class="hint" x-text="fmtPlain(profitSummary.count) + ' طلب/مشروع (من غير الملغي)'"></div></div>
+            <div class="kpi"><div class="label">اتحصّل فعلًا</div>
+              <div class="value money" x-text="money(profitSummary.collectedMinor)"></div>
+              <div class="hint" x-text="'لسه متبقي ' + money(profitSummary.remainingMinor)"></div></div>
+            <div class="kpi"><div class="label">تكاليف مربوطة</div>
+              <div class="value money" x-text="money(profitSummary.totalCostMinor)"></div>
+              <div class="hint">حركات مدفوعة + تكاليف بره الحركات + عمولات عليك</div></div>
+            <div class="kpi gold"><div class="label">ربح محصّل حقيقي</div>
+              <div class="value money" :class="profitSummary.profitCollectedMinor < 0 ? 'neg' : ''"
+                   x-text="money(profitSummary.profitCollectedMinor)"></div>
+              <div class="hint" x-text="'لو اتحصّل الباقي: ' + money(profitSummary.profitExpectedMinor) + (profitSummary.marginPct != null ? (' · هامش ' + pct(profitSummary.marginPct)) : '')"></div></div>
+          </div>
+          <details class="more" style="margin-top:10px"><summary>اتحسب إزاي؟</summary>
+            <p class="muted" style="margin:6px 0 0">لكل مشروع: المحصّل = دخل مدفوع مربوط بيه، والتكاليف = مصروف مدفوع مربوط بيه + «تكاليف بره الحركات» اللي تكتبها في تفاصيله + عمولات عليك مربوطة بيه لسه ما اتعملتلهاش حركة. العمولة اللي تسوّيها بحركة بتتحسب مرة واحدة بس. تفاصيل كل مشروع في «تفاصيل» تحته.</p></details>
+        </div>
+
         <div class="card">
           <div class="card-head"><h2>المشاريع</h2>
             <div class="inline">
@@ -3172,6 +3407,13 @@
                   <p class="sub" x-text="[clientName(p.clientId), (p.deadline?('تسليم '+shortDate(p.deadline)):''), ('مدفوع '+money(projectPaid(p))+' من '+money(p.valueMinor||0))].filter(Boolean).join(' · ')"></p>
                   <p class="sub" x-show="p.status==='مستني العميل'" x-text="'مستني: ' + (p.waitingFor||'—') + ' من ' + (p.waitingSince ? shortDate(p.waitingSince) : '—')"></p>
                   <p class="sub" x-show="p.nextStep" x-text="'الخطوة الجاية: ' + p.nextStep + (p.nextStepDate ? (' · ' + shortDate(p.nextStepDate)) : '')"></p>
+                  <p class="sub" x-show="quoteLabel(p) && p.quoteState">
+                    <span class="pill" :class="quoteTone(p)" x-text="'عرض السعر: ' + quoteLabel(p)"></span>
+                    <span class="muted" x-show="p.quoteValidUntil && (p.quoteState==='sent' || p.quoteState==='discussing')"
+                          x-text="' ساري لحد ' + shortDate(p.quoteValidUntil)"></span>
+                  </p>
+                  <p class="sub" x-show="p.valueMinor || profitOf(p).totalCostMinor"
+                     x-text="'ربح محصّل ' + money(profitOf(p).profitCollectedMinor) + ' · تكاليف ' + money(profitOf(p).totalCostMinor) + ' · متبقي تحصيل ' + money(profitOf(p).remainingMinor)"></p>
                   <p class="sub" x-show="pipelineLabel(p)">
                     <span class="pill" :class="pipelineOf(p).overdueDays ? 'bad' : (pipelineOf(p).state==='received' ? 'ok' : 'gold')"
                           x-text="pipelineLabel(p)"></span>
@@ -3257,6 +3499,90 @@
                       <button class="btn sm tall" @click="whatsappFollowUp(p)">متابعة واتساب</button>
                     </div>
                   </div>
+                  <!-- v2.8: عرض سعر بموافقة -->
+                  <div class="quotebox">
+                    <h3>عرض السعر <span class="pill" :class="quoteTone(p)" x-show="p.quoteState" x-text="quoteLabel(p)"></span></h3>
+                    <div class="fields">
+                      <div><label :for="'quote-state-' + p.id">حالة العرض</label>
+                        <select :id="'quote-state-' + p.id" :value="p.quoteState || ''"
+                                @change="setQuoteState(p, $event.target.value)">
+                          <option value="">من غير عرض سعر</option>
+                          <option value="draft">مسودة</option>
+                          <option value="sent">اتبعت ومستني رد</option>
+                          <option value="discussing">في نقاش / تعديل</option>
+                          <option value="approved">اتوافق عليه ✓</option>
+                          <option value="rejected">اترفض</option>
+                          <option value="expired">انتهت صلاحيته</option>
+                        </select></div>
+                      <div><label :for="'quote-amt-' + p.id">مبلغ العرض</label>
+                        <input :id="'quote-amt-' + p.id" inputmode="decimal" placeholder="0"
+                               :value="p.quoteAmountMinor ? String(p.quoteAmountMinor / 100) : ''"
+                               @change="setProjectField(p, 'quoteAmountMinor', $event.target.value)"></div>
+                      <div><label :for="'quote-valid-' + p.id">ساري لحد</label>
+                        <span class="datebox"><input :id="'quote-valid-' + p.id" type="date" lang="ar-EG"
+                          :value="p.quoteValidUntil || ''" @change="setProjectField(p, 'quoteValidUntil', $event.target.value)">
+                          <span class="dval" x-text="p.quoteValidUntil ? shortDate(p.quoteValidUntil) : 'اختار تاريخ'"></span></span></div>
+                      <div><label :for="'quote-note-' + p.id">ملحوظة في العرض (اختيارية)</label>
+                        <input :id="'quote-note-' + p.id" placeholder="تشمل كذا، التسليم خلال…"
+                               :value="p.quoteNote || ''"
+                               @change="setProjectField(p, 'quoteNote', $event.target.value)"></div>
+                    </div>
+                    <p class="muted" style="margin:8px 0 0"
+                       x-text="[p.quoteSentDate ? ('اتبعت ' + shortDate(p.quoteSentDate)) : '', p.quoteDecidedDate ? ('اتقرر ' + shortDate(p.quoteDecidedDate)) : '', 'الموافقة بتثبّت قيمة المشروع على مبلغ العرض وبتنقله لشغال'].filter(Boolean).join(' · ')"></p>
+                    <div class="inline" style="margin-top:10px">
+                      <button class="btn sm tall" @click="copyQuote(p)">انسخ نص العرض</button>
+                      <button class="btn sm tall" @click="whatsappQuote(p)">ابعت واتساب بنفسك</button>
+                    </div>
+                  </div>
+                  <!-- v2.8: ربح المشروع الحقيقي -->
+                  <div class="profitbox">
+                    <h3>ربح المشروع الحقيقي</h3>
+                    <div class="profitgrid" style="margin-top:0">
+                      <div class="kpi"><div class="label">القيمة</div>
+                        <div class="value money" x-text="money(profitOf(p).valueMinor)"></div>
+                        <div class="hint" x-text="'اتحصّل ' + pct(profitOf(p).collectedPct) + ' منها'"></div></div>
+                      <div class="kpi"><div class="label">محصّل فعلًا</div>
+                        <div class="value money" x-text="money(profitOf(p).collectedMinor)"></div>
+                        <div class="hint" x-text="'متبقي ' + money(profitOf(p).remainingMinor)"></div></div>
+                      <div class="kpi"><div class="label">التكاليف</div>
+                        <div class="value money" x-text="money(profitOf(p).totalCostMinor)"></div>
+                        <div class="hint" x-text="'حركات ' + money(profitOf(p).entryCostMinor) + ' · بره الحركات ' + money(profitOf(p).manualCostMinor) + ' · عمولات ' + money(profitOf(p).commissionOutMinor)"></div></div>
+                      <div class="kpi gold"><div class="label">ربح محصّل</div>
+                        <div class="value money" :class="profitOf(p).profitCollectedMinor < 0 ? 'neg' : ''"
+                             x-text="money(profitOf(p).profitCollectedMinor)"></div>
+                        <div class="hint" x-text="'عند إتمام التحصيل ' + money(profitOf(p).profitExpectedMinor) + (profitOf(p).marginPct != null ? (' · هامش ' + pct(profitOf(p).marginPct)) : '')"></div></div>
+                    </div>
+                    <div class="fields" style="margin-top:12px">
+                      <div><label :for="'direct-cost-' + p.id">تكاليف بره الحركات (اختيارية)</label>
+                        <input :id="'direct-cost-' + p.id" inputmode="decimal" placeholder="0"
+                               :value="p.directCostMinor ? String(p.directCostMinor / 100) : ''"
+                               @change="setProjectField(p, 'directCostMinor', $event.target.value)">
+                        <p class="muted" style="margin:4px 0 0">اللي دفعته ولسه ما سجلتوش حركة مربوطة بالمشروع — عشان ما يتحسبش مرتين.</p></div>
+                    </div>
+                  </div>
+                  <!-- v2.8: سجل زمني للحالة -->
+                  <div style="width:100%;margin-top:12px">
+                    <h3 style="font-size:var(--fs-sm);margin:0">سجل الطلب</h3>
+                    <ol class="timeline">
+                      <template x-for="ev in projectTimeline(p)" :key="ev.id">
+                        <li :class="'k-' + ev.kind">
+                          <span class="tdot" aria-hidden="true"></span>
+                          <span class="tlabel" x-text="ev.label"></span>
+                          <span class="twhen" x-text="' · ' + auditWhen(ev.at)"></span>
+                          <div class="tdetail" x-show="ev.detail" x-text="ev.detail"></div>
+                        </li>
+                      </template>
+                    </ol>
+                    <p class="muted" x-show="!projectTimeline(p).length" style="margin:6px 0 0">لسه مفيش أحداث مسجلة — تغيير الحالة أو العرض أو القبض هيتسجل هنا لوحده.</p>
+                    <div class="inline" style="margin-top:8px">
+                      <label class="sr-only" :for="'tl-note-' + p.id">ملحوظة في سجل المشروع</label>
+                      <input :id="'tl-note-' + p.id" placeholder="ملحوظة في السجل: كلّمته، طلب تعديل…"
+                             :value="timelineDrafts[p.id] || ''"
+                             @input="setTimelineDraft(p.id, $event.target.value)"
+                             @keydown.enter="addTimelineNote('projects', p)">
+                      <button class="btn sm tall" @click="addTimelineNote('projects', p)">ضيف للسجل</button>
+                    </div>
+                  </div>
                 </div>
               </div>
             </template>
@@ -3276,6 +3602,19 @@
             <label class="fld" for="newProjectDeadline"><span>التسليم</span>
               <span class="datebox"><input id="newProjectDeadline" type="date" lang="ar-EG" x-model="newProjectDeadline">
                 <span class="dval" x-text="newProjectDeadline ? shortDate(newProjectDeadline) : 'يوم التسليم'"></span></span></label>
+            <label class="sr-only" for="newProjectCatalog">من قائمة أسعارك</label>
+            <select id="newProjectCatalog" x-model="newProjectCatalogId"
+                    x-show="!editProjectId && moduleOn('catalog') && catalogList.length"
+                    @change="applyCatalogToProjectForm()" style="max-width:190px">
+              <option value="">من قائمة أسعارك…</option>
+              <template x-for="it in catalogList" :key="it.id">
+                <option :value="it.id" x-text="it.name + (it.priceMinor ? ' · ' + money(it.priceMinor) : '')"></option>
+              </template>
+            </select>
+            <label class="sr-only" for="newProjectClientName">أو عميل جديد</label>
+            <input id="newProjectClientName" placeholder="أو عميل جديد (اسم بس)"
+                   x-model="newProjectClientName" x-show="!editProjectId && !newProjectClient"
+                   style="max-width:190px">
             <button class="btn" @click="saveProject()" x-text="editProjectId ? 'احفظ' : 'ضيف مشروع'"></button>
             <button class="btn ghost" x-show="editProjectId" @click="cancelProjectEdit()">إلغاء</button>
           </div>
@@ -3302,6 +3641,39 @@
                     <span class="pill warn" x-show="isDormant(c)">خامل ٩٠ يوم+</span>
                   </p>
                   <p class="csub" x-show="c.nextStep" x-text="'الخطوة الجاية: ' + c.nextStep + (c.nextStepDate ? (' · ' + shortDate(c.nextStepDate)) : '')"></p>
+                  <div class="inline" style="margin-top:6px">
+                    <label class="sr-only" :for="'cstate-' + c.id" x-text="'حالة العميل ' + c.name"></label>
+                    <select class="statuspick" :id="'cstate-' + c.id" :value="c.clientState || ''"
+                            @change="setClientState(c, $event.target.value)">
+                      <option value="">من غير حالة</option>
+                      <option>محتمل</option><option>نشط</option>
+                      <option>مستني رد</option><option>خامل</option><option>مقفول</option>
+                    </select>
+                    <span class="pill warn" x-show="forgottenList.some(x => x.clientId === c.id)"
+                          x-text="'منسي ' + fmtPlain((forgottenList.find(x => x.clientId === c.id) || {}).idleDays || 0) + ' يوم'"></span>
+                  </div>
+                  <details style="margin-top:8px">
+                    <summary style="cursor:pointer;font-size:var(--fs-xs);color:var(--text-3)">سجل العميل</summary>
+                    <ol class="timeline">
+                      <template x-for="ev in clientTimeline(c)" :key="ev.id">
+                        <li :class="'k-' + ev.kind">
+                          <span class="tdot" aria-hidden="true"></span>
+                          <span class="tlabel" x-text="ev.label"></span>
+                          <span class="twhen" x-text="' · ' + auditWhen(ev.at)"></span>
+                          <div class="tdetail" x-show="ev.detail" x-text="ev.detail"></div>
+                        </li>
+                      </template>
+                    </ol>
+                    <p class="muted" x-show="!clientTimeline(c).length" style="margin:6px 0 0">لسه مفيش أحداث — تغيير حالة العميل هيتسجل هنا.</p>
+                    <div class="inline" style="margin-top:8px">
+                      <label class="sr-only" :for="'ctl-note-' + c.id">ملحوظة في سجل العميل</label>
+                      <input :id="'ctl-note-' + c.id" placeholder="ملحوظة: كلّمته، مهتم بكذا…"
+                             :value="timelineDrafts[c.id] || ''"
+                             @input="setTimelineDraft(c.id, $event.target.value)"
+                             @keydown.enter="addTimelineNote('clients', c)">
+                      <button class="btn sm tall" @click="addTimelineNote('clients', c)">ضيف للسجل</button>
+                    </div>
+                  </details>
                   <div class="inline" style="margin-top:6px">
                     <label class="sr-only" :for="'cnext-' + c.id" x-text="'الخطوة الجاية مع ' + c.name"></label>
                     <input :id="'cnext-' + c.id" placeholder="الخطوة الجاية مع العميل" :value="c.nextStep || ''"
@@ -3345,6 +3717,135 @@
             <button class="btn ghost" x-show="editClientId" @click="cancelClientEdit()">إلغاء</button>
           </div>
           <p class="ferr" id="clientErr" x-show="errs.client" x-text="errs.client"></p>
+        </div>
+
+        <!-- v2.8: محفظة عمولات -->
+        <div class="card" x-show="moduleOn('commissions')">
+          <div class="card-head"><h2>محفظة العمولات</h2>
+            <button class="btn sm" @click="showCommissionForm=!showCommissionForm"
+                    x-text="showCommissionForm ? 'إلغاء' : '+ عمولة'"></button></div>
+          <p class="muted" style="margin:0 0 10px">عمولة ليك عند وسيط/منصة أو عليك ليهم، مستحقة أو محجوزة أو اتسوّت. التسوية ممكن تعمل حركة في الفلوس مربوطة بالمشروع/العميل مرة واحدة.</p>
+          <div class="profitgrid" style="margin-top:0">
+            <div class="kpi gold"><div class="label">ليك مستحق</div>
+              <div class="value money" x-text="money(commissionSummaryNow.pendingInMinor)"></div>
+              <div class="hint" x-show="commissionSummaryNow.heldInMinor" x-text="'منه محجوز عند المنصة ' + money(commissionSummaryNow.heldInMinor)"></div></div>
+            <div class="kpi"><div class="label">عليك مستحق</div>
+              <div class="value money" x-text="money(commissionSummaryNow.pendingOutMinor)"></div>
+              <div class="hint" x-show="commissionSummaryNow.overdueCount" x-text="fmtPlain(commissionSummaryNow.overdueCount) + ' عمولة عدّى معادها'"></div></div>
+            <div class="kpi"><div class="label">صافي المستحق</div>
+              <div class="value money" :class="commissionSummaryNow.netPendingMinor < 0 ? 'neg' : ''"
+                   x-text="money(commissionSummaryNow.netPendingMinor)"></div>
+              <div class="hint" x-text="'اتسوّى ليك ' + money(commissionSummaryNow.settledInMinor) + ' · عليك ' + money(commissionSummaryNow.settledOutMinor)"></div></div>
+          </div>
+          <div class="inline" style="margin-top:10px" x-show="commissionSummaryNow.byParty.length">
+            <template x-for="g in commissionSummaryNow.byParty" :key="g.party">
+              <span class="pill" x-text="g.party + ': ليك ' + money(g.pendingInMinor) + ' · عليك ' + money(g.pendingOutMinor)"></span>
+            </template>
+          </div>
+          <div class="list" style="margin-top:8px">
+            <template x-for="c in commissionsList" :key="c.id">
+              <div class="item" style="align-items:flex-start">
+                <div class="grow">
+                  <p class="title" x-text="(c.party || c.title) + (c.party && c.title ? ' — ' + c.title : '')"></p>
+                  <p class="sub" x-text="[(c.direction === 'in' ? 'ليك' : 'عليك') + ' ' + money(c.amountMinor), commissionProjectName(c.projectId), clientName(c.clientId), c.dueDate ? ('معادها ' + shortDate(c.dueDate)) : '', c.settledDate ? ('اتسوّت ' + shortDate(c.settledDate)) : '', c.entryId ? 'ليها حركة في الفلوس' : '', c.note].filter(Boolean).join(' · ')"></p>
+                </div>
+                <span class="pill" :class="c.state === 'settled' ? 'ok' : (c.dueDate && c.dueDate < today ? 'bad' : 'gold')"
+                      x-text="{pending:'مستحقة',held:'محجوزة عند المنصة',settled:'اتسوّت ✓'}[c.state]"></span>
+                <div class="inline">
+                  <button class="btn sm tall" x-show="c.state !== 'settled'" @click="settleCommission(c)">سوّيها</button>
+                  <button class="btn sm tall ghost" @click="editCommission(c)">تعديل</button>
+                  <button class="btn sm tall danger" @click="deleteCommission(c)">حذف</button>
+                </div>
+              </div>
+            </template>
+          </div>
+          <div class="empty" x-show="!commissionsList.length"><b>المحفظة فاضية</b>ضيف أول عمولة مستحقة ليك أو عليك.</div>
+          <div x-show="showCommissionForm" style="margin-top:14px">
+            <div class="fields">
+              <div><label for="commParty">الوسيط / المنصة</label>
+                <input id="commParty" x-model="commissionDraft.party" list="commParties"
+                       placeholder="خمسات، مستقل، وسيط…">
+                <datalist id="commParties">
+                  <template x-for="party in commissionParties" :key="party">
+                    <option :value="party"></option>
+                  </template>
+                </datalist></div>
+              <div><label for="commTitle">العنوان (اختياري)</label>
+                <input id="commTitle" x-model="commissionDraft.title" placeholder="عمولة مشروع كذا"></div>
+              <div><label for="commDir">الاتجاه</label>
+                <select id="commDir" x-model="commissionDraft.direction">
+                  <option value="in">ليّ (هقبضها)</option>
+                  <option value="out">عليّ (هدفعها)</option>
+                </select></div>
+              <div><label for="commAmount">المبلغ</label>
+                <input id="commAmount" inputmode="decimal" x-model="commissionDraft.amountText" placeholder="0"></div>
+              <div><label for="commState">الحالة</label>
+                <select id="commState" x-model="commissionDraft.state">
+                  <option value="pending">مستحقة</option>
+                  <option value="held">محجوزة عند المنصة</option>
+                  <option value="settled">اتسوّت ✓</option>
+                </select></div>
+              <div><label for="commDue">معادها</label>
+                <span class="datebox"><input id="commDue" type="date" lang="ar-EG" x-model="commissionDraft.dueDate">
+                  <span class="dval" x-text="commissionDraft.dueDate ? shortDate(commissionDraft.dueDate) : 'اختار تاريخ'"></span></span></div>
+              <div><label for="commProject">المشروع (اختياري)</label>
+                <select id="commProject" x-model="commissionDraft.projectId" @change="onCommissionProjectChange()">
+                  <option value="">بدون مشروع</option>
+                  <template x-for="pr in projects" :key="pr.id"><option :value="pr.id" x-text="pr.name"></option></template>
+                </select>
+                <p class="muted" style="margin:4px 0 0">اختيار المشروع بيجيب عميله لوحده، والعمولة عليك بتدخل في ربحه الحقيقي.</p></div>
+              <div><label for="commClient">العميل (اختياري)</label>
+                <select id="commClient" x-model="commissionDraft.clientId">
+                  <option value="">بدون عميل</option>
+                  <template x-for="cl in clients" :key="cl.id"><option :value="cl.id" x-text="cl.name"></option></template>
+                </select></div>
+              <div class="full"><label for="commNote">ملاحظة (اختيارية)</label>
+                <input id="commNote" x-model="commissionDraft.note"></div>
+            </div>
+            <div class="inline" style="margin-top:12px">
+              <button class="btn primary" @click="saveCommission()" x-text="editCommissionId ? 'احفظ العمولة' : 'ضيف العمولة'"></button>
+              <button class="btn ghost" x-show="editCommissionId" @click="cancelCommissionEdit()">إلغاء التعديل</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- v2.8: قائمة أسعارك — بيانات مرة واحدة -->
+        <div class="card" x-show="moduleOn('catalog')">
+          <div class="card-head"><h2>قائمة أسعارك</h2>
+            <button class="btn sm" @click="showCatalogForm=!showCatalogForm"
+                    x-text="showCatalogForm ? 'إلغاء' : '+ خدمة/منتج'"></button></div>
+          <p class="muted" style="margin:0 0 8px">خدمة أو منتج بسعره وتكلفته يُدخل مرة واحدة، وبعدين يملأ المشروع وعرض السعر والربح من نموذج «+ مشروع». دي قائمة أسعار بس — مش مخزون ولا فواتير.</p>
+          <div class="list">
+            <template x-for="it in catalogList" :key="it.id">
+              <div class="item">
+                <div class="grow">
+                  <p class="title" x-text="it.name"></p>
+                  <p class="sub" x-text="['سعر ' + money(it.priceMinor), 'تكلفة ' + money(it.costMinor), it.priceMinor ? ('هامش ' + money(it.priceMinor - it.costMinor)) : '', it.note].filter(Boolean).join(' · ')"></p>
+                </div>
+                <div class="inline">
+                  <button class="btn sm tall ghost" @click="editCatalogItem(it)">تعديل</button>
+                  <button class="btn sm tall danger" @click="deleteCatalogItem(it)">حذف</button>
+                </div>
+              </div>
+            </template>
+          </div>
+          <div class="empty" x-show="!catalogList.length"><b>لسه فاضية</b>ضيف خدمة بتبيعها كتير بسعرها وتكلفتها.</div>
+          <div x-show="showCatalogForm" style="margin-top:14px">
+            <div class="fields">
+              <div><label for="catName">الخدمة / المنتج</label>
+                <input id="catName" x-model="catalogDraft.name" placeholder="تصميم بوست، هوية، منتج…"></div>
+              <div><label for="catPrice">السعر</label>
+                <input id="catPrice" inputmode="decimal" x-model="catalogDraft.priceText" placeholder="0"></div>
+              <div><label for="catCost">التكلفة عليك</label>
+                <input id="catCost" inputmode="decimal" x-model="catalogDraft.costText" placeholder="0"></div>
+              <div><label for="catNote">ملاحظة (اختيارية)</label>
+                <input id="catNote" x-model="catalogDraft.note"></div>
+            </div>
+            <div class="inline" style="margin-top:12px">
+              <button class="btn primary" @click="saveCatalogItem()" x-text="editCatalogId ? 'احفظ' : 'ضيف للقائمة'"></button>
+              <button class="btn ghost" x-show="editCatalogId" @click="cancelCatalogEdit()">إلغاء التعديل</button>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -3770,12 +4271,18 @@
           <summary>قوالب بداية <span class="foldhint">اختيارية</span></summary>
         <div class="card b2">
           <div class="card-head"><h2>قوالب بداية</h2></div>
-          <p class="muted" style="margin:0">أمثلة جاهزة تتعدل وتتحذف: حساب وميزانيات تصنيفات وعادات والتزام شهري كمثال. الضغط على قالب <b>بيضيف</b> الأمثلة فوق بياناتك، مش بيستبدل حاجة.</p>
+          <p class="muted" style="margin:0">قوالب متخصصة بتجهّز تصنيفات وعملاء وهدف ومهام متكررة وميزانيات وعادات لشغلك. هتشوف <b>معاينة</b> الأول، والتطبيق <b>بيضيف بس</b> — ما بيمسحش ولا يدوس على موجود، وتطبيقه مرتين ما بيكررش حاجة. الأمثلة متعلمة بـ(مثال) وتتعدل وتتحذف.</p>
+          <div class="tplgrid">
+            <button type="button" class="tplbtn" @click="previewProTemplate('teacher')"><b>معلّم / مدرّس</b><span>طلاب وولي أمر، حصص واشتراكات، متابعة تحصيل</span></button>
+            <button type="button" class="tplbtn" @click="previewProTemplate('seller')"><b>بائع / تاجر</b><span>مشتري ومورد، بضاعة وشحن وإعلانات، مراجعة آجل</span></button>
+            <button type="button" class="tplbtn" @click="previewProTemplate('freelancerPro')"><b>مستقل (موسّع)</b><span>عميل مشروع ومحتمل، خط قبض وفواتير شهرية</span></button>
+          </div>
+          <details class="more" style="margin-top:10px"><summary>قوالب عامة أقدم</summary>
           <div class="tplgrid">
             <button type="button" class="tplbtn" @click="applyStarterFromSettings('freelancer')"><b>مستقل</b><span>حساب بنك، ميزانيات شغل ومواصلات، عادات مراجعة وتعلم</span></button>
             <button type="button" class="tplbtn" @click="applyStarterFromSettings('student')"><b>طالب</b><span>حساب مصروف، ميزانيات تعليم ومواصلات، عادة مذاكرة</span></button>
             <button type="button" class="tplbtn" @click="applyStarterFromSettings('home')"><b>بيت</b><span>حساب بيت، ميزانيات أكل وفواتير، التزام إيجار كمثال</span></button>
-          </div>
+          </div></details>
         </div>
 
         </details>
@@ -3812,7 +4319,7 @@
                 <option value="dark">غامق</option>
               </select></div>
             <div><label for="uiFontRange">حجم خط التطبيق: <bdi class="num" x-text="settings.uiFont"></bdi></label>
-              <input id="uiFontRange" type="range" min="14" max="18" step="1"
+              <input id="uiFontRange" type="range" min="14" max="20" step="1"
                      x-model.number="settings.uiFont" @input="applyUiFont()" @change="saveUiFont()"
                      aria-label="حجم خط التطبيق">
               <p class="muted" style="margin:4px 0 0">بيكبّر كلام التطبيق كله على طول وانت بتحرّك.</p></div>
@@ -3836,6 +4343,22 @@
               <b>المشاركة والاختصارات</b>
               <details class="more"><summary>اعرف المزيد</summary><p class="muted">لو دفتر مثبت كتطبيق (Chrome على أندرويد)، هتلاقيه في قائمة «مشاركة» في التطبيقات التانية: أي نص أو رابط تشاركه بيوصله صندوق الوارد. والضغط المطول على أيقونة دفتر بيوريك اختصارات: مصروف سريع، مهمة، إدخال سريع. على آيفون والمتصفحات التانية المشاركة دي ممكن ما تظهرش.</p></details>
             </div>
+          </div>
+          <div class="notifbox" style="display:block">
+            <b>فحص سلامة البيانات</b>
+            <p class="muted">فحص قراءة بس على الجهاز: معرّفات مكررة، حركات مربوطة بحساب مش موجود، مبالغ أو تواريخ بايظة. مش بيصلّح ولا بيمسح حاجة لوحده — لو لقى مشكلة، صدّر نسخة احتياطية الأول وبعدين قرّر.</p>
+            <div class="inline">
+              <button type="button" class="btn tall" @click="runHealthCheck()">افحص دلوقتي</button>
+              <span class="pill ok" x-show="healthResult && healthResult.ok" x-cloak
+                    x-text="healthResult ? ('سليم ✓ — اتفحص ' + fmtPlain(healthResult.checked) + ' سجل') : ''"></span>
+              <span class="pill bad" x-show="healthResult && !healthResult.ok" x-cloak
+                    x-text="healthResult ? ('فيه ' + fmtPlain(healthResult.issues.length) + ' نوع مشكلة') : ''"></span>
+            </div>
+            <ul x-show="healthResult && !healthResult.ok" x-cloak style="margin:8px 0 0;padding-inline-start:20px">
+              <template x-for="iss in (healthResult ? healthResult.issues : [])" :key="iss.key">
+                <li x-text="healthIssueLabel(iss)"></li>
+              </template>
+            </ul>
           </div>
           <div class="notifbox">
             <div>
@@ -3927,6 +4450,45 @@
               </div>
             </template>
           </div>
+
+          <div class="notifbox" style="display:block">
+            <b>وحدات دفتر</b>
+            <p class="muted">اخفي اللي مش بتستخدمه عشان الواجهة تهدى. الإخفاء عرض بس: البيانات محفوظة زي ما هي وبترجع بضغطة، والأساس (النهاردة والفلوس والمهام والإعدادات) ما بيختفيش أبدًا.</p>
+            <template x-for="m in moduleDefs" :key="m.key">
+              <div class="modulerow">
+                <div>
+                  <div class="mlabel" x-text="m.label"></div>
+                  <div class="mhint" x-text="m.hint"></div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" :checked="moduleOn(m.key)"
+                         :aria-label="'وحدة ' + m.label"
+                         @change="toggleModule(m.key, $event.target.checked)">
+                  <span class="track" aria-hidden="true"></span>
+                </label>
+              </div>
+            </template>
+          </div>
+          <div class="notifbox" style="display:block">
+            <b>سجل التغييرات</b>
+            <p class="muted">سجل تدقيق بسيط على جهازك: أنت غيّرت إيه إمتى في العملاء والمشاريع والعروض والعمولات والوحدات والنسخ الاحتياطية. آخر ٣٠٠ حدث، بيطلع في النسخة الاحتياطية، ومش بيتبعت لأي حتة.</p>
+            <ul class="auditlist" x-show="auditList.length">
+              <template x-for="a in (auditShowAll ? auditList.slice(0, 100) : auditList.slice(0, 15))" :key="a.id">
+                <li>
+                  <span class="awhen" x-text="auditWhen(a.at)"></span>
+                  <span x-text="a.label"></span>
+                  <span class="adetail" x-show="a.detail" x-text="a.detail"></span>
+                </li>
+              </template>
+            </ul>
+            <p class="muted" x-show="!auditList.length" style="margin-top:8px">لسه فاضي — أول تغيير مهم هيتسجل هنا.</p>
+            <div class="inline" style="margin-top:10px" x-show="auditList.length">
+              <button type="button" class="btn sm tall ghost" x-show="auditList.length > 15"
+                      @click="auditShowAll=!auditShowAll"
+                      x-text="auditShowAll ? 'اعرض أقل' : 'اعرض لحد ١٠٠ حدث'"></button>
+              <button type="button" class="btn sm tall danger" @click="clearAudit()">امسح السجل</button>
+            </div>
+          </div>
           <div class="inline" style="margin-top:12px">
             <button class="btn danger" @click="factoryReset()">إعادة ضبط المصنع</button>
           </div>
@@ -3942,7 +4504,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
       <span>النهاردة</span>
     </button>
-    <button :class="tab==='agenda'?'on':''" :aria-current="tab==='agenda' ? 'page' : null" @click="go('agenda')">
+    <button x-show="moduleOn('agenda')" :class="tab==='agenda'?'on':''" :aria-current="tab==='agenda' ? 'page' : null" @click="go('agenda')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
       <span>الأجندة</span>
     </button>
@@ -3954,11 +4516,11 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 12.5l4.5 4.5L20 6.5"/></svg>
       <span>المهام</span>
     </button>
-    <button :class="tab==='clients'?'on':''" :aria-current="tab==='clients' ? 'page' : null" @click="go('clients')">
+    <button x-show="moduleOn('clients')" :class="tab==='clients'?'on':''" :aria-current="tab==='clients' ? 'page' : null" @click="go('clients')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7V5.5A1.5 1.5 0 0 1 9.5 4h5A1.5 1.5 0 0 1 16 5.5V7M3 12h18"/></svg>
       <span>العملاء</span>
     </button>
-    <button :class="tab==='growth'?'on':''" :aria-current="tab==='growth' ? 'page' : null" @click="go('growth')">
+    <button x-show="moduleOn('growth')" :class="tab==='growth'?'on':''" :aria-current="tab==='growth' ? 'page' : null" @click="go('growth')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.4"/></svg>
       <span>الأهداف</span>
     </button>
@@ -4050,12 +4612,39 @@
       <div class="clockcard welcome" role="dialog" aria-modal="true" aria-labelledby="starterTitle" @keydown.tab="trapFocus($event)">
         <div class="greet">خطوة أخيرة</div>
         <h2 id="starterTitle">تبدأ إزاي؟</h2>
-        <p>اختار قالب يزرع أمثلة جاهزة (حساب وميزانيات وعادات والتزام كمثال) تعدّلها أو تحذفها براحتك — أو ابدأ فاضي خالص.</p>
+        <p>اختار قالب يجهّز أمثلة لشغلك (هتشوف معاينة قبل أي إضافة) تعدّلها أو تحذفها براحتك — أو ابدأ فاضي خالص.</p>
         <div class="tplgrid" style="grid-template-columns:1fr">
-          <button type="button" class="tplbtn" @click="applyStarter('freelancer')"><b>مستقل</b><span>شغل حر وعملاء وميزانيات شغل</span></button>
+          <button type="button" class="tplbtn" @click="previewProTemplate('teacher')"><b>معلّم / مدرّس</b><span>طلاب وحصص واشتراكات شهرية</span></button>
+          <button type="button" class="tplbtn" @click="previewProTemplate('seller')"><b>بائع / تاجر</b><span>طلبات وموردين وتحصيل آجل</span></button>
+          <button type="button" class="tplbtn" @click="previewProTemplate('freelancerPro')"><b>مستقل</b><span>عملاء ومشاريع ومتابعة تحصيل</span></button>
           <button type="button" class="tplbtn" @click="applyStarter('student')"><b>طالب</b><span>مصروف وتعليم ومذاكرة</span></button>
           <button type="button" class="tplbtn" @click="applyStarter('home')"><b>بيت</b><span>مصروف بيت وفواتير وإيجار</span></button>
           <button type="button" class="tplbtn" @click="skipStarter()"><b>فاضي</b><span>أبدأ من الصفر بنفسي</span></button>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <!-- v2.6: معاينة قالب متخصص قبل التطبيق -->
+  <template x-if="tplPreview">
+    <div class="overlay" @click.self="tplPreview=null">
+      <div class="tplpreview" role="dialog" aria-modal="true" aria-labelledby="tplPreviewTitle"
+           @keydown.tab="trapFocus($event)" @keydown.escape="tplPreview=null">
+        <h2 id="tplPreviewTitle" x-text="'قالب «' + tplPreview.plan.label + '»'"></h2>
+        <p class="muted" style="margin:6px 0 0">هيتضاف بس، من غير مسح أو تعديل على بياناتك. الالتزام الشهري مثال ملغي لحد ما تشغّله، والهدف مثال مؤرشف ما يزاحمش هدفك النشط.</p>
+        <template x-if="tplPreview.plan.preview.add.length">
+          <div><h3 style="margin:12px 0 0;font-size:var(--fs-sm)">هيتضاف</h3>
+          <ul><template x-for="x in tplPreview.plan.preview.add" :key="'a'+x"><li x-text="x"></li></template></ul></div>
+        </template>
+        <template x-if="tplPreview.plan.preview.skip.length">
+          <div><h3 style="margin:12px 0 0;font-size:var(--fs-sm)">موجود أصلًا — هيتساب زي ما هو</h3>
+          <ul><template x-for="x in tplPreview.plan.preview.skip" :key="'s'+x"><li x-text="x"></li></template></ul></div>
+        </template>
+        <p class="muted" x-show="!tplPreview.plan.addCount" style="margin:10px 0 0">كل عناصر القالب موجودة عندك أصلًا — مفيش حاجة تتضاف.</p>
+        <div class="inline" style="margin-top:14px;justify-content:flex-end">
+          <button type="button" class="btn tall ghost" @click="tplPreview=null">إلغاء</button>
+          <button type="button" class="btn tall primary" x-show="tplPreview.plan.addCount"
+                  @click="applyProTemplate()">طبّق القالب</button>
         </div>
       </div>
     </div>
@@ -4086,6 +4675,12 @@
             <tr><td><b>الصافي</b></td><td class="num money" x-text="money(report.netMinor)"></td>
               <td class="num money" x-text="money(report.prev.netMinor)"></td>
               <td class="num money" x-text="money(report.deltaNet)"></td></tr>
+            <tr><td>منه مرتب مدفوع</td><td class="num money" x-text="money(reportSplit.salaryMinor)"></td>
+              <td class="num">—</td><td class="num">—</td></tr>
+            <tr><td>منه دخل إضافي مدفوع</td><td class="num money" x-text="money(reportSplit.sideMinor)"></td>
+              <td class="num">—</td><td class="num">—</td></tr>
+            <tr><td>ربح صفقات محصّل (الآجل برّه)</td><td class="num money" x-text="money(reportDeals.profitMinor)"></td>
+              <td class="num">—</td><td class="num">—</td></tr>
           </tbody>
         </table>
         <h3>المصروف بالتصنيف</h3>
@@ -4402,7 +4997,7 @@ const MAX_ICS_BYTES = 5 * 1024 * 1024;
 const MAX_ICS_EVENTS = 2000;
 const MAX_MINOR = 1000000000000;               /* ١٠ مليار جنيه بالقروش — سقف أي مبلغ */
 
-const APP_VERSION = '2.5.0';
+const APP_VERSION = '2.8.0';
 const APP_BUILD = 'v' + APP_VERSION;
 /* ملف الإصدار على GitHub: الفحص بيقراه بس، وما بيبعتش أي بيانات أو معرّفات */
 const UPDATE_MANIFEST_URL =
@@ -5596,6 +6191,360 @@ const buildStarterRows = (kind, ctx) => {
     recurrence: 'monthly', templateId: '', genMonth: '', writeOffMinor: 0 })];
   return { label: t.label, accounts: [account], budgets, habits, entries };
 };
+
+/* ================= v2.6: ملخص الرئيسية + قوالب متخصصة (دوال نقية) =================
+   دروس من مقارنة تطبيقات مشابهة من غير نسخ هوية أو ألوان أو أسماء:
+   دوائر ملخص سريع ورقم رئيسي واحد في الرئيسية، وقوالب بداية لمهن
+   محددة. كل الأرقام من البيانات الموجودة وبنفس تعريفات دفتر الحالية
+   (monthTotals للدخل/المصروف المدفوع، والمتبقي من المستحقات بعد
+   الدفعات المرتبطة) — مفيش حساب فلوس جديد. */
+
+/* تصنيفات الدخل اللي بتتحسب «مرتب»: مطابقة مطبعة (normAr) عشان
+   «مرتّب» و«المرتب» و«راتب شهري» يتلقطوا، وباقي الدخل «دخل إضافي».
+   ده تقسيم عرض بس: المجموع هو نفسه دخل monthTotals بالظبط. */
+const SALARY_CATEGORIES = ['مرتب', 'راتب', 'معاش'];
+const isSalaryCategory = category => {
+  const c = normAr(category || '').replace(/^ال/, '');
+  return SALARY_CATEGORIES.some(k => c === k || c.startsWith(k + ' '));
+};
+/* دخل شهر متقسم مرتب/إضافي: نفس شروط monthTotals (مدفوع، في الشهر،
+   مش بتاريخ جاي) فالمجموع يطابق incomeMinor بتاعها دايمًا. */
+const incomeSplit = (entries, mk, today) => {
+  const cap = isRealISODate(today) ? today : todayISO();
+  let salaryMinor = 0, sideMinor = 0, salaryCount = 0, sideCount = 0;
+  for (const e of (entries || [])) {
+    if (!e || e.deletedAt || e.kind !== 'income' || e.status !== 'paid') continue;
+    if (monthKey(e.date || '') !== mk) continue;
+    if (e.date && e.date > cap) continue;
+    if (isSalaryCategory(e.category)) { salaryMinor += e.amountMinor || 0; salaryCount++; }
+    else { sideMinor += e.amountMinor || 0; sideCount++; }
+  }
+  return { month: mk, salaryMinor, sideMinor, salaryCount, sideCount,
+    totalMinor: salaryMinor + sideMinor };
+};
+/* ربح الصفقات المحصّل فعلًا في شهر: دخل مدفوع مرتبط بمشروع/عميل ناقص
+   مصروف مدفوع مرتبط بمشروع/عميل، في نفس الشهر. المستحق اللي لسه ما
+   اتحصّلش بره الحساب قصدًا (مش ربح لحد ما يوصل)، والدخل/المصروف
+   الشخصي من غير مشروع/عميل بره كمان. */
+const dealProfit = (entries, mk, today) => {
+  const cap = isRealISODate(today) ? today : todayISO();
+  let collectedMinor = 0, costMinor = 0, collectedCount = 0, costCount = 0;
+  for (const e of (entries || [])) {
+    if (!e || e.deletedAt || e.status !== 'paid') continue;
+    if (!e.projectId && !e.clientId) continue;
+    if (monthKey(e.date || '') !== mk) continue;
+    if (e.date && e.date > cap) continue;
+    if (e.kind === 'income') { collectedMinor += e.amountMinor || 0; collectedCount++; }
+    else if (isPaidOutflow(e)) { costMinor += e.amountMinor || 0; costCount++; }
+  }
+  return { month: mk, collectedMinor, costMinor,
+    profitMinor: collectedMinor - costMinor, collectedCount, costCount };
+};
+/* ملخص الرئيسية: مهام خلصت النهاردة (من doneLog أو إتمام النهاردة)،
+   دخل/مصروف الشهر المدفوع، مستحقات قربت (متبقي > 0 واستحقاقها
+   النهاردة أو قبل كده أو خلال ٧ أيام، أو من غير تاريخ)، وعادات
+   النهاردة. appliedById اختياري (خريطة الدفعات المرتبطة من agg)؛
+   لو مش موجود بيتبني هنا بنفس قاعدة appliedPaymentsMinor. */
+const homeSummary = (data, today, appliedById) => {
+  const d = data || {};
+  const base = isRealISODate(today) ? today : todayISO();
+  const mk = monthKey(base);
+  const entries = (d.entries || []).filter(e => e && !e.deletedAt);
+  const totals = monthTotals(entries, mk, base);
+  const split = incomeSplit(entries, mk, base);
+  const deals = dealProfit(entries, mk, base);
+  let tasksDoneToday = 0, tasksOpenToday = 0;
+  for (const t of (d.tasks || [])) {
+    if (!t || t.deletedAt) continue;
+    const log = Array.isArray(t.doneLog) ? t.doneLog : [];
+    const doneToday = log.some(x => x && localDayOf(x.at) === base) ||
+      (t.status === 'done' && localDayOf(t.completedAt || t.lastDoneAt) === base);
+    if (doneToday) tasksDoneToday++;
+    if (t.status !== 'done' && t.dueDate === base) tasksOpenToday++;
+  }
+  let applied = appliedById;
+  if (!applied) {
+    applied = {};
+    const byId = {};
+    for (const e of entries) byId[e.id] = e;
+    for (const e of entries) {
+      if (!e.linkId || e.status !== 'paid') continue;
+      if (e.date && e.date > base) continue;
+      const target = byId[e.linkId];
+      if (!target || target.kind !== 'receivable') continue;
+      if (e.kind !== paymentKindForDirection(entryDirection(target))) continue;
+      applied[e.linkId] = (applied[e.linkId] || 0) + (Number(e.amountMinor) || 0);
+    }
+  }
+  const soonLimit = addDaysISO(base, 7);
+  let dueSoonCount = 0, dueSoonInMinor = 0, dueSoonOutMinor = 0;
+  let overdueCount = 0;
+  for (const e of entries) {
+    if (e.kind !== 'receivable' || e.status === 'void') continue;
+    const rest = receivableOutstandingMinor(e, applied[e.id] || 0);
+    if (rest <= 0) continue;
+    if (e.dueDate && e.dueDate < base) overdueCount++;
+    if (!e.dueDate || e.dueDate <= soonLimit) {
+      dueSoonCount++;
+      if (entryDirection(e) === 'out') dueSoonOutMinor += rest;
+      else dueSoonInMinor += rest;
+    }
+  }
+  const habits = (d.habits || []).filter(h => h && !h.deletedAt);
+  const habitIds = new Set(habits.map(h => h.id));
+  const doneHabitIds = new Set();
+  for (const l of (d.habitLogs || [])) {
+    if (l && !l.deletedAt && l.date === base && habitIds.has(l.habitId)) {
+      doneHabitIds.add(l.habitId);
+    }
+  }
+  return {
+    today: base, month: mk,
+    tasksDoneToday, tasksOpenToday,
+    monthIncomeMinor: totals.incomeMinor,
+    monthExpenseMinor: totals.expenseMinor,
+    monthNetMinor: totals.netMinor,
+    salaryMinor: split.salaryMinor, sideMinor: split.sideMinor,
+    dealCollectedMinor: deals.collectedMinor,
+    dealCostMinor: deals.costMinor,
+    dealProfitMinor: deals.profitMinor,
+    dueSoonCount, dueSoonInMinor, dueSoonOutMinor, overdueCount,
+    habitsDoneToday: doneHabitIds.size, habitsTotal: habits.length
+  };
+};
+/* الرقم الرئيسي في الرئيسية: اختيار المستخدم بين المتاح فعليًا (نفس
+   availableActually الحالي) وصافي الشهر وباقي المرتب. باقي المرتب =
+   مرتب الشهر المدفوع ناقص مصروف الشهر المدفوع (نفس أرقام التقرير)،
+   ولو مفيش مرتب مسجل الشهر ده بيرجع للمتاح مع علامة fallback عشان
+   الواجهة تقول كده بصراحة بدل رقم وهمي. */
+const HERO_MODES = ['available', 'monthNet', 'salaryLeft'];
+const cleanHeroMode = v => HERO_MODES.includes(v) ? v : 'available';
+/* مبلغ مختصر لدائرة الملخص: جنيهات صحيحة، ومن ألف يبقى «١٢٫٥ ألف» */
+const compactMinor = minor => {
+  const pounds = (Number(minor) || 0) / 100;
+  const abs = Math.abs(pounds);
+  const trim = n => Math.round(n * 10) / 10;
+  if (abs >= 1000000) return { value: trim(pounds / 1000000), unit: 'مليون' };
+  if (abs >= 1000) return { value: trim(pounds / 1000), unit: 'ألف' };
+  return { value: Math.round(pounds), unit: '' };
+};
+const heroNumber = (mode, vals) => {
+  const v = vals || {};
+  const m = cleanHeroMode(mode);
+  if (m === 'monthNet') {
+    return { mode: m, minor: Number(v.monthNetMinor) || 0, fallback: false };
+  }
+  if (m === 'salaryLeft') {
+    if ((Number(v.salaryMinor) || 0) > 0) {
+      return { mode: m, fallback: false,
+        minor: (Number(v.salaryMinor) || 0) - (Number(v.monthExpenseMinor) || 0) };
+    }
+    return { mode: 'available', minor: Number(v.availableMinor) || 0,
+      fallback: true };
+  }
+  return { mode: 'available', minor: Number(v.availableMinor) || 0,
+    fallback: false };
+};
+
+/* قوالب متخصصة (معلّم/بائع/مستقل موسّع): بتضيف بس، عمرها ما تمسح أو
+   تدوس على موجود. كل عنصر ليه مفتاح ثابت templateKey فالتطبيق مرتين
+   ما يعملش نسخ، وحتى لو حذفت عنصر وطبّقت تاني مش هيرجع (المحذوف
+   بيتحسب موجود). الالتزامات الشهرية أمثلة حالتها «ملغي» زي قوالب
+   البداية القديمة: ما تولّدش حاجة لحد ما تعدّلها وتشغّلها بنفسك،
+   ومفيش أي مبلغ حقيقي بيتحرك من قالب. */
+const PRO_TEMPLATES = {
+  teacher: {
+    label: 'معلّم / مدرّس', hint: 'طلاب وحصص واشتراكات شهرية',
+    account: 'دروس (مثال)',
+    budgets: [['مواصلات', 80000], ['أدوات تدريس', 50000], ['تليفون', 30000]],
+    habits: [['تحضير حصص بكرة (مثال)', 'راجع عنوان الحصة بس'],
+             ['متابعة طالب واحد (مثال)', 'رسالة واحدة قصيرة']],
+    clients: [
+      { name: 'طالب (مثال)', note: 'نوع العميل: طالب — عدّل الاسم وبيانات التواصل',
+        nextStep: 'حدد موعد الحصة الجاية' },
+      { name: 'ولي أمر (مثال)', note: 'نوع العميل: ولي أمر — لمتابعة الاشتراك والتقارير',
+        nextStep: 'ابعت ملخص تقدم الطالب' }],
+    goals: [{ title: 'أزوّد عدد الطلاب (مثال)', measure: 'طالب نشط',
+      target: 10, current: 0 }],
+    tasks: [
+      { title: 'راجع جدول حصص الأسبوع (مثال)', category: 'تدريس',
+        repeat: { freq: 'weekly', weekday: 6 } },
+      { title: 'حصّل اشتراكات الشهر (مثال)', category: 'تدريس',
+        repeat: { freq: 'monthly', day: 1 } }],
+    commitments: [{ note: 'مثال: اشتراك منصة/أدوات تدريس شهري — عدّل المبلغ وغيّر الحالة لمستحق عشان يشتغل',
+      amountMinor: 30000, category: 'أدوات تدريس' }],
+    categories: ['دروس', 'اشتراك طالب', 'أدوات تدريس']
+  },
+  seller: {
+    label: 'بائع / تاجر', hint: 'طلبات وموردين وتحصيل آجل',
+    account: 'مبيعات (مثال)',
+    budgets: [['بضاعة', 500000], ['شحن وتوصيل', 100000], ['إعلانات', 100000]],
+    habits: [['مراجعة طلبات اليوم (مثال)', 'افتح قائمة الطلبات بس'],
+             ['متابعة تحصيل واحد (مثال)', 'رسالة واحدة قصيرة']],
+    clients: [
+      { name: 'عميل شراء (مثال)', note: 'نوع العميل: مشتري — عدّل الاسم وبيانات التواصل',
+        nextStep: 'أكّد الطلب ومعاد التسليم' },
+      { name: 'مورد (مثال)', note: 'نوع العميل: مورد — لمتابعة البضاعة والحساب',
+        nextStep: 'راجع آخر فاتورة مورد' }],
+    goals: [{ title: 'أزوّد مبيعات الشهر (مثال)', measure: 'طلب مكتمل',
+      target: 30, current: 0 }],
+    tasks: [
+      { title: 'جرد سريع للمخزون (مثال)', category: 'بيع',
+        repeat: { freq: 'weekly', weekday: 5 } },
+      { title: 'راجع الآجل المستحق (مثال)', category: 'بيع',
+        repeat: { freq: 'weekly', weekday: 6 } }],
+    commitments: [{ note: 'مثال: إيجار محل/مخزن شهري — عدّل المبلغ وغيّر الحالة لمستحق عشان يشتغل',
+      amountMinor: 300000, category: 'إيجار' }],
+    categories: ['مبيعات', 'بضاعة', 'شحن وتوصيل', 'إعلانات']
+  },
+  freelancerPro: {
+    label: 'مستقل (موسّع)', hint: 'عملاء ومشاريع ومتابعة تحصيل',
+    account: 'شغل حر (مثال)',
+    budgets: [['شغل', 100000], ['أدوات واشتراكات', 60000], ['مواصلات', 80000]],
+    habits: [['مراجعة شغل بكرة (مثال)', 'اكتب مهمة واحدة لبكرة'],
+             ['متابعة عميل واحد (مثال)', 'رسالة واحدة قصيرة']],
+    clients: [
+      { name: 'عميل مشروع (مثال)', note: 'نوع العميل: عميل مشروع — عدّل الاسم وبيانات التواصل',
+        nextStep: 'ابعت تحديث تقدم المشروع' },
+      { name: 'عميل محتمل (مثال)', note: 'نوع العميل: محتمل — لمتابعة العروض الجديدة',
+        nextStep: 'ابعت عرض السعر' }],
+    goals: [{ title: 'أزوّد دخل الشغل الحر (مثال)', measure: 'مشروع مكتمل',
+      target: 4, current: 0 }],
+    tasks: [
+      { title: 'راجع خط قبض المشاريع (مثال)', category: 'شغل',
+        repeat: { freq: 'weekly', weekday: 6 } },
+      { title: 'ابعت فواتير/مطالبات الشهر (مثال)', category: 'شغل',
+        repeat: { freq: 'monthly', day: 1 } }],
+    commitments: [{ note: 'مثال: اشتراك أدوات شغل شهري — عدّل المبلغ وغيّر الحالة لمستحق عشان يشتغل',
+      amountMinor: 50000, category: 'أدوات واشتراكات' }],
+    categories: ['شغل حر', 'أدوات واشتراكات']
+  }
+};
+const proTemplateKey = (kind, part, name) =>
+  'pro:' + kind + ':' + part + ':' + String(name || '').trim();
+/* خطة تطبيق قالب على بيانات موجودة (دالة نقية): بترجع الصفوف الجديدة
+   بس + ملخص معاينة (هيتضاف إيه وإيه موجود أصلًا). التكرار بيتمنع
+   بالمفتاح الثابت أو بالاسم المطبع، والمحذوف بيمنع الرجوع. التصنيفات
+   الجديدة بترجع كأسماء عشان الواجهة تضيف ألوانها في الإعدادات من غير
+   ما تدوس على لون موجود. */
+const planProTemplate = (kind, existing, ctx) => {
+  const t = PRO_TEMPLATES[kind];
+  if (!t) return null;
+  const ex = existing || {};
+  const c = ctx || {};
+  const now = c.now || new Date().toISOString();
+  const today = isRealISODate(c.today) ? c.today : todayISO();
+  const mkId = typeof c.makeId === 'function' ? c.makeId : uid;
+  const base = { createdAt: now, updatedAt: now, deletedAt: null,
+    deviceId: c.deviceId || '', example: true };
+  const alive = rows => (rows || []).filter(r => r && !r.deletedAt);
+  const all = rows => (rows || []).filter(Boolean);
+  const hasKey = (rows, key) => all(rows).some(r => r.templateKey === key);
+  const hasName = (rows, name, field) => {
+    const n = normAr(name);
+    return all(rows).some(r => normAr(r[field || 'name'] || '') === n);
+  };
+  const preview = { label: t.label, add: [], skip: [] };
+  const note = (willAdd, text) => {
+    (willAdd ? preview.add : preview.skip).push(text);
+    return willAdd;
+  };
+  const accounts = [];
+  const accKey = proTemplateKey(kind, 'account', t.account);
+  if (note(!hasKey(ex.accounts, accKey) && !hasName(ex.accounts, t.account),
+      'حساب «' + t.account + '» برصيد صفر')) {
+    accounts.push(Object.assign({}, base, { id: mkId(), kind: 'acc',
+      name: t.account, currency: BASE_CUR, openingMinor: 0,
+      templateKey: accKey }));
+  }
+  const accountId = accounts.length ? accounts[0].id
+    : ((alive(ex.accounts).find(a => a.templateKey === accKey) ||
+        alive(ex.accounts).find(a => normAr(a.name || '') === normAr(t.account)) ||
+        alive(ex.accounts)[0] || {}).id || '');
+  const budgets = [];
+  for (const [category, limitMinor] of t.budgets) {
+    const key = proTemplateKey(kind, 'budget', category);
+    if (note(!hasKey(ex.budgets, key) &&
+        !alive(ex.budgets).some(b => normAr(b.category || '') === normAr(category)),
+        'ميزانية تصنيف «' + category + '»')) {
+      budgets.push(Object.assign({}, base, { id: mkId(), category,
+        limitMinor, templateKey: key }));
+    }
+  }
+  const habits = [];
+  for (const [name, minimalLabel] of t.habits) {
+    const key = proTemplateKey(kind, 'habit', name);
+    if (note(!hasKey(ex.habits, key) && !hasName(ex.habits, name),
+        'عادة «' + name + '»')) {
+      habits.push(Object.assign({}, base, { id: mkId(), name, minimalLabel,
+        weeklyTarget: 0, goalId: '', templateKey: key }));
+    }
+  }
+  const clients = [];
+  for (const cl of t.clients) {
+    const key = proTemplateKey(kind, 'client', cl.name);
+    if (note(!hasKey(ex.clients, key) && !hasName(ex.clients, cl.name),
+        'عميل «' + cl.name + '»')) {
+      clients.push(Object.assign({}, base, { id: mkId(), name: cl.name,
+        contact: '', note: cl.note || '', nextStep: cl.nextStep || '',
+        nextStepDate: '', templateKey: key }));
+    }
+  }
+  const goals = [];
+  for (const g of t.goals) {
+    const key = proTemplateKey(kind, 'goal', g.title);
+    if (note(!hasKey(ex.goals, key) && !hasName(ex.goals, g.title, 'title'),
+        'هدف «' + g.title + '»')) {
+      /* الهدف المثال مؤرشف قصدًا: ما يزاحمش هدفك النشط، فعّله بنفسك */
+      goals.push(Object.assign({}, base, { id: mkId(), title: g.title,
+        type: 'شهري', measure: g.measure || '', target: g.target || 0,
+        current: g.current || 0, deadline: '', status: 'مؤرشف',
+        completedAt: '', nextStepTaskId: '', templateKey: key }));
+    }
+  }
+  const tasks = [];
+  for (const tk of t.tasks) {
+    const key = proTemplateKey(kind, 'task', tk.title);
+    if (note(!hasKey(ex.tasks, key) && !hasName(ex.tasks, tk.title, 'title'),
+        'مهمة متكررة «' + tk.title + '»')) {
+      tasks.push(Object.assign({}, base, { id: mkId(), title: tk.title,
+        status: 'open', dueDate: today, time: '', category: tk.category || '',
+        priority: 'عادي', energy: '', estimateMin: 0, projectId: '',
+        goalId: '', todayFlag: false, todayFlagDate: '', mitDate: '',
+        repeat: normalizeRepeat(tk.repeat), subtasks: [], doneLog: [],
+        doneCount: 0, lastDoneAt: '', completedAt: '', postponeCount: 0,
+        snoozedUntil: '', state: '', deferUntil: '', waitingFor: '',
+        waitingSince: '', followUpDate: '', reviewDate: '',
+        templateKey: key }));
+    }
+  }
+  const entries = [];
+  const nextMonth = addMonthsKey(monthKey(today), 1) + '-01';
+  for (const cm of t.commitments) {
+    const key = proTemplateKey(kind, 'commitment', cm.note);
+    if (note(!hasKey(ex.entries, key) &&
+        !all(ex.entries).some(e => e.note === cm.note),
+        'التزام شهري كمثال (ملغي لحد ما تشغّله)')) {
+      entries.push(Object.assign({}, base, { id: mkId(),
+        kind: 'commitment', status: 'void', amountMinor: cm.amountMinor,
+        currency: BASE_CUR, accountId, toAccountId: '', date: today,
+        dueDate: nextMonth, note: cm.note, category: cm.category,
+        clientId: '', projectId: '', linkId: '', charityType: 'زكاة',
+        recurrence: 'monthly', templateId: '', genMonth: '',
+        writeOffMinor: 0, templateKey: key }));
+    }
+  }
+  const styles = ex.catStyles || {};
+  const categories = t.categories.filter(cat => !(cat in styles));
+  for (const cat of t.categories) {
+    note(categories.includes(cat), 'تصنيف «' + cat + '» بلون افتراضي');
+  }
+  return { label: t.label, accounts, budgets, habits, clients, goals,
+    tasks, entries, categories, preview,
+    addCount: accounts.length + budgets.length + habits.length +
+      clients.length + goals.length + tasks.length + entries.length +
+      categories.length };
+};
 /* ================= Phase 2B: دوال نقية =================
    حصالات/ألوان تصنيفات/رسوم/تقويم شهر/تحليلات مراجعة/تركيز/مشاركة/
    إشعارات محلية. كلها من غير Dexie ولا DOM عشان تتختبر في Node.
@@ -6108,7 +7057,27 @@ const obligationsForecast = (entries, gam3eyas, appliedById, today,
     }
   }
   const balance = Number(balanceMinor) || 0;
-  return { today: cap, balanceMinor: balance,
+  /* v2.7: خط زمني ٤٥ يوم وأدنى نقطة رصيد متوقعة — نفس بنود التوقع
+     بالظبط (من غير دخل جاي ولا مستحق ليك)، والمتأخر بيتحسب النهاردة.
+     أدنى نقطة هي الرقم اللي يهم فعلًا قبل ما يدخل فلوس جديدة. */
+  const tlUntil = addDaysISO(cap, 45);
+  const byDay = {};
+  for (const it of items) {
+    const when = it.date < cap ? cap : it.date;
+    if (when > tlUntil) continue;
+    byDay[when] = (byDay[when] || 0) + it.minor;
+  }
+  const timeline = [];
+  let cum = 0, lowPoint = { date: cap, balanceMinor: balance, obligationsMinor: 0 };
+  for (const date of Object.keys(byDay).sort()) {
+    cum += byDay[date];
+    const bal = balance - cum;
+    timeline.push({ date, outMinor: byDay[date], cumMinor: cum, balanceMinor: bal });
+    if (bal < lowPoint.balanceMinor) {
+      lowPoint = { date, balanceMinor: bal, obligationsMinor: cum };
+    }
+  }
+  return { today: cap, balanceMinor: balance, timeline, lowPoint,
     horizons: daysList.map(days => {
       const until = addDaysISO(cap, days);
       const out = { days, until, obligationsMinor: 0, commitmentsMinor: 0,
@@ -7641,6 +8610,539 @@ const csvImportPlan = (rows, mapping, existingEntries, nameOf) => {
   };
 };
 
+
+/* ================= v2.7: نظرة هادية + سلامة بيانات (دوال نقية) =================
+   دروس من مقارنة تطبيقات فلوس/حياة حديثة من غير نسخ هوية: أهم رقم
+   مش رصيد النهاردة لكن أدنى نقطة قبل الدخل الجاي، وتنبيه الميزانية
+   قبل التجاوز مش بعده، وكارت واحد هادي بدل تنبيهات كتير. كل الأرقام
+   من تعريفات دفتر الحالية (budgetProgress/obligationsForecast) —
+   مفيش حساب فلوس جديد، ومفيش حاجة بتتحفظ أو بتتبعت من هنا. */
+
+/* ميزانيات قربت تخلص أو عدّت: >=٨٠٪ من الحد، أو صرف أسرع من إيقاع
+   الشهر بفرق واضح (>=٢٥ نقطة فوق نسبة الأيام اللي عدت و>=٥٠٪ من
+   الحد) عشان التنبيه ييجي قبل التجاوز. مرتبة بالأخطر الأول. */
+const budgetAlerts = (budgets, entries, today) => {
+  const cap = isRealISODate(today) ? today : todayISO();
+  const mk = monthKey(cap);
+  const p = parseISO(cap);
+  const dim = daysInMonth(p.y, p.m);
+  const pacePct = Math.round((p.d / dim) * 100);
+  const out = [];
+  for (const b of (budgets || [])) {
+    if (!b || b.deletedAt) continue;
+    const limitMinor = Math.max(0, Number(b.limitMinor) || 0);
+    if (!limitMinor || !String(b.category || '').trim()) continue;
+    const pr = budgetProgress(b, entries, mk, cap);
+    const pct = Math.round(pr.pct);
+    const status = pr.over ? 'over' : (pct >= 80 ? 'near'
+      : (pct >= 50 && pct - pacePct >= 25 ? 'pace' : ''));
+    if (!status) continue;
+    out.push({ id: b.id || '', category: String(b.category).trim(),
+      spentMinor: pr.spentMinor, limitMinor, remainingMinor: pr.remainingMinor,
+      pct, pacePct, status });
+  }
+  const rank = { over: 0, near: 1, pace: 2 };
+  return out.sort((a, b) => rank[a.status] - rank[b.status] ||
+    b.pct - a.pct || a.category.localeCompare(b.category));
+};
+
+/* إخفاء تنبيهات النظرة الهادية: مفتاح ثابت -> تاريخ رجوعه.
+   التنقية بترمي أي حاجة بايظة وبتسقف العدد. */
+const cleanInsightDismissals = v => {
+  const out = {};
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return out;
+  for (const k of Object.keys(v).slice(0, 50)) {
+    const key = String(k || '').trim().slice(0, 80);
+    if (key && isRealISODate(v[k])) out[key] = v[k];
+  }
+  return out;
+};
+
+/* كارت «نظرة هادية»: لحد ٣ تنبيهات مرتبة بالأهمية، من أرقام محسوبة
+   أصلًا بره (توقع/ميزانيات/نسخة احتياطية). بيرجع مفاتيح وأرقام بس،
+   والنص العربي بيتبني في الواجهة. المخفي لحد تاريخه ما بيظهرش،
+   ولو مفيش حاجة تستاهل بيرجع فاضي والكارت ما بيظهرش أصلًا. */
+const homeInsights = (input, today) => {
+  const cap = isRealISODate(today) ? today : todayISO();
+  const inp = input || {};
+  const dismissed = cleanInsightDismissals(inp.dismissed);
+  const out = [];
+  const push = it => {
+    const until = dismissed[it.key];
+    if (until && until > cap) return;
+    out.push(it);
+  };
+  const low = inp.lowPoint || null;
+  if (low && isRealISODate(low.date) && Number.isFinite(low.balanceMinor) &&
+      low.obligationsMinor > 0 && low.balanceMinor < 0) {
+    push({ key: 'lowpoint:' + low.date, tone: 'bad', action: 'money',
+      date: low.date, balanceMinor: low.balanceMinor,
+      obligationsMinor: low.obligationsMinor });
+  } else if (low && isRealISODate(low.date) &&
+      Number.isFinite(low.balanceMinor) && low.obligationsMinor > 0 &&
+      low.date > cap) {
+    push({ key: 'lowpoint-ok:' + low.date, tone: 'ok', action: 'money',
+      date: low.date, balanceMinor: low.balanceMinor,
+      obligationsMinor: low.obligationsMinor });
+  }
+  const forg = inp.forgotten || {};
+  if (Number.isInteger(forg.count) && forg.count > 0 &&
+      Number.isInteger(forg.maxTier) && forg.maxTier >= 15) {
+    push({ key: 'forgotten:' + forg.maxTier + ':' + cap,
+      tone: forg.maxTier >= 30 ? 'bad' : 'warn', action: 'clients',
+      count: forg.count, maxTier: forg.maxTier,
+      oldestDays: Number.isInteger(forg.oldestDays) ? forg.oldestDays : 0 });
+  }
+  for (const a of (inp.budgetAlerts || []).slice(0, 2)) {
+    if (!a || !a.category) continue;
+    push({ key: 'budget:' + a.category + ':' + monthKey(cap),
+      tone: a.status === 'over' ? 'bad' : 'warn', action: 'budgets',
+      category: a.category, status: a.status, pct: a.pct,
+      spentMinor: a.spentMinor, limitMinor: a.limitMinor,
+      remainingMinor: a.remainingMinor });
+  }
+  const bk = inp.backup || {};
+  if (bk.never && bk.hasData) {
+    push({ key: 'backup:never', tone: 'warn', action: 'backup', days: null });
+  } else if (Number.isInteger(bk.days) && bk.days >= 30) {
+    push({ key: 'backup:stale', tone: 'warn', action: 'backup', days: bk.days });
+  }
+  return out.slice(0, 3);
+};
+
+/* فحص سلامة بيانات قراءة بس: بيعدّ مشاكل واضحة (معرّفات مكررة،
+   حركات مربوطة بحساب مش موجود، مبالغ/تواريخ بايظة) ومش بيصلّح ولا
+   بيمسح حاجة لوحده أبدًا — القرار للمستخدم بعد ما يصدّر نسخة.
+   الصفوف المحذوفة ناعمًا برّه الفحص. */
+const dataHealthCheck = data => {
+  const d = data || {};
+  const tables = ['accounts', 'clients', 'projects', 'tasks', 'entries',
+    'events', 'goals', 'habits', 'budgets', 'gam3eyas'];
+  const issues = [];
+  let checked = 0;
+  const aliveIds = {};
+  for (const t of tables) {
+    const rows = Array.isArray(d[t]) ? d[t] : [];
+    const seen = new Set(); let dup = 0;
+    aliveIds[t] = new Set();
+    for (const r of rows) {
+      if (!r || typeof r !== 'object') continue;
+      checked++;
+      const id = typeof r.id === 'string' ? r.id : '';
+      if (id) {
+        if (seen.has(id)) dup++;
+        seen.add(id);
+        if (!r.deletedAt) aliveIds[t].add(id);
+      }
+    }
+    if (dup) issues.push({ key: 'dup:' + t, table: t, count: dup });
+  }
+  let orphanAccount = 0, badAmount = 0, badDate = 0;
+  for (const e of (Array.isArray(d.entries) ? d.entries : [])) {
+    if (!e || e.deletedAt) continue;
+    if (e.accountId && !aliveIds.accounts.has(e.accountId)) orphanAccount++;
+    if (e.toAccountId && !aliveIds.accounts.has(e.toAccountId)) orphanAccount++;
+    if (!Number.isInteger(e.amountMinor) || e.amountMinor < 0 ||
+        e.amountMinor > MAX_MINOR) badAmount++;
+    if (e.date && !isRealISODate(String(e.date).slice(0, 10))) badDate++;
+    if (e.dueDate && !isRealISODate(String(e.dueDate).slice(0, 10))) badDate++;
+  }
+  if (orphanAccount) issues.push({ key: 'orphan-account', table: 'entries', count: orphanAccount });
+  if (badAmount) issues.push({ key: 'bad-amount', table: 'entries', count: badAmount });
+  if (badDate) issues.push({ key: 'bad-date', table: 'entries', count: badDate });
+  return { ok: issues.length === 0, checked, issues };
+};
+
+
+/* ================= v2.8: تشغيل هادي (دوال نقية) =================
+   أنماط من مقارنة ١٥ ديسمبر (Fixora/ORG ERP/Trend Up) من غير نسخ
+   هوية أو أصول: سجل زمني للحالة، موافقة عرض سعر، تنبيه منسي
+   ٧/١٥/٣٠، ربح حقيقي، محفظة عمولات، سجل تدقيق محلي، وحدات
+   تُخفى حسب الحاجة، وبيانات تُدخل مرة واحدة (عميل/مشروع/قائمة
+   أسعار). كل الجديد حقول اختيارية وprefs — مفيش جدول ولا schema
+   bump، والفلوس قروش صحيحة، ومفيش إرسال تلقائي من هنا أبدًا. */
+
+const CLIENT_STATES = ['محتمل', 'نشط', 'مستني رد', 'خامل', 'مقفول'];
+const QUOTE_STATES = ['draft', 'sent', 'discussing', 'approved',
+  'rejected', 'expired'];
+const QUOTE_LABELS = { '': 'من غير عرض سعر', draft: 'مسودة عرض',
+  sent: 'اتبعت ومستني رد', discussing: 'في نقاش / تعديل',
+  approved: 'اتوافق عليه ✓', rejected: 'اترفض', expired: 'انتهت صلاحيته' };
+const TIMELINE_KINDS = ['status', 'quote', 'pay', 'followup', 'note',
+  'created', 'commission', 'edit'];
+/* سجل زمني جوه المشروع/العميل: آخر ١٠٠ حدث، والبايظ بيترمي.
+   at طابع ISO أو تاريخ، والنصوص مسقوفة. */
+const cleanTimeline = v => {
+  const out = [], seen = new Set();
+  if (!Array.isArray(v)) return out;
+  for (const x of v.slice(-100)) {
+    if (!x || typeof x !== 'object' || Array.isArray(x)) continue;
+    const at = typeof x.at === 'string' ? x.at.slice(0, 40) : '';
+    const label = String(x.label || '').trim().slice(0, 300);
+    if (!label || !isRealISODate(at.slice(0, 10))) continue;
+    const id = String(x.id || (at + '|' + label)).slice(0, 160);
+    if (seen.has(id)) continue;
+    seen.add(id);
+    out.push({ id, at,
+      kind: TIMELINE_KINDS.includes(x.kind) ? x.kind : 'note',
+      label, detail: String(x.detail || '').trim().slice(0, 500) });
+  }
+  return out.sort((a, b) => a.at.localeCompare(b.at));
+};
+const appendTimeline = (list, ev) => {
+  const e = ev || {};
+  return cleanTimeline(cleanTimeline(list).concat([{
+    id: String(e.id || '').slice(0, 160),
+    at: typeof e.at === 'string' ? e.at : '',
+    kind: e.kind, label: e.label, detail: e.detail }])).slice(-100);
+};
+/* عرض السجل: الأحدث الأول. المشاريع/العملاء القدام من غير سجل
+   بيبان لهم حدث إنشاء وحالة حالية مستنتجة من تواريخهم — عرض بس،
+   مفيش كتابة رجعية في بياناتهم. */
+const timelineOf = (row, createdLabel, statusLabel) => {
+  const r = row || {};
+  const real = cleanTimeline(r.statusHistory);
+  if (real.length) return real.slice().reverse();
+  const out = [];
+  const created = (typeof r.createdAt === 'string' && r.createdAt) ||
+    (isRealISODate(r.dateOffered) ? r.dateOffered : '');
+  if (created && isRealISODate(created.slice(0, 10))) {
+    out.push({ id: 'synth-created', at: created, kind: 'created',
+      label: createdLabel || 'اتسجل', detail: '', synthetic: true });
+  }
+  const upd = typeof r.updatedAt === 'string' ? r.updatedAt : '';
+  if (statusLabel && upd && upd !== created &&
+      isRealISODate(upd.slice(0, 10))) {
+    out.push({ id: 'synth-status', at: upd, kind: 'status',
+      label: statusLabel, detail: 'حالة حالية من آخر تعديل مسجل',
+      synthetic: true });
+  }
+  return out.reverse();
+};
+/* آخر لمسة حقيقية: تحديث/إنشاء/متابعة/حدث سجل — الأحدث فيهم. */
+const lastTouchDate = row => {
+  const r = row || {};
+  let best = '';
+  const consider = v => {
+    const d = typeof v === 'string' ? v.slice(0, 10) : '';
+    if (isRealISODate(d) && d > best) best = d;
+  };
+  consider(r.updatedAt); consider(r.createdAt);
+  consider(r.lastFollowUpAt); consider(r.dateOffered);
+  for (const x of cleanTimeline(r.statusHistory)) consider(x.at);
+  return best;
+};
+const forgottenTier = idleDays => idleDays >= 30 ? 30
+  : idleDays >= 15 ? 15 : idleDays >= 7 ? 7 : 0;
+/* «منسي ومحتاج متابعة»: مشروع مفتوح ما اتلمسش ٧/١٥/٣٠ يوم،
+   أو عميل محتمل/مستني رد من غير مشروع مفتوح يغطيه (عشان ما
+   نزنّش مرتين على نفس الشغل). خطوة جاية مستقبلية أو تأجيل
+   متابعة شغال بيطلّع العنصر بره القائمة لحد معاده. */
+const forgottenItems = (clients, projects, today) => {
+  const base = isRealISODate(today) ? today : todayISO();
+  const out = [];
+  const openProjectClients = new Set();
+  for (const p of (projects || [])) {
+    if (!p || p.deletedAt) continue;
+    if (p.status === 'خلص' || p.status === 'ملغي') continue;
+    if (p.clientId) openProjectClients.add(p.clientId);
+    if (isRealISODate(p.followSnoozeUntil) && p.followSnoozeUntil > base) continue;
+    if (isRealISODate(p.nextStepDate) && p.nextStepDate > base) continue;
+    const lastAt = lastTouchDate(p);
+    if (!lastAt) continue;
+    const idleDays = Math.max(0, daysBetween(lastAt, base));
+    const tier = forgottenTier(idleDays);
+    if (!tier) continue;
+    out.push({ kind: 'project', id: p.id, projectId: p.id,
+      clientId: p.clientId || '', name: String(p.name || 'مشروع'),
+      status: p.status || '', quoteState: quoteStateOf(p, base),
+      nextStep: String(p.nextStep || ''), lastAt, idleDays, tier });
+  }
+  for (const c of (clients || [])) {
+    if (!c || c.deletedAt) continue;
+    if (c.clientState !== 'محتمل' && c.clientState !== 'مستني رد') continue;
+    if (openProjectClients.has(c.id)) continue;
+    if (isRealISODate(c.followSnoozeUntil) && c.followSnoozeUntil > base) continue;
+    if (isRealISODate(c.nextStepDate) && c.nextStepDate > base) continue;
+    const lastAt = lastTouchDate(c);
+    if (!lastAt) continue;
+    const idleDays = Math.max(0, daysBetween(lastAt, base));
+    const tier = forgottenTier(idleDays);
+    if (!tier) continue;
+    out.push({ kind: 'client', id: c.id, projectId: '',
+      clientId: c.id, name: String(c.name || 'عميل'),
+      status: c.clientState || '', quoteState: '',
+      nextStep: String(c.nextStep || ''), lastAt, idleDays, tier });
+  }
+  return out.sort((a, b) => b.tier - a.tier || b.idleDays - a.idleDays ||
+    a.name.localeCompare(b.name));
+};
+const forgottenText = (clientName, itemName, nextStep) => {
+  const who = String(clientName || '').trim();
+  const what = String(itemName || '').trim();
+  const step = String(nextStep || '').trim();
+  return 'أهلًا' + (who ? ' ' + who : '') + '، حبيت أتابع معاك' +
+    (what ? ' بخصوص «' + what + '»' : '') + '.' +
+    (step ? ' الخطوة الجاية من عندي: ' + step + '.' : '') +
+    ' لو فيه أي تعديل أو سؤال أنا موجود.';
+};
+
+/* عرض السعر: حالة واحدة واضحة من قائمة قصيرة. الانتهاء بيتحسب
+   من تاريخ الصلاحية لو العرض مبعوت/في نقاش وعدّى معاده. */
+const quoteStateOf = (p, today) => {
+  const raw = p && QUOTE_STATES.includes(p.quoteState) ? p.quoteState : '';
+  const base = isRealISODate(today) ? today : todayISO();
+  if ((raw === 'sent' || raw === 'discussing') &&
+      isRealISODate(p.quoteValidUntil) && p.quoteValidUntil < base) {
+    return 'expired';
+  }
+  return raw;
+};
+const quoteAmountOf = p => {
+  const q = p && Number.isInteger(p.quoteAmountMinor) &&
+    p.quoteAmountMinor > 0 && p.quoteAmountMinor <= MAX_MINOR
+    ? p.quoteAmountMinor : 0;
+  return q || Math.max(0, Number((p && p.valueMinor) || 0));
+};
+/* انتقال عرض سعر نقي: الموافقة بتثبّت قيمة المشروع على مبلغ
+   العرض (بيانات مرة واحدة) وبتنقل «جديد» لـ«شغال». */
+const applyQuoteTransition = (p, state, today, amountMinor) => {
+  const src = p || {};
+  const base = isRealISODate(today) ? today : todayISO();
+  const next = Object.assign({}, src);
+  const st = QUOTE_STATES.includes(state) ? state : '';
+  const amount = Number.isInteger(amountMinor) && amountMinor > 0 &&
+    amountMinor <= MAX_MINOR ? amountMinor : quoteAmountOf(src);
+  next.quoteState = st;
+  if (amount > 0) next.quoteAmountMinor = amount;
+  if (st === 'sent' || st === 'discussing') {
+    if (!isRealISODate(next.quoteSentDate) || st === 'sent') {
+      next.quoteSentDate = base;
+    }
+    next.quoteDecidedDate = '';
+  } else if (st === 'approved') {
+    next.quoteDecidedDate = base;
+    if (amount > 0) next.valueMinor = amount;
+    if (!next.status || next.status === 'جديد') next.status = 'شغال';
+  } else if (st === 'rejected' || st === 'expired') {
+    next.quoteDecidedDate = base;
+  } else if (st === 'draft' || st === '') {
+    next.quoteDecidedDate = '';
+  }
+  return next;
+};
+const quoteText = opts => {
+  const o = opts || {};
+  const lines = ['أهلًا' + (o.clientName ? ' ' + o.clientName : '') + '،',
+    'ده عرض سعر' + (o.projectName ? ' لـ«' + o.projectName + '»' : '') + ':'];
+  if (o.amountText) lines.push('الإجمالي: ' + o.amountText);
+  if (o.validLabel) lines.push('العرض ساري لحد: ' + o.validLabel);
+  if (o.note) lines.push(String(o.note).trim());
+  lines.push('لو مناسب ليك أكّدلي وأبدأ على طول. شكرًا ليك.');
+  return lines.join('\n');
+};
+
+/* محفظة عمولات: ليّ (هقبضها) أو عليّ (هدفعها) لكل وسيط/منصة.
+   التسوية ممكن تعمل حركة مربوطة بالمشروع/العميل (entryId) —
+   وساعتها الحركة هي اللي بتتحسب في الربح، مش العمولة مرتين. */
+const COMMISSION_STATES = ['pending', 'held', 'settled'];
+const COMMISSION_LABELS = { pending: 'مستحقة', held: 'محجوزة عند المنصة',
+  settled: 'اتسوّت ✓' };
+const cleanCommissions = v => {
+  const out = [], seen = new Set();
+  if (!Array.isArray(v)) return out;
+  for (const x of v.slice(-500)) {
+    if (!x || typeof x !== 'object' || Array.isArray(x)) continue;
+    const id = String(x.id || '').slice(0, 120);
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    out.push({
+      id,
+      party: String(x.party || '').trim().slice(0, 200),
+      title: String(x.title || '').trim().slice(0, 300),
+      direction: x.direction === 'out' ? 'out' : 'in',
+      amountMinor: (Number.isInteger(x.amountMinor) &&
+        x.amountMinor >= 0 && x.amountMinor <= MAX_MINOR)
+        ? x.amountMinor : 0,
+      state: COMMISSION_STATES.includes(x.state) ? x.state : 'pending',
+      dueDate: isRealISODate(x.dueDate) ? x.dueDate : '',
+      settledDate: isRealISODate(x.settledDate) ? x.settledDate : '',
+      projectId: String(x.projectId || '').slice(0, 120),
+      clientId: String(x.clientId || '').slice(0, 120),
+      entryId: String(x.entryId || '').slice(0, 120),
+      note: String(x.note || '').trim().slice(0, 500),
+      createdAt: typeof x.createdAt === 'string' ? x.createdAt.slice(0, 40) : '',
+      updatedAt: typeof x.updatedAt === 'string' ? x.updatedAt.slice(0, 40) : '',
+      deletedAt: (typeof x.deletedAt === 'string' && x.deletedAt)
+        ? x.deletedAt.slice(0, 40) : null
+    });
+  }
+  return out;
+};
+const commissionSummary = (list, today) => {
+  const base = isRealISODate(today) ? today : todayISO();
+  const rows = cleanCommissions(list).filter(x => !x.deletedAt);
+  const sum = f => rows.filter(f).reduce((s, x) => s + x.amountMinor, 0);
+  const byPartyMap = {};
+  for (const x of rows) {
+    const party = x.party || 'من غير وسيط/منصة';
+    const g = byPartyMap[party] || (byPartyMap[party] = { party,
+      pendingInMinor: 0, pendingOutMinor: 0, settledInMinor: 0,
+      settledOutMinor: 0, count: 0 });
+    g.count++;
+    if (x.state === 'settled') {
+      if (x.direction === 'in') g.settledInMinor += x.amountMinor;
+      else g.settledOutMinor += x.amountMinor;
+    } else if (x.direction === 'in') g.pendingInMinor += x.amountMinor;
+    else g.pendingOutMinor += x.amountMinor;
+  }
+  const pendingInMinor = sum(x => x.direction === 'in' && x.state !== 'settled');
+  const pendingOutMinor = sum(x => x.direction === 'out' && x.state !== 'settled');
+  return {
+    count: rows.length,
+    pendingInMinor, pendingOutMinor,
+    heldInMinor: sum(x => x.direction === 'in' && x.state === 'held'),
+    heldOutMinor: sum(x => x.direction === 'out' && x.state === 'held'),
+    settledInMinor: sum(x => x.direction === 'in' && x.state === 'settled'),
+    settledOutMinor: sum(x => x.direction === 'out' && x.state === 'settled'),
+    netPendingMinor: pendingInMinor - pendingOutMinor,
+    overdueCount: rows.filter(x => x.state !== 'settled' &&
+      x.dueDate && x.dueDate < base).length,
+    byParty: Object.values(byPartyMap).sort((a, b) =>
+      (b.pendingInMinor + b.pendingOutMinor) -
+      (a.pendingInMinor + a.pendingOutMinor) ||
+      a.party.localeCompare(b.party))
+  };
+};
+
+/* ربح حقيقي لمشروع/طلب: قيمة متفق عليها، محصّل فعلًا، وتكاليف
+   مربوطة (حركات مدفوعة + تكاليف بره الحركات + عمولات عليك لسه
+   ما اتعملتلهاش حركة). الآجل مش ربح لحد ما يتحصّل، والعمولة
+   اللي اتعملت لها حركة بتتحسب مرة واحدة بس. */
+const projectProfit = (p, entries, commissions, today) => {
+  const proj = p || {};
+  const base = isRealISODate(today) ? today : todayISO();
+  let collectedMinor = 0, entryCostMinor = 0;
+  for (const e of (entries || [])) {
+    if (!e || e.deletedAt || e.status !== 'paid') continue;
+    if (!proj.id || e.projectId !== proj.id) continue;
+    if (e.date && e.date > base) continue;
+    if (e.kind === 'income') collectedMinor += Number(e.amountMinor) || 0;
+    else if (isPaidOutflow(e)) entryCostMinor += Number(e.amountMinor) || 0;
+  }
+  let commissionOutMinor = 0, commissionInMinor = 0;
+  for (const c of cleanCommissions(commissions)) {
+    if (c.deletedAt || !proj.id || c.projectId !== proj.id) continue;
+    if (c.entryId) continue; /* الحركة المربوطة محسوبة فوق */
+    if (c.direction === 'out') commissionOutMinor += c.amountMinor;
+    else commissionInMinor += c.amountMinor;
+  }
+  const manualCostMinor = (Number.isInteger(proj.directCostMinor) &&
+    proj.directCostMinor >= 0 && proj.directCostMinor <= MAX_MINOR)
+    ? proj.directCostMinor : 0;
+  const valueMinor = Math.max(0, Number(proj.valueMinor) || 0);
+  const totalCostMinor = entryCostMinor + manualCostMinor + commissionOutMinor;
+  const profitCollectedMinor = collectedMinor - totalCostMinor;
+  const profitExpectedMinor = valueMinor + commissionInMinor - totalCostMinor;
+  return { valueMinor, collectedMinor,
+    remainingMinor: Math.max(0, valueMinor - collectedMinor),
+    entryCostMinor, manualCostMinor, commissionOutMinor,
+    commissionInMinor, totalCostMinor, profitCollectedMinor,
+    profitExpectedMinor,
+    marginPct: valueMinor > 0
+      ? Math.round(profitExpectedMinor / valueMinor * 1000) / 10 : null,
+    collectedPct: valueMinor > 0
+      ? Math.min(100, Math.round(collectedMinor / valueMinor * 100)) : 0 };
+};
+const trueProfitSummary = (projects, entries, commissions, today) => {
+  const rows = (projects || []).filter(p => p && !p.deletedAt &&
+    p.status !== 'ملغي');
+  const out = { count: rows.length, valueMinor: 0, collectedMinor: 0,
+    remainingMinor: 0, totalCostMinor: 0, profitCollectedMinor: 0,
+    profitExpectedMinor: 0 };
+  for (const p of rows) {
+    const r = projectProfit(p, entries, commissions, today);
+    out.valueMinor += r.valueMinor;
+    out.collectedMinor += r.collectedMinor;
+    out.remainingMinor += r.remainingMinor;
+    out.totalCostMinor += r.totalCostMinor;
+    out.profitCollectedMinor += r.profitCollectedMinor;
+    out.profitExpectedMinor += r.profitExpectedMinor;
+  }
+  out.marginPct = out.valueMinor > 0
+    ? Math.round(out.profitExpectedMinor / out.valueMinor * 1000) / 10 : null;
+  return out;
+};
+
+/* قائمة أسعارك: خدمة/منتج بسعر وتكلفة يُدخل مرة واحدة ويغذي
+   المشروع وعرض السعر والربح — من غير مخزون ولا ERP. */
+const cleanCatalog = v => {
+  const out = [], seen = new Set();
+  if (!Array.isArray(v)) return out;
+  for (const x of v.slice(-200)) {
+    if (!x || typeof x !== 'object' || Array.isArray(x)) continue;
+    const id = String(x.id || '').slice(0, 120);
+    const name = String(x.name || '').trim().slice(0, 200);
+    if (!id || !name || seen.has(id)) continue;
+    seen.add(id);
+    const minor = n => (Number.isInteger(n) && n >= 0 && n <= MAX_MINOR)
+      ? n : 0;
+    out.push({ id, name, priceMinor: minor(x.priceMinor),
+      costMinor: minor(x.costMinor),
+      note: String(x.note || '').trim().slice(0, 300),
+      deletedAt: (typeof x.deletedAt === 'string' && x.deletedAt)
+        ? x.deletedAt.slice(0, 40) : null });
+  }
+  return out;
+};
+
+/* وحدات تُخفى حسب الحاجة: الأساس (النهاردة/الفلوس/المهام/
+   الإعدادات) ما بيختفيش أبدًا عشان ما تقفلش على نفسك باب.
+   الإخفاء عرض بس — البيانات زي ما هي وبترجع بضغطة. */
+const MODULE_DEFS = [
+  { key: 'agenda', label: 'الأجندة', hint: 'تاب المواعيد والتقويم' },
+  { key: 'clients', label: 'العملاء والمشاريع', hint: 'تاب العملاء وخط القبض والعروض' },
+  { key: 'growth', label: 'الأهداف والعادات', hint: 'تاب الأهداف والتعلم والعادات' },
+  { key: 'commissions', label: 'محفظة العمولات', hint: 'كارت العمولات في العملاء' },
+  { key: 'catalog', label: 'قائمة أسعارك', hint: 'خدمات/منتجات بسعر وتكلفة جاهزة' },
+  { key: 'reservoir', label: 'الخزّان والمرتب', hint: 'كارت الدخل المتقلب في الفلوس' },
+  { key: 'tax', label: 'السجل الضريبي', hint: 'سجل المحاسب في الفلوس' }
+];
+const cleanModules = v => {
+  const out = {};
+  const src = (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
+  for (const m of MODULE_DEFS) out[m.key] = src[m.key] !== false;
+  return out;
+};
+const moduleOn = (modules, key) => cleanModules(modules)[key] !== false;
+
+/* سجل تدقيق بسيط محلي: مين (أنت على الجهاز ده) غيّر إيه إمتى.
+   آخر ٣٠٠ حدث، بيطلع في النسخة الاحتياطية، ومش بيتبعت لأي حتة. */
+const cleanAuditLog = v => {
+  const out = [], seen = new Set();
+  if (!Array.isArray(v)) return out;
+  for (const x of v.slice(-300)) {
+    if (!x || typeof x !== 'object' || Array.isArray(x)) continue;
+    const at = typeof x.at === 'string' ? x.at.slice(0, 40) : '';
+    const label = String(x.label || '').trim().slice(0, 300);
+    if (!label || !isRealISODate(at.slice(0, 10))) continue;
+    const id = String(x.id || (at + '|' + label)).slice(0, 160);
+    if (seen.has(id)) continue;
+    seen.add(id);
+    out.push({ id, at,
+      action: String(x.action || 'edit').trim().slice(0, 40),
+      label, detail: String(x.detail || '').trim().slice(0, 500) });
+  }
+  return out.sort((a, b) => a.at.localeCompare(b.at)).slice(-300);
+};
+const appendAuditLog = (list, ev) => {
+  const e = ev || {};
+  return cleanAuditLog(cleanAuditLog(list).concat([{
+    id: String(e.id || '').slice(0, 160),
+    at: typeof e.at === 'string' ? e.at : '',
+    action: e.action, label: e.label, detail: e.detail }]));
+};
+
 /* ================= تحقق النسخ الاحتياطية (دوال نقية) ================= */
 /* تاريخ YYYY-MM-DD حقيقي (مش 2026-02-30) */
 const isRealISODate = v => typeof v === 'string' &&
@@ -7673,7 +9175,10 @@ const PREFS_KEYS = ['zakatRate', 'lastBackupAt', 'weekReviewAt', 'digits', 'them
   /* v2.4 */ 'zakatMethod', 'goldPriceSource', 'goldPriceDate',
   'goldPieces', 'memoryEnabled', 'nuqut', 'documents', 'meds',
   'taxRateEstimate', 'reviewDraft',
-  /* v2.4 تحصيل محلي */ 'reminderTemplates', 'reminderLog', 'personTags'];
+  /* v2.4 تحصيل محلي */ 'reminderTemplates', 'reminderLog', 'personTags',
+  /* v2.6 */ 'heroMode',
+  /* v2.7 */ 'insightDismissals',
+  /* v2.8 */ 'modules', 'commissions', 'catalog', 'auditLog'];
 const cleanSettingsRows = rows => {
   const out = [];
   for (const r of (rows || [])) {
@@ -7685,7 +9190,7 @@ const cleanSettingsRows = rows => {
       v.zakatRate = (rate == null ? 2.5 : rate);
       v.notify = v.notify === true;
       v.uiFont = (typeof v.uiFont === 'number' && isFinite(v.uiFont))
-        ? Math.min(18, Math.max(14, Math.round(v.uiFont))) : 15;
+        ? Math.min(20, Math.max(14, Math.round(v.uiFont))) : 15;
       /* سجل الإشعارات: معرّف العنصر → يوم آخر إشعار، بسقف وسلامة تواريخ */
       const notified = {};
       if (v.notified && typeof v.notified === 'object' && !Array.isArray(v.notified)) {
@@ -7745,6 +9250,12 @@ const cleanSettingsRows = rows => {
       v.reminderTemplates = cleanReminderTemplates(v.reminderTemplates);
       v.reminderLog = cleanReminderLog(v.reminderLog);
       v.personTags = cleanPersonTags(v.personTags);
+      v.heroMode = cleanHeroMode(v.heroMode);
+      v.insightDismissals = cleanInsightDismissals(v.insightDismissals);
+      v.modules = cleanModules(v.modules);
+      v.commissions = cleanCommissions(v.commissions);
+      v.catalog = cleanCatalog(v.catalog);
+      v.auditLog = cleanAuditLog(v.auditLog);
       out.push({ key: 'prefs', value: v });
     } else if (r.key === 'profile' && r.value && typeof r.value === 'object' &&
                typeof r.value.name === 'string') {
@@ -7854,7 +9365,7 @@ const validateBackupData = payload => {
       (r.smsBalanceAfterMinor == null || r.smsBalanceAfterMinor === '' ||
         minor(r.smsBalanceAfterMinor)) && bool(r.reconAdjust) &&
       bool(r.taxFlag) && txt(r.taxCategory, 200) && txt(r.taxDocRef, 200) &&
-      txt(r.jarId, 120) &&
+      txt(r.templateKey, 200) && txt(r.jarId, 120) &&
       (r.jarDir == null || r.jarDir === '' || r.jarDir === 'in' || r.jarDir === 'out') &&
       (!r.jarId || r.jarDir === 'in' || r.jarDir === 'out') &&
       (r.renewalDay == null || (Number.isInteger(r.renewalDay) &&
@@ -7864,9 +9375,20 @@ const validateBackupData = payload => {
       link(r.linkId, 'entries') && link(r.clientId, 'clients') &&
       link(r.projectId, 'projects') && link(r.templateId, 'entries'),
     accounts: r => (r.openingMinor == null || signedMinor(r.openingMinor)) &&
-      txt(r.name, 200) && txt(r.currency, 20) && txt(r.kind, 20),
+      txt(r.name, 200) && txt(r.currency, 20) && txt(r.kind, 20) &&
+      txt(r.templateKey, 200),
     clients: r => txt(r.name, 200) && txt(r.contact, 500) && txt(r.note, 2000) &&
-      txt(r.nextStep, 1000) && optISODate(r.nextStepDate),
+      txt(r.nextStep, 1000) && optISODate(r.nextStepDate) &&
+      txt(r.templateKey, 200) &&
+      (r.clientState == null || r.clientState === '' ||
+        CLIENT_STATES.includes(r.clientState)) &&
+      optISODate(r.lastFollowUpAt) && optISODate(r.followSnoozeUntil) &&
+      (r.statusHistory == null || (Array.isArray(r.statusHistory) &&
+        r.statusHistory.length <= 100 && r.statusHistory.every(x => x &&
+          typeof x === 'object' && !Array.isArray(x) &&
+          txt(x.id, 160) && txt(x.label, 300) && txt(x.detail, 500) &&
+          (x.kind == null || TIMELINE_KINDS.includes(x.kind)) &&
+          optTimestamp(x.at)))),
     tasks: r => (r.estimateMin == null || (num(r.estimateMin) && r.estimateMin >= 0 && r.estimateMin <= 100000)) &&
       (r.postponeCount == null || (num(r.postponeCount) && r.postponeCount >= 0)) &&
       (r.status == null || TASK_STATUSES.includes(r.status)) &&
@@ -7886,7 +9408,7 @@ const validateBackupData = payload => {
       (r.doneCount == null || (Number.isInteger(r.doneCount) &&
         r.doneCount >= 0 && r.doneCount <= 1000000)) &&
       optTimestamp(r.lastDoneAt) && optTimestamp(r.completedAt) &&
-      optISODate(r.snoozedUntil) &&
+      optISODate(r.snoozedUntil) && txt(r.templateKey, 200) &&
       (r.state == null || r.state === '' ||
         r.state === 'waiting' || r.state === 'onhold') &&
       optISODate(r.deferUntil) && txt(r.waitingFor, 200) &&
@@ -7918,10 +9440,25 @@ const validateBackupData = payload => {
           (x.amountMinor == null || minor(x.amountMinor)) &&
           optISODate(x.dueDate) &&
           (x.state == null || ['due', 'held', 'received'].includes(x.state))))) &&
+      (r.quoteState == null || r.quoteState === '' ||
+        QUOTE_STATES.includes(r.quoteState)) &&
+      (r.quoteAmountMinor == null || minor(r.quoteAmountMinor)) &&
+      optISODate(r.quoteSentDate) && optISODate(r.quoteValidUntil) &&
+      optISODate(r.quoteDecidedDate) && txt(r.quoteNote, 1000) &&
+      (r.directCostMinor == null || minor(r.directCostMinor)) &&
+      txt(r.catalogId, 120) &&
+      optISODate(r.lastFollowUpAt) && optISODate(r.followSnoozeUntil) &&
+      (r.statusHistory == null || (Array.isArray(r.statusHistory) &&
+        r.statusHistory.length <= 100 && r.statusHistory.every(x => x &&
+          typeof x === 'object' && !Array.isArray(x) &&
+          txt(x.id, 160) && txt(x.label, 300) && txt(x.detail, 500) &&
+          (x.kind == null || TIMELINE_KINDS.includes(x.kind)) &&
+          optTimestamp(x.at)))) &&
       link(r.clientId, 'clients'),
     goals: r => (r.target == null || (num(r.target) && r.target >= 0)) &&
       (r.current == null || (num(r.current) && r.current >= 0)) &&
       txt(r.title, 300) && txt(r.measure, 200) && txt(r.type, 100) &&
+      txt(r.templateKey, 200) &&
       (r.status == null || ['نشط', 'مكتمل', 'مؤرشف'].includes(r.status)) &&
       optISODate(r.deadline) && optTimestamp(r.completedAt) &&
       link(r.nextStepTaskId, 'tasks'),
@@ -7933,6 +9470,7 @@ const validateBackupData = payload => {
     dailyNotes: r => optISODate(r.date) && txt(r.successLine, 2000) &&
       txt(r.note, 2000) && txt(r.text, 2000),
     habits: r => txt(r.name, 300) && txt(r.title, 300) &&
+      txt(r.templateKey, 200) &&
       optISODate(r.freezeFrom) && optISODate(r.freezeUntil) &&
       txt(r.minimalLabel, 500) &&
       (r.weeklyTarget == null || r.weeklyTarget === 0 ||
@@ -7959,7 +9497,7 @@ const validateBackupData = payload => {
           monthDiff(r.startMonth, mk) >= 0 && monthDiff(r.startMonth, mk) < r.members)))) &&
       optISODate(r.startDate) && optISODate(r.dueDate),
     budgets: r => typeof r.category === 'string' && !!r.category.trim() &&
-      r.category.length <= 200 &&
+      r.category.length <= 200 && txt(r.templateKey, 200) &&
       (minor(r.limitMinor) ||
         (r.limitMinor == null && minor(r.amountMinor)))
   };
@@ -8053,6 +9591,20 @@ const validateBackupData = payload => {
       for (const k of ['reminderTemplates', 'reminderLog', 'personTags']) {
         if (k in v && (!v[k] || typeof v[k] !== 'object' ||
             Array.isArray(v[k]))) return bad('settings');
+      }
+      if ('heroMode' in v && !HERO_MODES.includes(v.heroMode)) {
+        return bad('settings');
+      }
+      if ('insightDismissals' in v && (!v.insightDismissals ||
+          typeof v.insightDismissals !== 'object' ||
+          Array.isArray(v.insightDismissals) ||
+          !Object.values(v.insightDismissals).every(d => isRealISODate(d)))) {
+        return bad('settings');
+      }
+      if ('modules' in v && (!v.modules || typeof v.modules !== 'object' ||
+          Array.isArray(v.modules))) return bad('settings');
+      for (const k of ['commissions', 'catalog', 'auditLog']) {
+        if (k in v && !Array.isArray(v[k])) return bad('settings');
       }
       if ('reviewDraft' in v && v.reviewDraft != null &&
           (typeof v.reviewDraft !== 'object' ||
@@ -8240,6 +9792,7 @@ function appData() {
   let aggCache = null;   /* كاش مجاميع الفلوس: بيتبطل مع كل reload (مرجع entries بيتبدل) */
   let analyticsCache = null, calCache = null, jarCache = null;
   let debtCache = null, forecastCache = null;   /* v2.2: كاش الديون والتوقع */
+  let homeStatsCache = null;   /* v2.6: كاش ملخص الرئيسية */
   return {
     tab: 'today',
     selectedDay: '',
@@ -8260,6 +9813,16 @@ function appData() {
     moveAccount: { open: false, fromId: '', toId: '' },
     pwModal: { open: false, mode: 'export', pw: '', pw2: '', show: false, err: '', pending: null },
     showStarter: false,
+    tplPreview: null,   /* v2.6: معاينة قالب متخصص قبل التطبيق */
+    healthResult: null,   /* v2.7: نتيجة فحص سلامة البيانات */
+    /* v2.8: تشغيل هادي */
+    timelineDrafts: {}, showCommissionForm: false, editCommissionId: '',
+    commissionDraft: { party: '', title: '', direction: 'in',
+      amountText: '', state: 'pending', dueDate: '', projectId: '',
+      clientId: '', note: '' },
+    showCatalogForm: false, editCatalogId: '',
+    catalogDraft: { name: '', priceText: '', costText: '', note: '' },
+    newProjectClientName: '', newProjectCatalogId: '', auditShowAll: false,
     statementOpen: false, statementMode: 'statement', reportSheetOpen: false,
     appVersion: APP_VERSION, updateInfo: null, updateState: '', updateMsg: '',
     voiceListening: false,
@@ -8298,7 +9861,9 @@ function appData() {
       goldPieces: [], memoryEnabled: false, nuqut: [], documents: [],
       meds: [], taxRateEstimate: 0, reviewDraft: null,
       reminderTemplates: cleanReminderTemplates(null), reminderLog: {},
-      personTags: {} },
+      personTags: {}, heroMode: 'available', insightDismissals: {},
+      modules: cleanModules(null), commissions: [], catalog: [],
+      auditLog: [] },
     taskFilter: 'today',
     menuFor: '',
     showTaskForm: false,
@@ -8745,7 +10310,7 @@ function appData() {
     async saveTheme() { this.applyTheme(); this.applyUiFont(); await this.savePrefs(); },
     /* v2.5: حجم خط التطبيق — متغير واحد يحرّك سلم الخطوط كله بمعاينة حية */
     applyUiFont() {
-      const base = Math.min(18, Math.max(14, Math.round(Number(this.settings.uiFont) || 15)));
+      const base = Math.min(20, Math.max(14, Math.round(Number(this.settings.uiFont) || 15)));
       this.settings.uiFont = base;
       const r = document.documentElement.style, k = base / 15;
       r.setProperty('--fs-xs', (12.5 * k).toFixed(1) + 'px');
@@ -8774,9 +10339,12 @@ function appData() {
       }
     },
     go(tab) {
-      const hash = { today: 'today', agenda: 'agenda', money: 'money', tasks: 'tasks',
+      let hash = { today: 'today', agenda: 'agenda', money: 'money', tasks: 'tasks',
         clients: 'clients', growth: 'goals', backup: 'settings' }[tab];
       if (!hash) return;
+      /* وحدة مخفية: ما نفتحش تابها، ونرجع للنهاردة بهدوء */
+      if ((tab === 'agenda' || tab === 'clients' || tab === 'growth') &&
+          !this.moduleOn(tab)) { tab = 'today'; hash = 'today'; }
       this.tab = tab;
       if (location.hash !== '#' + hash) location.hash = '#' + hash;
     },
@@ -8889,6 +10457,13 @@ function appData() {
         cleanReminderTemplates(this.settings.reminderTemplates);
       this.settings.reminderLog = cleanReminderLog(this.settings.reminderLog);
       this.settings.personTags = cleanPersonTags(this.settings.personTags);
+      this.settings.heroMode = cleanHeroMode(this.settings.heroMode);
+      this.settings.insightDismissals =
+        cleanInsightDismissals(this.settings.insightDismissals);
+      this.settings.modules = cleanModules(this.settings.modules);
+      this.settings.commissions = cleanCommissions(this.settings.commissions);
+      this.settings.catalog = cleanCatalog(this.settings.catalog);
+      this.settings.auditLog = cleanAuditLog(this.settings.auditLog);
     },
     prefsValue() {
       const r = parseZakatRate(this.settings.zakatRate);
@@ -8898,7 +10473,7 @@ function appData() {
         weekReviewAt: this.settings.weekReviewAt,
         digits: this.settings.digits,
         theme: ['auto', 'light', 'dark'].includes(this.settings.theme) ? this.settings.theme : 'auto',
-        uiFont: Math.min(18, Math.max(14, Math.round(Number(this.settings.uiFont) || 15))),
+        uiFont: Math.min(20, Math.max(14, Math.round(Number(this.settings.uiFont) || 15))),
         dayStartedAt: this.settings.dayStartedAt || '',
         lastZakatAt: this.settings.lastZakatAt || '',
         zakatCoveredUntil: this.settings.zakatCoveredUntil || '',
@@ -8937,7 +10512,13 @@ function appData() {
         reviewDraft: cleanReviewDraft(this.settings.reviewDraft),
         reminderTemplates: cleanReminderTemplates(this.settings.reminderTemplates),
         reminderLog: cleanReminderLog(this.settings.reminderLog),
-        personTags: cleanPersonTags(this.settings.personTags)
+        personTags: cleanPersonTags(this.settings.personTags),
+        heroMode: cleanHeroMode(this.settings.heroMode),
+        insightDismissals: cleanInsightDismissals(this.settings.insightDismissals),
+        modules: cleanModules(this.settings.modules),
+        commissions: cleanCommissions(this.settings.commissions),
+        catalog: cleanCatalog(this.settings.catalog),
+        auditLog: cleanAuditLog(this.settings.auditLog)
       };
     },
     async savePrefs() {
@@ -9725,6 +11306,163 @@ function appData() {
     },
     get habitsDoneToday() {
       return this.habits.filter(h => this.habitTodayState(h)).length;
+    },
+    /* v2.6: ملخص الرئيسية والرقم الرئيسي — أرقام موجودة أصلًا */
+    get homeStats() {
+      const applied = this.agg.applied;
+      if (homeStatsCache && homeStatsCache.entries === this.entries &&
+          homeStatsCache.tasks === this.tasks &&
+          homeStatsCache.habits === this.habits &&
+          homeStatsCache.habitLogs === this.habitLogs &&
+          homeStatsCache.today === this.today &&
+          homeStatsCache.applied === applied) return homeStatsCache.value;
+      const value = homeSummary({ entries: this.entries, tasks: this.tasks,
+        habits: this.habits, habitLogs: this.habitLogs },
+        this.today, applied);
+      homeStatsCache = { entries: this.entries, tasks: this.tasks,
+        habits: this.habits, habitLogs: this.habitLogs,
+        today: this.today, applied, value };
+      return value;
+    },
+    get heroNow() {
+      const st = this.homeStats;
+      return heroNumber(this.settings.heroMode, {
+        availableMinor: this.availableActually,
+        monthNetMinor: st.monthNetMinor,
+        salaryMinor: st.salaryMinor,
+        monthExpenseMinor: st.monthExpenseMinor });
+    },
+    get heroLabel() {
+      const h = this.heroNow;
+      if (h.mode === 'monthNet') return 'صافي الشهر لحد النهاردة';
+      if (h.mode === 'salaryLeft') return 'باقي المرتب بعد مصروف الشهر';
+      return this.earmarkedMinor > 0 ? 'المتاح فعليًا' : 'المتاح';
+    },
+    get heroSub() {
+      const h = this.heroNow, st = this.homeStats;
+      if (h.fallback) return 'مفيش مرتب مدفوع مسجل الشهر ده — ده المتاح فعليًا بدل باقي المرتب';
+      if (h.mode === 'monthNet') {
+        return 'دخل ' + this.money(st.monthIncomeMinor) +
+          ' · مصروف ' + this.money(st.monthExpenseMinor);
+      }
+      if (h.mode === 'salaryLeft') {
+        return 'مرتب ' + this.money(st.salaryMinor) +
+          ' · دخل إضافي ' + this.money(st.sideMinor) + ' برّه الرقم ده';
+      }
+      return 'عليك قريب ' + this.money(this.dueTodayCommitments) +
+        ' · ليك قريب ' + this.money(this.dueTodayReceivables);
+    },
+    async setHeroMode(mode) {
+      this.settings.heroMode = cleanHeroMode(mode);
+      await this.savePrefs();
+    },
+    /* v2.7: نظرة هادية — تجميع أرقام محسوبة أصلًا، لحد ٣ تنبيهات */
+    get insights() {
+      return homeInsights({
+        lowPoint: this.forecast.lowPoint,
+        budgetAlerts: budgetAlerts(this.budgets, this.entries, this.today),
+        backup: { never: !this.settings.lastBackupAt,
+          days: this.settings.lastBackupAt ? this.backupDays : null,
+          hasData: this.hasRealData },
+        dismissed: this.settings.insightDismissals,
+        forgotten: (() => { const f = this.forgottenList;
+          return { count: f.length,
+            maxTier: f.length ? Math.max(...f.map(x => x.tier)) : 0,
+            oldestDays: f.length ? Math.max(...f.map(x => x.idleDays)) : 0 }; })()
+      }, this.today);
+    },
+    insightTitle(it) {
+      if (it.action === 'money') {
+        return it.balanceMinor < 0
+          ? 'الكاش ممكن ما يكفيش اللي جاي'
+          : 'أدنى رصيد متوقع لسه فوق الصفر';
+      }
+      if (it.action === 'budgets') {
+        return 'ميزانية ' + it.category + (it.status === 'over'
+          ? ' عدّت الحد' : (it.status === 'near' ? ' قربت تخلص' : ' ماشية أسرع من الشهر'));
+      }
+      if (it.action === 'clients') {
+        return 'فيه شغل منسي محتاج متابعة';
+      }
+      return it.days == null ? 'لسه ما عملتش نسخة احتياطية'
+        : 'نسختك الاحتياطية قديمة';
+    },
+    insightSub(it) {
+      if (it.action === 'money') {
+        return 'أدنى نقطة ' + this.money(it.balanceMinor) + ' يوم ' +
+          this.shortDate(it.date) + ' بعد التزامات ' +
+          this.money(it.obligationsMinor) + ' — من غير دخل جاي.';
+      }
+      if (it.action === 'clients') {
+        return this.fmtPlain(it.count) + ' عنصر من غير متابعة من ' +
+          this.fmtPlain(it.maxTier) + ' يوم+ (أقدمهم ' +
+          this.fmtPlain(it.oldestDays) + ' يوم) — رسالة صغيرة ممكن ترجّع الشغل.';
+      }
+      if (it.action === 'budgets') {
+        return 'صرفت ' + this.money(it.spentMinor) + ' من ' +
+          this.money(it.limitMinor) + ' (' + this.pct(it.pct) + ')' +
+          (it.remainingMinor >= 0
+            ? ' — فاضل ' + this.money(it.remainingMinor)
+            : ' — فوق الحد بـ ' + this.money(-it.remainingMinor)) + '.';
+      }
+      return it.days == null
+        ? 'بياناتك على الجهاز ده بس — صدّر نسخة وحطها برّه الجهاز.'
+        : 'آخر نسخة من ' + this.fmtPlain(it.days) + ' يوم — صدّر واحدة جديدة.';
+    },
+    openInsight(it) {
+      if (it.action === 'money' || it.action === 'budgets') {
+        this.moneyView = 'all'; this.go('money');
+      } else if (it.action === 'clients') this.go('clients');
+      else if (it.action === 'backup') this.go('backup');
+    },
+    async dismissInsight(it) {
+      const next = cleanInsightDismissals(this.settings.insightDismissals);
+      next[it.key] = addDaysISO(this.today, 7);
+      this.settings.insightDismissals = next;
+      await this.savePrefs();
+    },
+    /* v2.7: إجراءات سريعة من الرئيسية لنفس نماذج الإدخال الموجودة */
+    quickAction(kind) {
+      if (kind === 'expense' || kind === 'income') {
+        this.go('money'); this.openEntry(kind); this.focusEntryForm();
+      } else if (kind === 'task') {
+        this.go('tasks');
+        this.$nextTick(() => {
+          const el = document.getElementById('newTaskInput');
+          if (el) el.focus();
+        });
+      } else if (kind === 'debt') {
+        this.moneyView = 'debts'; this.go('money');
+      }
+    },
+    /* v2.7: فحص سلامة قراءة بس — مفيش إصلاح تلقائي */
+    runHealthCheck() {
+      this.healthResult = dataHealthCheck({
+        accounts: this.accounts, clients: this.clients,
+        projects: this.projects, tasks: this.tasks, entries: this.entries,
+        events: this.events, goals: this.goals, habits: this.habits,
+        budgets: this.budgets, gam3eyas: this.gam3eyas });
+    },
+    healthIssueLabel(iss) {
+      const n = this.fmtPlain(iss.count);
+      if (iss.key.indexOf('dup:') === 0) {
+        return n + ' معرّف مكرر في جدول ' + iss.table + ' — صدّر نسخة قبل أي تعديل.';
+      }
+      if (iss.key === 'orphan-account') {
+        return n + ' حركة مربوطة بحساب مش موجود — راجعها من الفلوس.';
+      }
+      if (iss.key === 'bad-amount') return n + ' حركة بمبلغ مش سليم.';
+      if (iss.key === 'bad-date') return n + ' تاريخ مش سليم في الحركات.';
+      return iss.key + ': ' + n;
+    },
+    circlePct(part, total) {
+      const t = Number(total) || 0;
+      if (t <= 0) return 0;
+      return Math.max(0, Math.min(100, Math.round(((Number(part) || 0) / t) * 100)));
+    },
+    compactMoney(minor) {
+      const c = compactMinor(minor);
+      return this.fmtPlain(c.value) + (c.unit ? ' ' + c.unit : '');
     },
     goalName(id) {
       const g = this.goals.find(x => x.id === id);
@@ -10573,7 +12311,17 @@ function appData() {
     },
     async setProjectField(p, field, value) {
       const next = plain(p);
-      if (field === 'depositMinor') {
+      if (field === 'directCostMinor' || field === 'quoteAmountMinor') {
+        const minor = value ? toMinor(value) : 0;
+        if (minor < 0 || minor > MAX_MINOR) {
+          this.flash('اكتب مبلغ صحيح'); return;
+        }
+        next[field] = minor;
+      } else if (field === 'quoteValidUntil') {
+        next.quoteValidUntil = isRealISODate(value) ? value : '';
+      } else if (field === 'quoteNote') {
+        next.quoteNote = String(value || '').slice(0, 1000);
+      } else if (field === 'depositMinor') {
         const minor = value ? toMinor(value) : 0;
         if (minor < 0 || minor > MAX_MINOR) {
           this.flash('اكتب عربون صحيح'); return;
@@ -10587,8 +12335,20 @@ function appData() {
       } else {
         next[field] = String(value || '').slice(0, 1000);
       }
+      if (field === 'payState' && next.payState !== (p.payState || '')) {
+        const lbl = { due: 'مستحق', held: 'محجوز عند المنصة',
+          received: 'اتقبض ✓' };
+        next.statusHistory = appendTimeline(next.statusHistory, {
+          id: uid(), at: new Date().toISOString(), kind: 'pay',
+          label: 'حالة القبض: ' + (lbl[p.payState] || '—') + ' ← ' +
+            (lbl[next.payState] || '—') });
+      }
       next.updatedAt = new Date().toISOString();
       await this.putProject(next);
+      if (field === 'payState') {
+        await this.logAudit('pay', 'حالة قبض «' + p.name + '»',
+          this.pipelineLabel(next));
+      }
     },
     setMilestoneDraft(id, field, value) {
       const cur = this.milestoneDrafts[id] ||
@@ -10684,6 +12444,440 @@ function appData() {
       try { await db.clients.put(next); }
       catch (e) { this.flash(MSG.changeNotSaved); return; }
       await this.reload();
+    },
+
+
+    /* ================= v2.8: تشغيل هادي ================= */
+    get moduleDefs() { return MODULE_DEFS; },
+    moduleOn(key) { return moduleOn(this.settings.modules, key); },
+    async toggleModule(key, on) {
+      const next = cleanModules(this.settings.modules);
+      if (!MODULE_DEFS.some(m => m.key === key)) return;
+      next[key] = on === true;
+      this.settings.modules = next;
+      await this.savePrefs();
+      const def = MODULE_DEFS.find(m => m.key === key);
+      await this.logAudit('module',
+        (on ? 'فعّلت وحدة «' : 'خفيت وحدة «') + (def ? def.label : key) + '»',
+        on ? '' : 'الإخفاء عرض بس — البيانات زي ما هي');
+      if (!on && ((key === 'agenda' && this.tab === 'agenda') ||
+          (key === 'clients' && this.tab === 'clients') ||
+          (key === 'growth' && this.tab === 'growth'))) this.go('today');
+      this.flash(on ? 'الوحدة ظاهرة دلوقتي' : 'اتخفت الوحدة — بياناتها محفوظة وبترجع من هنا');
+    },
+    /* سجل تدقيق محلي: بيتحفظ في prefs وبيطلع في النسخة الاحتياطية.
+       سلسلة وعود عشان حدثين ورا بعض ما يدوسوش على بعض. */
+    logAudit(action, label, detail) {
+      const run = async () => {
+        this.settings.auditLog = appendAuditLog(this.settings.auditLog, {
+          id: uid(), at: new Date().toISOString(),
+          action: action || 'edit', label, detail: detail || '' });
+        await this.savePrefs();
+      };
+      this._auditChain = (this._auditChain || Promise.resolve())
+        .then(run, run);
+      return this._auditChain;
+    },
+    get auditList() {
+      return cleanAuditLog(this.settings.auditLog).slice().reverse();
+    },
+    async clearAudit() {
+      if (!confirm('تمسح سجل التغييرات المحلي كله؟ ده ما بيأثرش على بياناتك نفسها.')) return;
+      this.settings.auditLog = [];
+      await this.savePrefs();
+      this.flash('اتمسح سجل التغييرات');
+    },
+    auditWhen(at) {
+      const d = String(at || '').slice(0, 10);
+      const t = String(at || '').slice(11, 16);
+      return (d ? this.shortDate(d) : '') + (t ? ' · ' + this.digitStr(t) : '');
+    },
+    /* سجل زمني */
+    projectTimeline(p) {
+      return timelineOf(p, 'اتعمل المشروع',
+        'الحالة الحالية: ' + (p.status || '—'));
+    },
+    clientTimeline(c) {
+      return timelineOf(c, 'اتضاف العميل',
+        c.clientState ? 'حالة العميل: ' + c.clientState : '');
+    },
+    setTimelineDraft(id, v) {
+      this.timelineDrafts = Object.assign({}, this.timelineDrafts,
+        { [id]: v });
+    },
+    async addTimelineNote(table, row) {
+      const text = String(this.timelineDrafts[row.id] || '').trim();
+      if (!text) { this.flash('اكتب ملحوظة للسجل الأول'); return; }
+      const next = plain(row);
+      next.statusHistory = appendTimeline(next.statusHistory, {
+        id: uid(), at: new Date().toISOString(), kind: 'note',
+        label: text.slice(0, 300) });
+      next.updatedAt = new Date().toISOString();
+      try { await db[table].put(next); }
+      catch (e) { this.flash(MSG.changeNotSaved); return; }
+      this.setTimelineDraft(row.id, '');
+      await this.reload();
+      await this.logAudit('note',
+        'ملحوظة سجل على «' + (row.name || '') + '»', text.slice(0, 200));
+    },
+    async setClientState(c, state) {
+      if (c.clientState === state) return;
+      const next = plain(c);
+      const from = next.clientState || 'من غير حالة';
+      next.clientState = CLIENT_STATES.includes(state) ? state : '';
+      next.statusHistory = appendTimeline(next.statusHistory, {
+        id: uid(), at: new Date().toISOString(), kind: 'status',
+        label: 'حالة العميل: ' + from + ' ← ' + (next.clientState || 'من غير حالة') });
+      next.updatedAt = new Date().toISOString();
+      try { await db.clients.put(next); }
+      catch (e) { this.flash(MSG.changeNotSaved); return; }
+      await this.reload();
+      await this.logAudit('client-state',
+        'غيّرت حالة عميل «' + c.name + '»', from + ' ← ' + (next.clientState || 'من غير حالة'));
+    },
+    /* عرض سعر */
+    quoteLabel(p) { return QUOTE_LABELS[quoteStateOf(p, this.today)] || ''; },
+    quoteTone(p) {
+      const st = quoteStateOf(p, this.today);
+      return st === 'approved' ? 'ok'
+        : (st === 'rejected' || st === 'expired') ? 'bad'
+        : st ? 'gold' : '';
+    },
+    async setQuoteState(p, state) {
+      const from = quoteStateOf(p, this.today);
+      if (from === state && p.quoteState === state) return;
+      let next = applyQuoteTransition(plain(p), state, this.today,
+        quoteAmountOf(p));
+      next.statusHistory = appendTimeline(next.statusHistory, {
+        id: uid(), at: new Date().toISOString(), kind: 'quote',
+        label: 'عرض السعر: ' + (QUOTE_LABELS[from] || 'من غير عرض') +
+          ' ← ' + (QUOTE_LABELS[state] || state),
+        detail: quoteAmountOf(next)
+          ? 'المبلغ ' + this.money(quoteAmountOf(next)) : '' });
+      next.updatedAt = new Date().toISOString();
+      await this.putProject(next);
+      await this.logAudit('quote',
+        'عرض سعر «' + p.name + '»: ' + (QUOTE_LABELS[state] || state),
+        state === 'approved'
+          ? 'قيمة المشروع اتثبتت على مبلغ العرض ' + this.money(quoteAmountOf(next))
+          : '');
+      if (state === 'approved') {
+        this.flash('اتوافق على العرض ✓ — قيمة المشروع بقت ' +
+          this.money(quoteAmountOf(next)));
+      }
+    },
+    quoteTextFor(p) {
+      return quoteText({
+        clientName: this.clientName(p.clientId),
+        projectName: p.name,
+        amountText: quoteAmountOf(p) ? this.money(quoteAmountOf(p)) : '',
+        validLabel: p.quoteValidUntil ? this.shortDate(p.quoteValidUntil) : '',
+        note: p.quoteNote || '' });
+    },
+    async copyQuote(p) {
+      const text = this.quoteTextFor(p);
+      try {
+        await navigator.clipboard.writeText(text);
+        this.flash('اتنسخ نص عرض السعر — الصقه في واتساب');
+      } catch (e) { this.flash(text); }
+    },
+    whatsappTo(contact, text) {
+      const digits = String(contact || '').replace(/[^\d]/g, '');
+      const phone = digits.startsWith('20') ? digits
+        : (digits.startsWith('0') ? '20' + digits.slice(1) : digits);
+      const url = phone.length >= 11
+        ? 'https://wa.me/' + phone + '?text=' + encodeURIComponent(text)
+        : 'https://wa.me/?text=' + encodeURIComponent(text);
+      window.open(url, '_blank', 'noopener');
+    },
+    whatsappQuote(p) {
+      const c = this.clients.find(x => x.id === p.clientId);
+      this.whatsappTo(c && c.contact, this.quoteTextFor(p));
+    },
+    /* منسي ومحتاج متابعة ٧/١٥/٣٠ */
+    get forgottenList() {
+      if (!this.moduleOn('clients')) return [];
+      const c = this._forgottenCache;
+      if (c && c.clients === this.clients && c.projects === this.projects &&
+          c.today === this.today) return c.value;
+      const value = forgottenItems(this.clients, this.projects, this.today);
+      this._forgottenCache = { clients: this.clients,
+        projects: this.projects, today: this.today, value };
+      return value;
+    },
+    forgottenClientName(it) {
+      return it.kind === 'client' ? it.name : this.clientName(it.clientId);
+    },
+    async touchForgotten(it) {
+      const table = it.kind === 'client' ? 'clients' : 'projects';
+      const row = (it.kind === 'client' ? this.clients : this.projects)
+        .find(x => x.id === it.id);
+      if (!row) return;
+      const next = plain(row);
+      next.lastFollowUpAt = this.today;
+      next.followSnoozeUntil = '';
+      next.statusHistory = appendTimeline(next.statusHistory, {
+        id: uid(), at: new Date().toISOString(), kind: 'followup',
+        label: 'اتعملت متابعة (كان منسي ' + it.idleDays + ' يوم)' });
+      next.updatedAt = new Date().toISOString();
+      try { await db[table].put(next); }
+      catch (e) { this.flash(MSG.changeNotSaved); return; }
+      await this.reload();
+      await this.logAudit('followup', 'تابعت «' + it.name + '»',
+        'كان منسي ' + it.idleDays + ' يوم');
+      this.flash('اتسجلت المتابعة ✓');
+    },
+    async snoozeForgotten(it) {
+      const table = it.kind === 'client' ? 'clients' : 'projects';
+      const row = (it.kind === 'client' ? this.clients : this.projects)
+        .find(x => x.id === it.id);
+      if (!row) return;
+      const next = plain(row);
+      next.followSnoozeUntil = addDaysISO(this.today, 7);
+      /* التأجيل ما يغيّرش updatedAt: المنسي يفضل منسي بعد الأسبوع */
+      try { await db[table].put(next); }
+      catch (e) { this.flash(MSG.changeNotSaved); return; }
+      await this.reload();
+      this.flash('هيظهر تاني بعد أسبوع لو لسه من غير متابعة');
+    },
+    forgottenTextFor(it) {
+      return forgottenText(this.forgottenClientName(it),
+        it.kind === 'project' ? it.name : '', it.nextStep);
+    },
+    async copyForgotten(it) {
+      const text = this.forgottenTextFor(it);
+      try {
+        await navigator.clipboard.writeText(text);
+        this.flash('اتنسخت رسالة المتابعة — الصقها في واتساب');
+      } catch (e) { this.flash(text); }
+    },
+    whatsappForgotten(it) {
+      const c = this.clients.find(x => x.id === it.clientId);
+      this.whatsappTo(c && c.contact, this.forgottenTextFor(it));
+    },
+    /* ربح حقيقي */
+    profitOf(p) {
+      const c = this._profitCache;
+      if (!c || c.entries !== this.entries ||
+          c.commissions !== this.settings.commissions ||
+          c.today !== this.today) {
+        this._profitCache = { entries: this.entries,
+          commissions: this.settings.commissions, today: this.today,
+          map: {} };
+      }
+      const key = p.id + '|' + (p.updatedAt || '') + '|' +
+        (p.valueMinor || 0) + '|' + (p.directCostMinor || 0);
+      if (!this._profitCache.map[key]) {
+        this._profitCache.map[key] = projectProfit(p, this.entries,
+          this.settings.commissions, this.today);
+      }
+      return this._profitCache.map[key];
+    },
+    get profitSummary() {
+      return trueProfitSummary(this.projects, this.entries,
+        this.settings.commissions, this.today);
+    },
+    /* محفظة عمولات */
+    get commissionsList() {
+      return cleanCommissions(this.settings.commissions)
+        .filter(x => !x.deletedAt)
+        .sort((a, b) => (a.state === 'settled') - (b.state === 'settled') ||
+          String(a.dueDate || '9999').localeCompare(String(b.dueDate || '9999')));
+    },
+    get commissionSummaryNow() {
+      const c = this._commissionCache;
+      if (c && c.list === this.settings.commissions &&
+          c.today === this.today) return c.value;
+      const value = commissionSummary(this.settings.commissions, this.today);
+      this._commissionCache = { list: this.settings.commissions,
+        today: this.today, value };
+      return value;
+    },
+    get commissionParties() {
+      return Array.from(new Set(this.commissionsList
+        .map(x => x.party).filter(Boolean)));
+    },
+    commissionProjectName(id) {
+      const pr = this.projects.find(x => x.id === id);
+      return pr ? pr.name : '';
+    },
+    onCommissionProjectChange() {
+      const d = this.commissionDraft;
+      const pr = this.projects.find(x => x.id === d.projectId);
+      if (pr && pr.clientId) d.clientId = pr.clientId;
+    },
+    editCommission(c) {
+      this.editCommissionId = c.id;
+      this.commissionDraft = { party: c.party, title: c.title,
+        direction: c.direction,
+        amountText: c.amountMinor ? String(c.amountMinor / 100) : '',
+        state: c.state, dueDate: c.dueDate, projectId: c.projectId,
+        clientId: c.clientId, note: c.note };
+      this.showCommissionForm = true;
+    },
+    cancelCommissionEdit() {
+      this.editCommissionId = '';
+      this.commissionDraft = { party: '', title: '', direction: 'in',
+        amountText: '', state: 'pending', dueDate: '', projectId: '',
+        clientId: '', note: '' };
+    },
+    async saveCommission() {
+      const d = this.commissionDraft;
+      const party = String(d.party || '').trim();
+      const title = String(d.title || '').trim();
+      const amountMinor = toMinor(d.amountText || '');
+      if (!party && !title) { this.flash('اكتب الوسيط/المنصة أو عنوان العمولة'); return; }
+      if (!amountMinor || amountMinor < 0 || amountMinor > MAX_MINOR) {
+        this.flash('اكتب مبلغ عمولة صحيح'); return;
+      }
+      const pr = this.projects.find(x => x.id === d.projectId);
+      const now = new Date().toISOString();
+      const list = cleanCommissions(this.settings.commissions);
+      const old = list.find(x => x.id === this.editCommissionId);
+      const row = Object.assign({}, old || {}, {
+        id: old ? old.id : uid(), party, title,
+        direction: d.direction === 'out' ? 'out' : 'in',
+        amountMinor,
+        state: COMMISSION_STATES.includes(d.state) ? d.state : 'pending',
+        dueDate: isRealISODate(d.dueDate) ? d.dueDate : '',
+        projectId: pr ? pr.id : '',
+        clientId: pr && pr.clientId ? pr.clientId : (d.clientId || ''),
+        note: String(d.note || '').trim().slice(0, 500),
+        createdAt: old ? old.createdAt : now, updatedAt: now,
+        deletedAt: null });
+      if (row.state === 'settled' && !row.settledDate) {
+        row.settledDate = this.today;
+      }
+      if (row.state !== 'settled') row.settledDate = '';
+      this.settings.commissions = old
+        ? list.map(x => x.id === row.id ? row : x) : list.concat([row]);
+      if (!(await this.savePrefs())) return;
+      this.cancelCommissionEdit();
+      this.showCommissionForm = false;
+      await this.logAudit('commission',
+        (old ? 'عدّلت عمولة «' : 'ضفت عمولة «') +
+          (party || title) + '»',
+        (row.direction === 'in' ? 'ليك ' : 'عليك ') + this.money(amountMinor));
+      this.flash(old ? 'اتعدلت العمولة' : 'اتضافت العمولة للمحفظة');
+    },
+    async deleteCommission(c) {
+      if (!confirm('تحذف عمولة «' + (c.party || c.title) + '» (' +
+          this.money(c.amountMinor) + ')؟' +
+          (c.entryId ? ' الحركة اللي اتعملت عند التسوية هتفضل في الفلوس زي ما هي.' : ''))) return;
+      this.settings.commissions = cleanCommissions(this.settings.commissions)
+        .map(x => x.id === c.id
+          ? Object.assign({}, x, { deletedAt: new Date().toISOString() }) : x);
+      if (!(await this.savePrefs())) return;
+      await this.logAudit('commission',
+        'حذفت عمولة «' + (c.party || c.title) + '»', this.money(c.amountMinor));
+      this.flash('اتحذفت العمولة');
+    },
+    /* تسوية عمولة: بتعرض تعمل حركة مربوطة بالمشروع/العميل مرة
+       واحدة، فالربح والفلوس يتحدثوا من نفس الإدخال. */
+    async settleCommission(c) {
+      if (c.state === 'settled') return;
+      const makeEntry = confirm(
+        'تسوية عمولة «' + (c.party || c.title) + '» (' +
+        this.money(c.amountMinor) + ').\n\n' +
+        'موافق = تتسجل كمان حركة ' +
+        (c.direction === 'in' ? 'دخل' : 'مصروف') +
+        ' في الفلوس مربوطة بالمشروع/العميل.\n' +
+        'إلغاء = تسوية في المحفظة بس من غير حركة.');
+      let entryId = c.entryId || '';
+      if (makeEntry && !entryId) {
+        if (!this.accounts.length) await this.ensureAccount();
+        const acc = this.accounts[0];
+        if (!acc) { this.flash(MSG.pickExistingAccount); return; }
+        const now = new Date().toISOString();
+        entryId = uid();
+        try {
+          await db.entries.put({
+            id: entryId,
+            kind: c.direction === 'in' ? 'income' : 'expense',
+            status: 'paid', amountMinor: c.amountMinor, currency: BASE_CUR,
+            accountId: acc.id, toAccountId: '', date: this.today,
+            dueDate: '', category: 'عمولات',
+            note: 'عمولة ' + (c.direction === 'in' ? 'من ' : 'لـ') +
+              (c.party || c.title) + (c.title && c.party ? ' — ' + c.title : ''),
+            clientId: c.clientId || '', projectId: c.projectId || '',
+            linkId: '', charityType: 'زكاة', recurrence: 'none',
+            templateId: '', genMonth: '', writeOffMinor: 0,
+            direction: 'in', personName: '', subscription: false,
+            lastUsedAt: '', cancelledAt: '', snoozedUntil: '',
+            jarId: '', jarDir: '', smsRef: '', smsProvider: '',
+            smsFingerprint: '', smsBalanceAfterMinor: null,
+            reconAdjust: false, taxFlag: false, taxCategory: '',
+            taxDocRef: '', createdAt: now, updatedAt: now,
+            deletedAt: null, deviceId: this.deviceId });
+        } catch (e) { this.flash(MSG.entryNotSaved); return; }
+      }
+      this.settings.commissions = cleanCommissions(this.settings.commissions)
+        .map(x => x.id === c.id ? Object.assign({}, x, {
+          state: 'settled', settledDate: this.today, entryId,
+          updatedAt: new Date().toISOString() }) : x);
+      if (!(await this.savePrefs())) return;
+      await this.reload();
+      await this.logAudit('commission',
+        'سوّيت عمولة «' + (c.party || c.title) + '»',
+        this.money(c.amountMinor) + (entryId ? ' + حركة في الفلوس' : ''));
+      this.flash('اتسوّت العمولة ✓');
+    },
+    /* قائمة أسعارك */
+    get catalogList() {
+      return cleanCatalog(this.settings.catalog).filter(x => !x.deletedAt);
+    },
+    editCatalogItem(it) {
+      this.editCatalogId = it.id;
+      this.catalogDraft = { name: it.name,
+        priceText: it.priceMinor ? String(it.priceMinor / 100) : '',
+        costText: it.costMinor ? String(it.costMinor / 100) : '',
+        note: it.note };
+      this.showCatalogForm = true;
+    },
+    cancelCatalogEdit() {
+      this.editCatalogId = '';
+      this.catalogDraft = { name: '', priceText: '', costText: '', note: '' };
+    },
+    async saveCatalogItem() {
+      const d = this.catalogDraft;
+      const name = String(d.name || '').trim();
+      if (!name) { this.flash('اكتب اسم الخدمة/المنتج'); return; }
+      const priceMinor = d.priceText ? toMinor(d.priceText) : 0;
+      const costMinor = d.costText ? toMinor(d.costText) : 0;
+      if (priceMinor < 0 || costMinor < 0 ||
+          priceMinor > MAX_MINOR || costMinor > MAX_MINOR) {
+        this.flash('اكتب سعر وتكلفة صح'); return;
+      }
+      const list = cleanCatalog(this.settings.catalog);
+      const old = list.find(x => x.id === this.editCatalogId);
+      const row = { id: old ? old.id : uid(), name, priceMinor, costMinor,
+        note: String(d.note || '').trim().slice(0, 300), deletedAt: null };
+      this.settings.catalog = old
+        ? list.map(x => x.id === row.id ? row : x) : list.concat([row]);
+      if (!(await this.savePrefs())) return;
+      this.cancelCatalogEdit();
+      this.showCatalogForm = false;
+      await this.logAudit('catalog',
+        (old ? 'عدّلت في قائمة أسعارك «' : 'ضفت لقائمة أسعارك «') + name + '»',
+        'سعر ' + this.money(priceMinor) + ' · تكلفة ' + this.money(costMinor));
+      this.flash('اتحفظت في قائمة أسعارك');
+    },
+    async deleteCatalogItem(it) {
+      if (!confirm('تحذف «' + it.name + '» من قائمة أسعارك؟ المشاريع اللي اتعملت منه زي ما هي.')) return;
+      this.settings.catalog = cleanCatalog(this.settings.catalog)
+        .map(x => x.id === it.id
+          ? Object.assign({}, x, { deletedAt: new Date().toISOString() }) : x);
+      if (!(await this.savePrefs())) return;
+      this.flash('اتحذفت من قائمة الأسعار');
+    },
+    /* بيانات مرة واحدة: اختيار خدمة جاهزة بيملأ اسم المشروع
+       وقيمته، وتكلفتها بتروح لتكاليف المشروع عند الحفظ. */
+    applyCatalogToProjectForm() {
+      const it = this.catalogList.find(x => x.id === this.newProjectCatalogId);
+      if (!it) return;
+      this.newProject = it.name;
+      this.newProjectValue = it.priceMinor ? String(it.priceMinor / 100) : '';
+      this.clearErr('project');
     },
 
     /* فجوة ٦: حاسبة تقسيط + نسبة التزامات */
@@ -12134,6 +14328,13 @@ function appData() {
       const pr = this.projects.find(x => x.id === d.projectId);
       if (pr && d.clientId && pr.clientId !== d.clientId) d.projectId = '';
     },
+    /* بيانات مرة واحدة: اختيار المشروع بيجيب عميله على طول */
+    onEntryProjectChange() {
+      const d = this.entryDraft;
+      if (!d || !d.projectId) return;
+      const pr = this.projects.find(x => x.id === d.projectId);
+      if (pr && pr.clientId) d.clientId = pr.clientId;
+    },
     openEntry(kind) {
       const now = new Date().toISOString();
       this.entryDraft = {
@@ -12480,6 +14681,15 @@ function appData() {
       if (!name) { this.setErr('client', 'اكتب اسم العميل الأول', 'newClientName'); return; }
       this.clearErr('client');
       const now = new Date().toISOString();
+      /* بيانات مرة واحدة: اسم عميل موجود ما يتكررش بصمت */
+      if (!this.editClientId) {
+        const dup = this.clients.find(c => normAr(c.name) === normAr(name));
+        if (dup && !confirm('فيه عميل بنفس الاسم «' + dup.name +
+            '» أصلًا. تعمل عميل تاني بنفس الاسم؟')) {
+          this.flash('العميل «' + dup.name + '» موجود عندك أصلًا');
+          return;
+        }
+      }
       try {
         if (this.editClientId) {
           const c = await db.clients.get(this.editClientId);
@@ -12490,13 +14700,23 @@ function appData() {
           }
           this.cancelClientEdit();
           await this.reload();
+          await this.logAudit('client', 'عدّلت عميل «' + name + '»', '');
           this.flash('اتعدل العميل');
           return;
         }
-        await db.clients.put({ id: uid(), name, contact: (this.newClientContact || '').trim(), note: (this.newClientNote || '').trim(), createdAt: now, updatedAt: now, deletedAt: null, deviceId: this.deviceId });
+        await db.clients.put({ id: uid(), name,
+          contact: (this.newClientContact || '').trim(),
+          note: (this.newClientNote || '').trim(),
+          clientState: 'نشط', nextStep: '', nextStepDate: '',
+          lastFollowUpAt: '', followSnoozeUntil: '',
+          statusHistory: [{ id: uid(), at: now, kind: 'created',
+            label: 'اتضاف العميل', detail: '' }],
+          createdAt: now, updatedAt: now, deletedAt: null,
+          deviceId: this.deviceId });
       } catch (e) { this.flash(MSG.saveFailed); return; }
       this.cancelClientEdit();
       await this.reload();
+      await this.logAudit('client', 'ضفت عميل «' + name + '»', '');
       this.flash(MSG.clientAdded);
     },
     editProject(p) {
@@ -12507,7 +14727,9 @@ function appData() {
       this.newProjectDeadline = p.deadline || '';
       this.showProjectForm = true;
     },
-    cancelProjectEdit() { this.editProjectId = ''; this.newProject = ''; this.newProjectValue = ''; this.newProjectDeadline = ''; },
+    cancelProjectEdit() { this.editProjectId = ''; this.newProject = '';
+      this.newProjectValue = ''; this.newProjectDeadline = '';
+      this.newProjectClientName = ''; this.newProjectCatalogId = ''; },
     async saveProject() {
       if (this._busy_saveProject) return;   /* منع الضغط المزدوج */
       this._busy_saveProject = true;
@@ -12535,18 +14757,56 @@ function appData() {
           }
           this.cancelProjectEdit();
           await this.reload();
+          await this.logAudit('project', 'عدّلت مشروع «' + name + '»',
+            'القيمة ' + this.money(valueMinor));
           this.flash('اتعدل المشروع');
           return;
         }
+        /* بيانات مرة واحدة: عميل جديد من نفس نموذج المشروع،
+           أو الموجود بنفس الاسم يتربط على طول من غير تكرار */
+        let clientId = this.newProjectClient || '';
+        const inlineName = String(this.newProjectClientName || '').trim();
+        if (!clientId && inlineName) {
+          const dup = this.clients.find(c =>
+            normAr(c.name) === normAr(inlineName));
+          if (dup) clientId = dup.id;
+          else {
+            clientId = uid();
+            await db.clients.put({ id: clientId, name: inlineName,
+              contact: '', note: '', clientState: 'نشط',
+              nextStep: '', nextStepDate: '', lastFollowUpAt: '',
+              followSnoozeUntil: '',
+              statusHistory: [{ id: uid(), at: now, kind: 'created',
+                label: 'اتضاف العميل من نموذج المشروع', detail: '' }],
+              createdAt: now, updatedAt: now, deletedAt: null,
+              deviceId: this.deviceId });
+          }
+        }
+        const cat = this.catalogList.find(x =>
+          x.id === this.newProjectCatalogId);
         await db.projects.put({
-          id: uid(), clientId: this.newProjectClient || '', name, status: 'شغال',
-          deadline: this.newProjectDeadline || '', dateOffered: this.today, valueMinor,
-          paymentDueDate: '', waitingFor: '', waitingSince: '', nextStep: '',
-          createdAt: now, updatedAt: now, deletedAt: null, deviceId: this.deviceId
+          id: uid(), clientId, name, status: 'جديد',
+          deadline: this.newProjectDeadline || '', dateOffered: this.today,
+          valueMinor, paymentDueDate: '', waitingFor: '', waitingSince: '',
+          nextStep: '', nextStepDate: '', payState: '', payReleaseDate: '',
+          depositMinor: 0, milestones: [],
+          quoteState: valueMinor > 0 ? 'draft' : '',
+          quoteAmountMinor: valueMinor > 0 ? valueMinor : 0,
+          quoteSentDate: '', quoteValidUntil: '', quoteDecidedDate: '',
+          quoteNote: '', directCostMinor: cat ? cat.costMinor : 0,
+          catalogId: cat ? cat.id : '',
+          lastFollowUpAt: '', followSnoozeUntil: '',
+          statusHistory: [{ id: uid(), at: now, kind: 'created',
+            label: 'اتعمل الطلب/المشروع',
+            detail: valueMinor ? 'القيمة ' + this.money(valueMinor) : '' }],
+          createdAt: now, updatedAt: now, deletedAt: null,
+          deviceId: this.deviceId
         });
       } catch (e) { this.flash(MSG.saveFailed); return; }
       this.cancelProjectEdit();
       await this.reload();
+      await this.logAudit('project', 'ضفت مشروع «' + name + '»',
+        valueMinor ? 'القيمة ' + this.money(valueMinor) : '');
       this.flash(MSG.projectAdded);
     },
     toggleRow(id) {
@@ -12563,12 +14823,19 @@ function appData() {
       await this.reload();
     },
     async setProjectStatus(p, st) {
+      if (p.status === st) return;
       const next = plain(p);
+      const from = next.status || '—';
       next.status = st;
       if (st === 'مستني العميل' && !next.waitingSince) next.waitingSince = this.today;
       if (st !== 'مستني العميل') next.waitingSince = '';
+      next.statusHistory = appendTimeline(next.statusHistory, {
+        id: uid(), at: new Date().toISOString(), kind: 'status',
+        label: 'حالة الطلب: ' + from + ' ← ' + st });
       next.updatedAt = new Date().toISOString();
       await this.putProject(next);
+      await this.logAudit('project-status',
+        'حالة طلب «' + p.name + '»', from + ' ← ' + st);
     },
     async setWaiting(p) {
       const next = plain(p);
@@ -13041,6 +15308,13 @@ function appData() {
       this.reportMonth = addMonthsKey(this.effectiveReportMonth, d);
     },
     get report() { return monthlyReport(this.entries, this.effectiveReportMonth, this.today); },
+    /* v2.6: كشف أرشيف الشهر — مرتب/إضافي وربح محصّل لنفس شهر التقرير */
+    get reportSplit() {
+      return incomeSplit(this.entries, this.effectiveReportMonth, this.today);
+    },
+    get reportDeals() {
+      return dealProfit(this.entries, this.effectiveReportMonth, this.today);
+    },
     /* v2.2: توقع الالتزامات ٣٠/٦٠/٩٠ يوم مقابل كاش الحسابات */
     get forecast() {
       if (forecastCache && forecastCache.entries === this.entries &&
@@ -14377,6 +16651,82 @@ function appData() {
       if (!confirm('قالب «' + t.label + '» هيضيف أمثلة (حساب وميزانيات وعادات والتزام كمثال) فوق بياناتك الحالية، من غير ما يمسح حاجة. تكمل؟')) return;
       this.applyStarter(kind);
     },
+    /* v2.6: قالب متخصص — معاينة الأول، وبعدين إضافة بس في معاملة واحدة.
+       بنقرا الجداول من القاعدة مباشرة (بالمحذوف) عشان العنصر اللي
+       حذفته ما يرجعش لو طبّقت القالب تاني. */
+    async previewProTemplate(kind) {
+      if (!PRO_TEMPLATES[kind]) return;
+      try {
+        const [accounts, budgets, habits, clients, goals, tasks, entries] =
+          await Promise.all([db.accounts.toArray(), db.budgets.toArray(),
+            db.habits.toArray(), db.clients.toArray(), db.goals.toArray(),
+            db.tasks.toArray(), db.entries.toArray()]);
+        const plan = planProTemplate(kind,
+          { accounts, budgets, habits, clients, goals, tasks, entries,
+            catStyles: this.settings.catStyles || {} },
+          { today: this.today, deviceId: this.deviceId });
+        if (!plan) return;
+        this.tplPreview = { kind, plan };
+        this.$nextTick(() => {
+          const el = document.querySelector('.tplpreview .btn.primary') ||
+            document.querySelector('.tplpreview .btn');
+          if (el) el.focus();
+        });
+      } catch (e) { this.flash(MSG.saveFailed); }
+    },
+    async applyProTemplate() {
+      const pv = this.tplPreview;
+      if (!pv || !pv.plan.addCount) { this.tplPreview = null; return; }
+      const plan = pv.plan;
+      try {
+        await db.transaction('rw', db.accounts, db.budgets, db.habits,
+          db.clients, db.goals, db.tasks, db.entries, async () => {
+            /* إعادة فحص جوه المعاملة: تاب تاني ممكن يكون طبّق القالب
+               بين المعاينة والتطبيق — الخطة بتتعاد على أحدث بيانات */
+            const [accounts, budgets, habits, clients, goals, tasks, entries] =
+              await Promise.all([db.accounts.toArray(), db.budgets.toArray(),
+                db.habits.toArray(), db.clients.toArray(), db.goals.toArray(),
+                db.tasks.toArray(), db.entries.toArray()]);
+            const fresh = planProTemplate(pv.kind,
+              { accounts, budgets, habits, clients, goals, tasks, entries,
+                catStyles: this.settings.catStyles || {} },
+              { today: this.today, deviceId: this.deviceId });
+            if (!fresh || !fresh.addCount) return;
+            if (fresh.accounts.length) await db.accounts.bulkPut(fresh.accounts);
+            if (fresh.budgets.length) await db.budgets.bulkPut(fresh.budgets);
+            if (fresh.habits.length) await db.habits.bulkPut(fresh.habits);
+            if (fresh.clients.length) await db.clients.bulkPut(fresh.clients);
+            if (fresh.goals.length) await db.goals.bulkPut(fresh.goals);
+            if (fresh.tasks.length) await db.tasks.bulkPut(fresh.tasks);
+            if (fresh.entries.length) await db.entries.bulkPut(fresh.entries);
+            pv.appliedCategories = fresh.categories;
+          });
+      } catch (e) { this.flash(MSG.saveFailed); return; }
+      /* ألوان التصنيفات الجديدة في الإعدادات — من غير دوس على لون موجود */
+      const cats = pv.appliedCategories || plan.categories;
+      if (cats.length) {
+        const styles = Object.assign({}, this.settings.catStyles || {});
+        let changed = false;
+        for (const cat of cats) {
+          if (!(cat in styles)) {
+            const st = catStyleFor({}, cat);
+            styles[cat] = { color: st.color, icon: st.icon };
+            changed = true;
+          }
+        }
+        if (changed) {
+          this.settings.catStyles = cleanCatStyles(styles);
+          await this.savePrefs();
+        }
+      }
+      this.tplPreview = null;
+      this.settings.starterDone = true;
+      await this.savePrefs();
+      this.showStarter = false;
+      await this.reload();
+      this.go('today');
+      this.flash('اتطبّق قالب «' + plan.label + '» — الأمثلة متعلمة بـ(مثال)، عدّلها أو احذفها براحتك');
+    },
 
     /* ---------- كشف حساب وفاتورة ---------- */
     get statementClient() {
@@ -14651,6 +17001,15 @@ function appData() {
       } catch (e) { this.flash(MSG.deleteFailed); return null; }
       this.undo = { table, row: next,
         extra: (opts && opts.undoExtra) || null };
+      await this.logAudit('delete',
+        'حذفت من ' + ({ clients: 'العملاء', projects: 'المشاريع',
+          tasks: 'المهام', entries: 'الحركات', accounts: 'الحسابات',
+          events: 'المواعيد', habits: 'العادات', budgets: 'الميزانيات',
+          gam3eyas: 'الجمعيات', inbox: 'الوارد',
+          dailyNotes: 'الملاحظات' }[table] || table) +
+          ': «' + String(row.name || row.title || row.note || row.text ||
+            row.category || '').slice(0, 80) + '»',
+        'حذف ناعم — التراجع متاح ٨ ثواني');
       if (table === 'entries' && next.kind === 'sadaqah') await this.syncZakatWindow();
       await this.reload();
       this.flash(MSG.deleted, true, 8000);   /* فرصة الرجوع ٨ ثواني */
@@ -14730,6 +17089,7 @@ function appData() {
       if (!saved) this.downloadText(text, name);
       this.settings.lastBackupAt = new Date().toISOString();
       await this.savePrefs();
+      await this.logAudit('backup', 'صدّرت نسخة احتياطية', '');
       this.flash(saved ? 'اتحفظت النسخة في المكان اللي اخترته' : 'اتنزلت النسخة');
       return true;
     },
@@ -14891,6 +17251,27 @@ function appData() {
       for (const c of (payload.data.clients || [])) {
         if (typeof c.nextStep !== 'string') c.nextStep = '';
         if (!isRealISODate(c.nextStepDate)) c.nextStepDate = '';
+        /* v2.8: حالة عميل/سجل/متابعة اختيارية */
+        if (!CLIENT_STATES.includes(c.clientState)) c.clientState = '';
+        if (!isRealISODate(c.lastFollowUpAt)) c.lastFollowUpAt = '';
+        if (!isRealISODate(c.followSnoozeUntil)) c.followSnoozeUntil = '';
+        c.statusHistory = cleanTimeline(c.statusHistory);
+      }
+      /* v2.8: عرض سعر/ربح/سجل على المشروع — نسخ أقدم بتتطبيع لفاضي */
+      for (const pr of (payload.data.projects || [])) {
+        if (!QUOTE_STATES.includes(pr.quoteState)) pr.quoteState = '';
+        if (!Number.isInteger(pr.quoteAmountMinor) ||
+            pr.quoteAmountMinor < 0) pr.quoteAmountMinor = 0;
+        if (!isRealISODate(pr.quoteSentDate)) pr.quoteSentDate = '';
+        if (!isRealISODate(pr.quoteValidUntil)) pr.quoteValidUntil = '';
+        if (!isRealISODate(pr.quoteDecidedDate)) pr.quoteDecidedDate = '';
+        if (typeof pr.quoteNote !== 'string') pr.quoteNote = '';
+        if (!Number.isInteger(pr.directCostMinor) ||
+            pr.directCostMinor < 0) pr.directCostMinor = 0;
+        if (typeof pr.catalogId !== 'string') pr.catalogId = '';
+        if (!isRealISODate(pr.lastFollowUpAt)) pr.lastFollowUpAt = '';
+        if (!isRealISODate(pr.followSnoozeUntil)) pr.followSnoozeUntil = '';
+        pr.statusHistory = cleanTimeline(pr.statusHistory);
       }
       /* تطبيع أسماء حقول قديمة: ميزانية amountMinor وجمعية monthlyMinor */
       for (const b of (payload.data.budgets || [])) {
@@ -14927,7 +17308,7 @@ function appData() {
       goldPieces: [], memoryEnabled: false, nuqut: [], documents: [],
       meds: [], taxRateEstimate: 0, reviewDraft: null,
       reminderTemplates: cleanReminderTemplates(null), reminderLog: {},
-      personTags: {} },
+      personTags: {}, heroMode: 'available', insightDismissals: {} },
         (prefsAfter && prefsAfter.value) || {});
       this.normalizeSettings();
       await db.settings.put({ key: 'deviceId', value: this.deviceId });
@@ -14995,6 +17376,8 @@ function appData() {
       if (bad) { this.flash(bad); return; }
       if (!confirm('الاستيراد هيستبدل كل البيانات. قبلها هتتحفظ نسخة نجاة من بياناتك الحالية جوه التطبيق وهتتنزل كملف. تكمل؟')) return;
       if (await this.applyBackupPayload(payload)) {
+        await this.logAudit('backup', 'استوردت نسخة احتياطية',
+          'نسخة النجاة من قبل الاستيراد محفوظة جوه التطبيق');
         const n = this._importLinkNote || { revived: 0, nulled: 0 };
         this.flash(MSG.imported +
           (n.revived ? ' — ورجعنا ' + this.pl(n.revived, 'سجل محذوف', 'سجلين محذوفين', 'سجلات محذوفة') + ' كان مرجوع له' : '') +

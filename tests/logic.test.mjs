@@ -54,7 +54,17 @@ vm.runInContext(src + `
   renderReminderTemplate, cleanReminderLog, debtReminderQueue,
   personInsights, PERSON_TAGS, cleanPersonTags, personTagOf,
   filterGroupsByTag, balanceConfirmText, parseCsvText, guessCsvMapping,
-  parseCsvDate, csvDirectionOf, csvImportPlan };`, ctx);
+  parseCsvDate, csvDirectionOf, csvImportPlan,
+  homeSummary, incomeSplit, isSalaryCategory, dealProfit,
+  heroNumber, cleanHeroMode, compactMinor,
+  PRO_TEMPLATES, planProTemplate, monthKey,
+  budgetAlerts, homeInsights, cleanInsightDismissals, dataHealthCheck,
+  CLIENT_STATES, QUOTE_LABELS, cleanTimeline, appendTimeline, timelineOf,
+  lastTouchDate, forgottenTier, forgottenItems, forgottenText,
+  quoteStateOf, quoteAmountOf, applyQuoteTransition, quoteText,
+  cleanCommissions, commissionSummary, projectProfit, trueProfitSummary,
+  cleanCatalog, MODULE_DEFS, cleanModules, moduleOn,
+  cleanAuditLog, appendAuditLog };`, ctx);
 const X = ctx.__x;
 
 let passed = 0;
@@ -681,7 +691,7 @@ t('semver parse/compare', () => {
   assert.equal(X.compareSemver('2.2.0', '2.2.0'), 0);
   assert.equal(X.compareSemver('2.2.0', '2.10.0'), -1); /* رقمي مش نصي */
   assert.equal(X.compareSemver('x', '2.2.0'), null);
-  assert.equal(X.APP_VERSION, '2.5.0');
+  assert.equal(X.APP_VERSION, '2.8.0');
 });
 t('cleanUpdateManifest accepts official, rejects tampered', () => {
   const good = { version: '2.3.0', notes: 'جديد',
@@ -1555,7 +1565,7 @@ t('CSV parse + mapping guess + import plan dedup/errors', () => {
 /* ---- v2.5: واجهة أهدأ + حجم خط التطبيق ---- */
 t('uiFont cleaned and clamped in settings', () => {
   const mk = v => X.cleanSettingsRows([{ key: 'prefs', value: { uiFont: v } }])[0].value.uiFont;
-  assert.equal(mk(16), 16); assert.equal(mk(99), 18); assert.equal(mk(3), 14);
+  assert.equal(mk(16), 16); assert.equal(mk(99), 20); assert.equal(mk(3), 14);
   assert.equal(mk('x'), 15); assert.equal(mk(undefined), 15);
 });
 t('v2.5 declutter markers present, money logic untouched surface', () => {
@@ -1565,6 +1575,516 @@ t('v2.5 declutter markers present, money logic untouched surface', () => {
   assert.ok(html.includes('id="uiFontRange"'));
   assert.ok(html.includes('overflow-x:clip'));
   assert.ok(!html.includes('من رسالة موبايل 📩'));
+});
+
+/* ---- v2.6: ملخص الرئيسية + رقم رئيسي + قوالب متخصصة ---- */
+t('homeSummary: tasks/money/due/habits from existing definitions', () => {
+  const today = '2026-12-12';
+  const entries = [
+    { id: 'i1', kind: 'income', status: 'paid', amountMinor: 500000,
+      date: '2026-12-01', category: 'مرتب' },
+    { id: 'i2', kind: 'income', status: 'paid', amountMinor: 120000,
+      date: '2026-12-05', category: 'شغل حر', clientId: 'c1' },
+    { id: 'i3', kind: 'income', status: 'paid', amountMinor: 99900,
+      date: '2026-12-20', category: 'مرتب' },          /* مستقبلي: برّه */
+    { id: 'e1', kind: 'expense', status: 'paid', amountMinor: 200000,
+      date: '2026-12-03', category: 'أكل' },
+    { id: 'e2', kind: 'expense', status: 'paid', amountMinor: 30000,
+      date: '2026-12-04', category: 'شغل', clientId: 'c1' },
+    { id: 'r1', kind: 'receivable', status: 'due', direction: 'in',
+      amountMinor: 100000, dueDate: '2026-12-10', clientId: 'c1' },
+    { id: 'p1', kind: 'income', status: 'paid', amountMinor: 40000,
+      date: '2026-12-06', category: 'تحصيل', linkId: 'r1', clientId: 'c1' },
+    { id: 'r2', kind: 'receivable', status: 'due', direction: 'out',
+      amountMinor: 50000, dueDate: '2026-12-15' },
+    { id: 'r3', kind: 'receivable', status: 'due', direction: 'in',
+      amountMinor: 70000, dueDate: '2027-02-01' },     /* بعيد: برّه القريب */
+    { id: 'x1', kind: 'expense', status: 'paid', amountMinor: 5000,
+      date: '2026-12-02', category: 'أكل', deletedAt: '2026-12-03T00:00:00Z' }
+  ];
+  const tasks = [
+    { id: 't1', status: 'open', dueDate: today,
+      doneLog: [{ at: '2026-12-12T09:00:00', dueDate: today }] },
+    { id: 't2', status: 'done', dueDate: '2026-12-11',
+      completedAt: '2026-12-12T10:00:00', doneLog: [] },
+    { id: 't3', status: 'open', dueDate: today, doneLog: [] },
+    { id: 't4', status: 'done', dueDate: '2026-12-01',
+      completedAt: '2026-12-01T10:00:00', doneLog: [] }
+  ];
+  const habits = [{ id: 'h1' }, { id: 'h2' }, { id: 'h3', deletedAt: 'x' }];
+  const habitLogs = [
+    { habitId: 'h1', date: today, done: 'minimal' },
+    { habitId: 'h2', date: '2026-12-11', done: 'full' }
+  ];
+  const st = X.homeSummary({ entries, tasks, habits, habitLogs }, today);
+  assert.equal(st.tasksDoneToday, 2);
+  assert.equal(st.tasksOpenToday, 2);
+  /* دخل الشهر = مرتب + إضافي + دفعة التحصيل المرتبطة (دخل مدفوع) */
+  assert.equal(st.monthIncomeMinor, 500000 + 120000 + 40000);
+  assert.equal(st.monthExpenseMinor, 230000);
+  assert.equal(st.monthNetMinor, st.monthIncomeMinor - st.monthExpenseMinor);
+  assert.equal(st.salaryMinor, 500000);
+  assert.equal(st.sideMinor, 160000);
+  assert.equal(st.salaryMinor + st.sideMinor, st.monthIncomeMinor);
+  /* ربح محصّل: (1200 + 400 تحصيل) - 300 تكلفة، والآجل r1/r3 برّه */
+  assert.equal(st.dealCollectedMinor, 160000);
+  assert.equal(st.dealCostMinor, 30000);
+  assert.equal(st.dealProfitMinor, 130000);
+  assert.equal(st.dueSoonCount, 2);
+  assert.equal(st.dueSoonInMinor, 60000);   /* 1000 - 400 مدفوع */
+  assert.equal(st.dueSoonOutMinor, 50000);
+  assert.equal(st.overdueCount, 1);
+  assert.equal(st.habitsDoneToday, 1);
+  assert.equal(st.habitsTotal, 2);
+  /* نفس النتيجة بخريطة دفعات جاهزة من agg */
+  const st2 = X.homeSummary({ entries, tasks, habits, habitLogs }, today,
+    { r1: 40000 });
+  assert.equal(st2.dueSoonInMinor, 60000);
+});
+t('incomeSplit matches monthTotals total; salary category matching', () => {
+  assert.equal(X.isSalaryCategory('مرتب'), true);
+  assert.equal(X.isSalaryCategory('المرتّب'), true);
+  assert.equal(X.isSalaryCategory('راتب شهري'), true);
+  assert.equal(X.isSalaryCategory('معاش'), true);
+  assert.equal(X.isSalaryCategory('شغل حر'), false);
+  assert.equal(X.isSalaryCategory(''), false);
+  const entries = [
+    { kind: 'income', status: 'paid', amountMinor: 100, date: '2026-12-01', category: 'راتب' },
+    { kind: 'income', status: 'expected', amountMinor: 200, date: '2026-12-01', category: 'مرتب' },
+    { kind: 'income', status: 'paid', amountMinor: 300, date: '2026-11-01', category: 'مرتب' }
+  ];
+  const split = X.incomeSplit(entries, '2026-12', '2026-12-12');
+  assert.equal(split.totalMinor, 100);
+  assert.equal(split.salaryMinor, 100);
+  assert.equal(split.sideMinor, 0);
+});
+t('dealProfit excludes uncollected and personal entries', () => {
+  const entries = [
+    { kind: 'receivable', status: 'due', amountMinor: 900000,
+      date: '2026-12-01', clientId: 'c1' },
+    { kind: 'income', status: 'paid', amountMinor: 50000,
+      date: '2026-12-02', category: 'هدية' },
+    { kind: 'expense', status: 'paid', amountMinor: 20000,
+      date: '2026-12-02', category: 'أكل' },
+    { kind: 'income', status: 'paid', amountMinor: 80000,
+      date: '2026-12-03', projectId: 'p1' }
+  ];
+  const d = X.dealProfit(entries, '2026-12', '2026-12-12');
+  assert.equal(d.collectedMinor, 80000);
+  assert.equal(d.costMinor, 0);
+  assert.equal(d.profitMinor, 80000);
+});
+t('heroNumber modes + salary fallback + compactMinor', () => {
+  const vals = { availableMinor: 111, monthNetMinor: 222,
+    salaryMinor: 500000, monthExpenseMinor: 230000 };
+  assert.equal(X.heroNumber('available', vals).minor, 111);
+  assert.equal(X.heroNumber('monthNet', vals).minor, 222);
+  assert.equal(X.heroNumber('salaryLeft', vals).minor, 270000);
+  const fb = X.heroNumber('salaryLeft', { ...vals, salaryMinor: 0 });
+  assert.equal(fb.minor, 111); assert.equal(fb.fallback, true);
+  assert.equal(fb.mode, 'available');
+  assert.equal(X.heroNumber('bogus', vals).mode, 'available');
+  assert.equal(X.cleanHeroMode('salaryLeft'), 'salaryLeft');
+  assert.equal(X.cleanHeroMode('x'), 'available');
+  assert.deepEqual({ ...X.compactMinor(50000) }, { value: 500, unit: '' });
+  assert.deepEqual({ ...X.compactMinor(1250000) }, { value: 12.5, unit: 'ألف' });
+  assert.deepEqual({ ...X.compactMinor(-200000000) }, { value: -2, unit: 'مليون' });
+  const cleaned = X.cleanSettingsRows([{ key: 'prefs',
+    value: { heroMode: 'salaryLeft' } }])[0].value;
+  assert.equal(cleaned.heroMode, 'salaryLeft');
+  assert.equal(X.cleanSettingsRows([{ key: 'prefs', value: {} }])[0]
+    .value.heroMode, 'available');
+});
+t('pro templates: plan adds only, preview, idempotent incl. deleted', () => {
+  let n = 0;
+  const ctx = { today: '2026-12-12', deviceId: 'dev',
+    now: '2026-12-12T00:00:00.000Z', makeId: () => 'id' + (++n) };
+  for (const kind of ['teacher', 'seller', 'freelancerPro']) {
+    const plan = X.planProTemplate(kind, {}, ctx);
+    assert.ok(plan.addCount > 8, kind);
+    assert.equal(plan.preview.add.length, plan.addCount, kind);
+    assert.equal(plan.preview.skip.length, 0, kind);
+    assert.equal(plan.accounts[0].openingMinor, 0);
+    assert.ok(plan.entries.every(e => e.status === 'void' &&
+      e.recurrence === 'monthly'), kind + ' commitment is inert example');
+    assert.ok(plan.goals.every(g => g.status === 'مؤرشف'), kind);
+    assert.ok(plan.tasks.every(t => t.repeat && t.status === 'open'), kind);
+    assert.ok(plan.clients.every(c => c.example && c.templateKey), kind);
+    /* تطبيق تاني على نفس البيانات: صفر إضافة */
+    const existing = { accounts: plan.accounts, budgets: plan.budgets,
+      habits: plan.habits, clients: plan.clients, goals: plan.goals,
+      tasks: plan.tasks, entries: plan.entries,
+      catStyles: Object.fromEntries(plan.categories.map(c =>
+        [c, { color: '#666666', icon: '🏷️' }])) };
+    const again = X.planProTemplate(kind, existing, ctx);
+    assert.equal(again.addCount, 0, kind + ' second apply adds nothing');
+    assert.equal(again.preview.skip.length, plan.addCount, kind);
+    /* حذف عنصر ما يرجّعوش */
+    const deleted = { ...existing,
+      clients: plan.clients.map(c => ({ ...c, deletedAt: '2026-12-13T00:00:00Z' })) };
+    assert.equal(X.planProTemplate(kind, deleted, ctx).clients.length, 0,
+      kind + ' deleted stays deleted');
+  }
+  assert.equal(X.planProTemplate('nope', {}, ctx), null);
+});
+t('pro template respects existing names/budgets/styles, never overwrites', () => {
+  const existing = {
+    accounts: [{ id: 'a1', name: 'حسابي', openingMinor: 777 }],
+    budgets: [{ id: 'b1', category: 'مواصلات', limitMinor: 123 }],
+    habits: [], clients: [{ id: 'c1', name: 'طالب (مثال)' }],
+    goals: [], tasks: [], entries: [],
+    catStyles: { 'دروس': { color: '#2f7d4f', icon: '📚' } }
+  };
+  const plan = X.planProTemplate('teacher', existing,
+    { today: '2026-12-12', makeId: () => 'x' + Math.random() });
+  assert.ok(!plan.budgets.some(b => b.category === 'مواصلات'));
+  assert.ok(!plan.clients.some(c => c.name === 'طالب (مثال)'));
+  assert.ok(!plan.categories.includes('دروس'));
+  assert.ok(plan.preview.skip.some(x => x.includes('مواصلات')));
+  /* الحساب الموجود ما اتلمسش والقالب ضاف حسابه المثال برصيد صفر */
+  assert.equal(existing.accounts[0].openingMinor, 777);
+  assert.equal(plan.accounts[0].openingMinor, 0);
+});
+t('v2.6 markers present, no cloud/serial/freemium surface', () => {
+  const html = readFileSync(join(here, '..', 'index.html'), 'utf8');
+  assert.ok(html.includes('class="card homestats"'));
+  assert.ok(html.includes('statcircles'));
+  assert.ok(html.includes("previewProTemplate('teacher')"));
+  assert.ok(html.includes("previewProTemplate('seller')"));
+  assert.ok(html.includes("previewProTemplate('freelancerPro')"));
+  assert.ok(html.includes('tplPreview'));
+  assert.ok(html.includes('باقي المرتب'));
+  assert.ok(html.includes('ربح صفقات محصّل'));
+  assert.ok(!/serial|freemium|premium lock/i.test(html));
+});
+
+/* ---- v2.7: نظرة هادية + أدنى نقطة + سلامة بيانات ---- */
+t('forecast low point: timeline clamps overdue to today, ignores receivable-in', () => {
+  const entries = [
+    { id: 'c1', kind: 'commitment', recurrence: 'none', status: 'due',
+      amountMinor: 60000, dueDate: '2026-12-01', date: '2026-12-01' },
+    { id: 'c2', kind: 'commitment', recurrence: 'none', status: 'due',
+      amountMinor: 50000, dueDate: '2026-12-20', date: TODAY },
+    { id: 'far', kind: 'commitment', recurrence: 'none', status: 'due',
+      amountMinor: 90000, dueDate: '2027-03-01', date: TODAY },
+    { id: 'rec', kind: 'receivable', direction: 'in', status: 'due',
+      amountMinor: 99900, dueDate: '2026-12-15', date: TODAY }];
+  const f = X.obligationsForecast(entries, [], {}, TODAY, 100000);
+  assert.equal(f.timeline.length, 2);
+  assert.equal(f.timeline[0].date, TODAY);
+  assert.equal(f.timeline[0].balanceMinor, 40000);
+  assert.equal(f.lowPoint.date, '2026-12-20');
+  assert.equal(f.lowPoint.balanceMinor, -10000);
+  assert.equal(f.lowPoint.obligationsMinor, 110000);
+  const empty = X.obligationsForecast([], [], {}, TODAY, 5000);
+  assert.equal(empty.timeline.length, 0);
+  assert.equal(empty.lowPoint.balanceMinor, 5000);
+  assert.equal(empty.lowPoint.obligationsMinor, 0);
+});
+t('budgetAlerts: over/near/pace, calm budgets stay out', () => {
+  const mk = (id, category, amountMinor) => ({ id, kind: 'expense',
+    status: 'paid', category, amountMinor, date: '2026-12-05' });
+  const entries = [mk('e1', 'أكل', 120000), mk('e2', 'مواصلات', 85000),
+    mk('e3', 'قهوة', 60000), mk('e4', 'كتب', 20000),
+    { id: 'e5', kind: 'expense', status: 'paid', category: 'أكل',
+      amountMinor: 99900, date: '2026-11-05' }];
+  const budgets = [
+    { id: 'b1', category: 'أكل', limitMinor: 100000 },
+    { id: 'b2', category: 'مواصلات', limitMinor: 100000 },
+    { id: 'b3', category: 'قهوة', limitMinor: 100000 },
+    { id: 'b4', category: 'كتب', limitMinor: 100000 },
+    { id: 'b5', category: 'محذوفة', limitMinor: 1, deletedAt: 'x' },
+    { id: 'b6', category: 'صفر', limitMinor: 0 }];
+  const a = X.budgetAlerts(budgets, entries, TODAY);
+  assert.equal(a.map(x => x.category + ':' + x.status).join(','),
+    'أكل:over,مواصلات:near,قهوة:pace');
+  assert.equal(a[0].remainingMinor, -20000);
+  assert.equal(a[1].pct, 85);
+  assert.ok(a[2].pct - a[2].pacePct >= 25);
+});
+t('homeInsights: max 3, priority, dismissal snoozes a week', () => {
+  const input = {
+    lowPoint: { date: '2026-12-20', balanceMinor: -10000, obligationsMinor: 110000 },
+    budgetAlerts: [
+      { category: 'أكل', status: 'over', pct: 120, spentMinor: 120000, limitMinor: 100000, remainingMinor: -20000 },
+      { category: 'مواصلات', status: 'near', pct: 85, spentMinor: 85000, limitMinor: 100000, remainingMinor: 15000 },
+      { category: 'قهوة', status: 'pace', pct: 60, spentMinor: 60000, limitMinor: 100000, remainingMinor: 40000 }],
+    backup: { never: true, days: null, hasData: true },
+    dismissed: {} };
+  const out = X.homeInsights(input, TODAY);
+  assert.equal(out.length, 3);
+  assert.equal(out[0].action, 'money');
+  assert.equal(out[0].tone, 'bad');
+  const snoozed = X.homeInsights({ ...input,
+    dismissed: { [out[0].key]: '2026-12-18' } }, TODAY);
+  assert.ok(!snoozed.some(x => x.key === out[0].key));
+  const back = X.homeInsights({ ...input,
+    dismissed: { [out[0].key]: '2026-12-11' } }, TODAY);
+  assert.ok(back.some(x => x.key === out[0].key), 'returns when snooze ends');
+  assert.equal(X.homeInsights({ lowPoint: null, budgetAlerts: [],
+    backup: { never: false, days: 3, hasData: true } }, TODAY).length, 0);
+  const okLow = X.homeInsights({ lowPoint: { date: '2026-12-20',
+    balanceMinor: 5000, obligationsMinor: 95000 }, budgetAlerts: [],
+    backup: {} }, TODAY);
+  assert.equal(okLow.length, 1);
+  assert.equal(okLow[0].tone, 'ok');
+});
+t('cleanInsightDismissals drops junk; validateBackup guards it', () => {
+  assert.equal(X.cleanInsightDismissals({ a: '2026-12-18', b: 'nope', c: 5 }).a,
+    '2026-12-18');
+  assert.equal(Object.keys(X.cleanInsightDismissals(null)).length, 0);
+  const p = goodPayload();
+  p.data.settings[0].value.insightDismissals = { 'budget:أكل:2026-12': '2026-12-18' };
+  assert.equal(X.validateBackupData(p), '');
+  const q = goodPayload();
+  q.data.settings[0].value.insightDismissals = { x: '2026-02-30' };
+  assert.notEqual(X.validateBackupData(q), '');
+  const rows = X.cleanSettingsRows([{ key: 'prefs', value: {
+    insightDismissals: { a: '2026-12-18', b: 'junk' }, heroMode: 'available' } }]);
+  assert.equal(rows[0].value.insightDismissals.a, '2026-12-18');
+  assert.equal(rows[0].value.insightDismissals.b, undefined);
+});
+t('dataHealthCheck: read-only counts, deleted rows ignored', () => {
+  const clean = X.dataHealthCheck({
+    accounts: [{ id: 'a1' }], entries: [{ id: 'e1', accountId: 'a1',
+      amountMinor: 100, date: '2026-12-01' }], tasks: [{ id: 't1' }] });
+  assert.equal(clean.ok, true);
+  assert.equal(clean.checked, 3);
+  const dirty = X.dataHealthCheck({
+    accounts: [{ id: 'a1' }, { id: 'a1' }],
+    entries: [
+      { id: 'e1', accountId: 'ghost', amountMinor: 100, date: '2026-12-01' },
+      { id: 'e2', accountId: 'a1', amountMinor: -5, date: '2026-02-30' },
+      { id: 'e3', accountId: 'ghost', amountMinor: 1.5, date: '2026-12-01',
+        deletedAt: '2026-12-02' }] });
+  assert.equal(dirty.ok, false);
+  const byKey = Object.fromEntries(dirty.issues.map(i => [i.key, i.count]));
+  assert.equal(byKey['dup:accounts'], 1);
+  assert.equal(byKey['orphan-account'], 1);
+  assert.equal(byKey['bad-amount'], 1);
+  assert.equal(byKey['bad-date'], 1);
+});
+t('v2.7 markers present, version bumped, no cloud/serial surface', () => {
+  const html = readFileSync(join(here, '..', 'index.html'), 'utf8');
+  assert.equal(X.APP_VERSION, '2.8.0');
+  assert.ok(html.includes('نظرة هادية'));
+  assert.ok(html.includes('quickAction('));
+  assert.ok(html.includes('runHealthCheck()'));
+  assert.ok(html.includes('أدنى رصيد متوقع'));
+  assert.ok(!/serial|freemium|premium lock/i.test(html));
+});
+
+/* ---- v2.8: تشغيل هادي (سجل/عرض/منسي/ربح/عمولات/وحدات/تدقيق) ---- */
+t('timeline: clean drops junk, append caps, old rows synthesize display', () => {
+  const cleaned = X.cleanTimeline([
+    { id: 'a', at: '2026-12-01T10:00:00Z', kind: 'status', label: 'جديد ← شغال' },
+    { id: 'b', at: 'junk', kind: 'status', label: 'بايظ' },
+    { id: 'c', at: '2026-12-02', kind: 'weird', label: 'ملحوظة' },
+    { id: 'a', at: '2026-12-03', kind: 'note', label: 'مكرر' }]);
+  assert.equal(cleaned.length, 2);
+  assert.equal(cleaned[1].kind, 'note');
+  let list = [];
+  for (let i = 0; i < 130; i++) {
+    list = X.appendTimeline(list, { id: 'e' + i,
+      at: '2026-12-01T00:00:00Z', kind: 'note', label: 'حدث ' + i });
+  }
+  assert.equal(list.length, 100);
+  assert.equal(list[0].id, 'e30');
+  const synth = X.timelineOf({ createdAt: '2026-11-01T09:00:00Z',
+    updatedAt: '2026-12-01T09:00:00Z', status: 'شغال' },
+    'اتعمل المشروع', 'الحالة الحالية: شغال');
+  assert.equal(synth.length, 2);
+  assert.equal(synth[0].synthetic, true);
+  assert.equal(X.timelineOf({ statusHistory: cleaned }, 'x', 'y')[0].id, 'c');
+});
+t('forgotten: 7/15/30 tiers, snooze/next-step planned stay out, no double nag', () => {
+  assert.equal(X.forgottenTier(6), 0);
+  assert.equal(X.forgottenTier(7), 7);
+  assert.equal(X.forgottenTier(15), 15);
+  assert.equal(X.forgottenTier(30), 30);
+  const clients = [
+    { id: 'c1', name: 'محتمل منسي', clientState: 'محتمل',
+      updatedAt: '2026-11-20T00:00:00Z' },
+    { id: 'c2', name: 'عنده مشروع', clientState: 'مستني رد',
+      updatedAt: '2026-11-01T00:00:00Z' },
+    { id: 'c3', name: 'نشط', clientState: 'نشط',
+      updatedAt: '2026-11-01T00:00:00Z' }];
+  const projects = [
+    { id: 'p1', clientId: 'c2', name: 'طلب قديم', status: 'شغال',
+      updatedAt: '2026-11-10T00:00:00Z' },
+    { id: 'p2', clientId: 'c3', name: 'مؤجل', status: 'شغال',
+      updatedAt: '2026-11-01T00:00:00Z', followSnoozeUntil: '2026-12-20' },
+    { id: 'p3', clientId: 'c3', name: 'خطوة مستقبلية', status: 'جديد',
+      updatedAt: '2026-11-01T00:00:00Z', nextStepDate: '2026-12-20' },
+    { id: 'p4', clientId: 'c3', name: 'خلص', status: 'خلص',
+      updatedAt: '2026-11-01T00:00:00Z' },
+    { id: 'p5', clientId: 'c3', name: 'لسه جديد', status: 'شغال',
+      updatedAt: '2026-12-08T00:00:00Z' }];
+  const out = X.forgottenItems(clients, projects, TODAY);
+  assert.equal(out.map(x => x.id + ':' + x.tier).join(','), 'p1:30,c1:15');
+  assert.ok(X.forgottenText('أحمد', 'هوية', 'أبعت النسخة').includes('هوية'));
+});
+t('quote: approval fixes value + starts work, expiry derived, text ready', () => {
+  const p = { status: 'جديد', valueMinor: 100000, quoteState: 'sent',
+    quoteAmountMinor: 120000, quoteSentDate: '2026-12-01',
+    quoteValidUntil: '2026-12-10' };
+  assert.equal(X.quoteStateOf(p, TODAY), 'expired');
+  assert.equal(X.quoteAmountOf({ valueMinor: 50000 }), 50000);
+  const approved = X.applyQuoteTransition(p, 'approved', TODAY, 0);
+  assert.equal(approved.quoteState, 'approved');
+  assert.equal(approved.valueMinor, 120000);
+  assert.equal(approved.status, 'شغال');
+  assert.equal(approved.quoteDecidedDate, TODAY);
+  const sent = X.applyQuoteTransition({ status: 'جديد', valueMinor: 70000 },
+    'sent', TODAY, 0);
+  assert.equal(sent.quoteSentDate, TODAY);
+  assert.equal(sent.quoteAmountMinor, 70000);
+  const txt = X.quoteText({ clientName: 'أحمد', projectName: 'هوية',
+    amountText: '1,200 ج.م', validLabel: '20 ديسمبر' });
+  assert.ok(txt.includes('عرض سعر') && txt.includes('1,200'));
+});
+t('commission wallet: clean, summary by party, overdue, deleted out', () => {
+  const list = [
+    { id: 'm1', party: 'خمسات', direction: 'in', amountMinor: 40000,
+      state: 'held', dueDate: '2026-12-20' },
+    { id: 'm2', party: 'خمسات', direction: 'in', amountMinor: 10000,
+      state: 'settled', settledDate: '2026-12-01' },
+    { id: 'm3', party: 'وسيط', direction: 'out', amountMinor: 15000,
+      state: 'pending', dueDate: '2026-12-01' },
+    { id: 'm4', party: 'وسيط', direction: 'out', amountMinor: 99000,
+      state: 'pending', deletedAt: '2026-12-02' },
+    { id: 'm5', party: '', direction: 'weird', amountMinor: -5,
+      state: 'weird' }];
+  const sum = X.commissionSummary(list, TODAY);
+  assert.equal(sum.pendingInMinor, 40000);
+  assert.equal(sum.heldInMinor, 40000);
+  assert.equal(sum.pendingOutMinor, 15000);
+  assert.equal(sum.netPendingMinor, 25000);
+  assert.equal(sum.settledInMinor, 10000);
+  assert.equal(sum.overdueCount, 1);
+  assert.equal(sum.byParty[0].party, 'خمسات');
+  assert.equal(X.cleanCommissions(list)[4].direction, 'in');
+  assert.equal(X.cleanCommissions(list)[4].amountMinor, 0);
+});
+t('true profit: collected only, costs once, commission entry not doubled', () => {
+  const project = { id: 'p1', name: 'هوية', status: 'شغال',
+    valueMinor: 200000, directCostMinor: 10000 };
+  const entries = [
+    { id: 'e1', kind: 'income', status: 'paid', amountMinor: 120000,
+      date: '2026-12-05', projectId: 'p1' },
+    { id: 'e2', kind: 'income', status: 'due', amountMinor: 80000,
+      date: '2026-12-05', projectId: 'p1' },
+    { id: 'e3', kind: 'expense', status: 'paid', amountMinor: 30000,
+      date: '2026-12-06', projectId: 'p1' },
+    { id: 'e4', kind: 'expense', status: 'paid', amountMinor: 5000,
+      date: '2026-12-06', projectId: 'p1' },
+    { id: 'e5', kind: 'expense', status: 'paid', amountMinor: 99900,
+      date: '2026-12-06', projectId: 'other' }];
+  const commissions = [
+    { id: 'm1', party: 'وسيط', direction: 'out', amountMinor: 5000,
+      state: 'settled', projectId: 'p1', entryId: 'e4' },
+    { id: 'm2', party: 'منصة', direction: 'out', amountMinor: 7000,
+      state: 'pending', projectId: 'p1' },
+    { id: 'm3', party: 'منصة', direction: 'in', amountMinor: 3000,
+      state: 'pending', projectId: 'p1' }];
+  const r = X.projectProfit(project, entries, commissions, TODAY);
+  assert.equal(r.collectedMinor, 120000);
+  assert.equal(r.entryCostMinor, 35000);
+  assert.equal(r.commissionOutMinor, 7000);
+  assert.equal(r.totalCostMinor, 52000);
+  assert.equal(r.profitCollectedMinor, 68000);
+  assert.equal(r.profitExpectedMinor, 151000);
+  assert.equal(r.remainingMinor, 80000);
+  assert.equal(r.marginPct, 75.5);
+  const all = X.trueProfitSummary([project,
+    { id: 'p2', status: 'ملغي', valueMinor: 999000 }],
+    entries, commissions, TODAY);
+  assert.equal(all.count, 1);
+  assert.equal(all.profitCollectedMinor, 68000);
+});
+t('catalog + modules + audit: defaults calm, junk dropped, caps hold', () => {
+  const cat = X.cleanCatalog([
+    { id: 'k1', name: 'بوست', priceMinor: 50000, costMinor: 10000 },
+    { id: 'k2', name: '', priceMinor: 1 },
+    { id: 'k1', name: 'مكرر', priceMinor: 1 }]);
+  assert.equal(cat.length, 1);
+  assert.equal(X.moduleOn(null, 'clients'), true);
+  assert.equal(X.moduleOn({ clients: false }, 'clients'), false);
+  assert.equal(X.moduleOn({ clients: 'no' }, 'clients'), true);
+  assert.equal(X.cleanModules({ ghost: false }).ghost, undefined);
+  assert.ok(X.MODULE_DEFS.every(m =>
+    !['today', 'money', 'tasks', 'backup'].includes(m.key)));
+  let log = [];
+  for (let i = 0; i < 320; i++) {
+    log = X.appendAuditLog(log, { id: 'a' + i,
+      at: '2026-12-01T00:00:00Z', action: 'edit', label: 'حدث ' + i });
+  }
+  assert.equal(log.length, 300);
+  assert.equal(log[0].id, 'a20');
+  assert.equal(X.cleanAuditLog([{ at: 'junk', label: 'x' }]).length, 0);
+});
+t('v2.8 backup: new fields validate, junk rejected, prefs cleaned', () => {
+  const p = goodPayload();
+  p.data.clients[0].clientState = 'مستني رد';
+  p.data.clients[0].lastFollowUpAt = '2026-12-10';
+  p.data.clients[0].statusHistory = [{ id: 't1',
+    at: '2026-12-01T10:00:00Z', kind: 'status', label: 'حالة' }];
+  p.data.projects[0].quoteState = 'approved';
+  p.data.projects[0].quoteAmountMinor = 120000;
+  p.data.projects[0].quoteValidUntil = '2026-12-20';
+  p.data.projects[0].directCostMinor = 5000;
+  p.data.settings[0].value.modules = { clients: false };
+  p.data.settings[0].value.commissions = [];
+  p.data.settings[0].value.catalog = [];
+  p.data.settings[0].value.auditLog = [];
+  assert.equal(X.validateBackupData(p), '');
+  const badQuote = goodPayload();
+  badQuote.data.projects[0].quoteState = 'maybe';
+  assert.notEqual(X.validateBackupData(badQuote), '');
+  const badState = goodPayload();
+  badState.data.clients[0].clientState = 'VIP';
+  assert.notEqual(X.validateBackupData(badState), '');
+  const badModules = goodPayload();
+  badModules.data.settings[0].value.modules = [];
+  assert.notEqual(X.validateBackupData(badModules), '');
+  const rows = X.cleanSettingsRows([{ key: 'prefs', value: {
+    modules: { clients: false, ghost: false },
+    commissions: [{ id: 'm1', party: 'منصة', amountMinor: 100 }],
+    catalog: [{ id: 'k1', name: 'بوست', priceMinor: 500 }],
+    auditLog: [{ id: 'a1', at: '2026-12-01', label: 'حدث' },
+      { id: 'a2', at: 'junk', label: 'بايظ' }] } }]);
+  assert.equal(rows[0].value.modules.clients, false);
+  assert.equal(rows[0].value.modules.agenda, true);
+  assert.equal(rows[0].value.commissions.length, 1);
+  assert.equal(rows[0].value.catalog.length, 1);
+  assert.equal(rows[0].value.auditLog.length, 1);
+  /* نسخة قديمة من غير الحقول الجديدة لسه سليمة */
+  assert.equal(X.validateBackupData(goodPayload()), '');
+});
+t('homeInsights: forgotten 15/30 joins calm card, 7 stays in clients', () => {
+  const base = { lowPoint: null, budgetAlerts: [], backup: {}, dismissed: {} };
+  assert.equal(X.homeInsights({ ...base,
+    forgotten: { count: 2, maxTier: 7, oldestDays: 9 } }, TODAY).length, 0);
+  const out = X.homeInsights({ ...base,
+    forgotten: { count: 2, maxTier: 30, oldestDays: 41 } }, TODAY);
+  assert.equal(out.length, 1);
+  assert.equal(out[0].action, 'clients');
+  assert.equal(out[0].tone, 'bad');
+  const snoozed = X.homeInsights({ ...base,
+    forgotten: { count: 2, maxTier: 30, oldestDays: 41 },
+    dismissed: { [out[0].key]: '2026-12-18' } }, TODAY);
+  assert.equal(snoozed.length, 0);
+});
+t('v2.8 markers present, manual whatsapp only, no cloud/serial surface', () => {
+  const html = readFileSync(join(here, '..', 'index.html'), 'utf8');
+  assert.equal(X.APP_VERSION, '2.8.0');
+  for (const marker of ['منسي ومحتاج متابعة', 'عرض السعر', 'الربح الحقيقي',
+    'محفظة العمولات', 'قائمة أسعارك', 'وحدات دفتر', 'سجل التغييرات',
+    'سجل الطلب', 'سجل العميل', 'touchForgotten(', 'setQuoteState(',
+    'settleCommission(', 'toggleModule(', 'logAudit(']) {
+    assert.ok(html.includes(marker), marker);
+  }
+  assert.ok(!/serial|freemium|premium lock/i.test(html));
 });
 
 console.log(`\n${passed} tests passed`);
