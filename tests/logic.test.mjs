@@ -737,6 +737,14 @@ t('updateDecision available/snoozed/urgent', () => {
   const d = X.updateDecision('2.1.0', urgent, '2027-01-01', TODAY);
   assert.equal(d.urgent, true); assert.equal(d.show, true);
   assert.equal(X.updateDecision('2.2.0', urgent, '', TODAY).urgent, false);
+  /* APK لسه ما اتنشرش (apkReady=false): على التطبيق pending من غير بانر
+     ولا رابط ميت؛ على الويب (needsApk=false) التحديث متاح بتحديث الصفحة */
+  const pend = { ...man, apkReady: false };
+  const pd = X.updateDecision('2.2.0', pend, '', TODAY, true);
+  assert.equal(pd.pending, true); assert.equal(pd.show, false); assert.equal(pd.available, false);
+  assert.equal(X.updateDecision('2.2.0', pend, '', TODAY, false).available, true);
+  assert.equal(X.cleanUpdateManifest({ ...pend, apkUrl: 'https://github.com/HossamAldeenHassan/Daftar/releases/download/v2.3.0/daftar-2.3.0.apk' }).apkReady, false);
+  assert.equal(X.cleanUpdateManifest({ version: '2.3.0', apkUrl: 'https://github.com/HossamAldeenHassan/Daftar/releases/download/v2.3.0/daftar-2.3.0.apk' }).apkReady, true);
 });
 
 /* ---- v2.2: تذكير النسخة الاحتياطية ---- */

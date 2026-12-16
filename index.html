@@ -256,7 +256,7 @@
     box-shadow:0 0 26px rgba(236,207,149,.45), inset -3px -3px 8px rgba(150,110,40,.25)}
 
   /* ---------- كروت ---------- */
-  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px;box-shadow:var(--sh-sm)}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px;box-shadow:none}
   .num,.mstrip,.kpis,.money{font-variant-numeric:tabular-nums}
   .card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
   .card-head h2{margin:0;font-size:var(--fs-md);font-weight:700}
@@ -329,7 +329,7 @@
   .sections{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start}
   .sec.wide{grid-column:span 2}
   .sections.mini{gap:12px}
-  .sections.mini .sec{border:1px solid var(--line);background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--sh-sm);overflow:hidden;padding:0;display:flex;flex-direction:column;align-items:stretch}
+  .sections.mini .sec{border:1px solid var(--line);background:var(--surface);border-radius:var(--r-lg);box-shadow:none;overflow:hidden;padding:0;display:flex;flex-direction:column;align-items:stretch}
   .sec .art{height:64px;border-bottom:1px solid var(--line-2);overflow:hidden;flex:0 0 64px}
   .sec .art svg{display:block;width:100%;height:100%}
   @media (max-width:900px){ .sec .art{height:54px;flex-basis:54px} }
@@ -364,7 +364,7 @@
 
   /* ---------- KPI ---------- */
   .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-  .kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px 16px;box-shadow:var(--sh-sm)}
+  .kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:14px 16px;box-shadow:none}
   .kpi .label{font-size:var(--fs-xs);color:var(--text-3)}
   .kpi .value{font-size:var(--fs-xl);font-weight:700;line-height:1.25;margin-top:2px;color:var(--ink)}
   .kpi .value.neg{color:var(--bad)}
@@ -486,8 +486,8 @@
   /* ---------- أهداف ---------- */
   .bar{height:8px;border-radius:99px;background:var(--bg-2);overflow:hidden;margin:12px 0}
   /* الملء من اليمين (بداية RTL): الكتلة بتبدأ من اليمين والتدرج ماشي لليسار */
-  .bar > i{display:block;height:100%;border-radius:99px;margin-inline-start:0;background:linear-gradient(to left,var(--gold-text),var(--gold-deco))}
-  .bar.green > i{background:linear-gradient(to left,#3f7d5c,#8cc0a2)}
+  .bar > i{display:block;height:100%;border-radius:99px;margin-inline-start:0;background:var(--gold-text)}
+  .bar.green > i{background:#3f7d5c}
 
   /* ---------- لوحة الأوامر ---------- */
   .overlay{position:fixed;inset:0;background:rgba(36,31,24,.32);backdrop-filter:blur(4px);z-index:60;
@@ -667,7 +667,7 @@
   .subtaskrow .stitle{flex:1;min-width:0;overflow-wrap:anywhere;font-size:var(--fs-sm)}
   .subtaskrow.done .stitle{color:var(--text-3);text-decoration:line-through}
   .minibar{height:6px;border-radius:99px;background:var(--bg-2);overflow:hidden;min-width:64px}
-  .minibar > i{display:block;height:100%;background:linear-gradient(to left,var(--gold-text),var(--gold-deco))}
+  .minibar > i{display:block;height:100%;background:var(--gold-text)}
   .debtgroup{border:1px solid var(--line-2);border-radius:var(--r-md);padding:14px;margin-bottom:12px;background:var(--surface-2)}
   .debtgroup.overdue{border-color:var(--bad)}
   .debtitem{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 0;border-top:1px solid var(--line-2)}
@@ -691,8 +691,8 @@
   .catrow .cname2{font-weight:600;overflow-wrap:anywhere}
   .catrow .amt{margin-inline-start:auto}
   .catrow .bar{margin:7px 0 2px}
-  .bar.over > i{background:linear-gradient(to left,var(--bad),var(--bad-text))}
-  .bar.near > i{background:linear-gradient(to left,var(--warn),var(--gold-deco))}
+  .bar.over > i{background:var(--bad)}
+  .bar.near > i{background:var(--warn)}
   .delta{font-size:var(--fs-sm);font-weight:600}
   .delta.good{color:var(--ok-text)} .delta.bad{color:var(--bad-text)} .delta.flat{color:var(--text-3)}
   .monthnav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -821,6 +821,13 @@
   .bootloading{max-width:420px;margin:18vh auto 0;text-align:center;padding:24px;
     color:var(--text-2);font-size:var(--fs-md)}
   .bootloading b{display:block;font-size:var(--fs-2xl);color:var(--text);margin-bottom:6px}
+  .herovalue,.kpi b,.mvalue{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+  .skel{margin:22px auto 0;max-width:340px;display:grid;gap:12px}
+  .skel i{display:block;height:18px;border-radius:9px;background:var(--line-2,#e7ddc8);animation:skelpulse 1.2s ease-in-out infinite}
+  .skel i:nth-child(1){height:44px;width:62%}
+  .skel i:nth-child(3){width:78%}
+  @keyframes skelpulse{0%,100%{opacity:.45}50%{opacity:.9}}
+  @media (prefers-reduced-motion:reduce){.skel i{animation:none}}
   /* ---------- v2.4: كشف زكاة/معالج مراجعة/ذاكرة/قفل ----------
      نفس هوية الكريمي والذهبي والكحلي ورموزها، خصائص منطقية،
      أهداف لمس ٤٤px، ومن غير فيض أفقي على ٣٢٠px. */
@@ -1000,6 +1007,7 @@
 <body>
 <div class="bootloading" id="bootLoading" role="status" aria-live="polite">
   <b>دفتر</b>بيفتح بياناتك من الجهاز…
+  <div class="skel" aria-hidden="true"><i></i><i></i><i></i></div>
 </div>
 <div class="shell" :class="'t-'+tab + (toast ? ' has-toast' : '')" x-data="appData()" x-init="boot()" x-cloak>
   <div class="filebar" x-show="fileMode">
@@ -4531,7 +4539,7 @@
     <div class="overlay" @click.self="closePalette()">
       <div class="palette" role="dialog" aria-modal="true" aria-label="بحث وأوامر" @keydown.tab="trapFocus($event)">
         <label class="sr-only" for="paletteInput">بحث أو أمر</label>
-        <input id="paletteInput" placeholder="اكتب أمر أو دوّر على عميل، مشروع، مهمة، حركة…" x-model="query"
+        <input id="paletteInput" placeholder="اكتب أمر أو دوّر على عميل، مشروع، مهمة، حركة…" x-model.debounce.150ms="query"
 @input="resetPaletteIndex()"
                @keydown.escape="closePalette()"
                @keydown.arrow-down.prevent="paletteMove(1)"
@@ -6950,7 +6958,11 @@ const cleanUpdateManifest = raw => {
   if (raw.minSupported && !min) return null;
   return { version, apkUrl,
     notes: String(raw.notes || '').trim().slice(0, 1000),
-    minSupported: min };
+    minSupported: min,
+    /* apkReady=false يعني الإصدار معروف بس ملف الـAPK لسه ما اتنشرش
+       (قبل أول بناء موقّع مثلًا) — ما نعرضش رابط تنزيل ميت. غياب
+       الحقل = جاهز، عشان الملفات القديمة تفضل شغالة. */
+    apkReady: raw.apkReady !== false };
 };
 /* الفحص التلقائي مرة في اليوم كحد أقصى. طابع من المستقبل البعيد
    (ساعة الجهاز كانت غلط) ما يعطّلش الفحص للأبد. */
@@ -6963,15 +6975,20 @@ const updateCheckDue = (lastCheckAt, nowMs) => {
 };
 /* قرار عرض بانر التحديث: متاح لو الإصدار أحدث، وعاجل لو النسخة
    الحالية أقدم من أقل نسخة مدعومة (العاجل ما بيتنامش بـ«لاحقًا»). */
-const updateDecision = (current, manifest, snoozeUntil, today) => {
+const updateDecision = (current, manifest, snoozeUntil, today, needsApk) => {
   const cap = parseISO(today) ? today : todayISO();
   if (!manifest || compareSemver(manifest.version, current) !== 1) {
-    return { available: false, urgent: false, snoozed: false, show: false };
+    return { available: false, urgent: false, snoozed: false, show: false, pending: false };
+  }
+  /* إصدار أحدث معروف بس الـAPK لسه ما اتنشرش: على التطبيق ما نعرضش
+     بانر برابط ميت (pending)؛ على الويب التحديث بييجي بتحديث الصفحة. */
+  if (needsApk !== false && manifest.apkReady === false) {
+    return { available: false, urgent: false, snoozed: false, show: false, pending: true };
   }
   const urgent = !!manifest.minSupported &&
     compareSemver(current, manifest.minSupported) === -1;
   const snoozed = !urgent && parseISO(snoozeUntil) && snoozeUntil > cap;
-  return { available: true, urgent, snoozed: !!snoozed, show: !snoozed };
+  return { available: true, urgent, snoozed: !!snoozed, show: !snoozed, pending: false };
 };
 
 /* تذكير النسخة الاحتياطية: بعد ٣٠ يوم من غير تصدير، أو مفيش نسخة
@@ -17469,7 +17486,7 @@ function appData() {
     get appVersionLabel() { return 'v' + this.appVersion; },
     get updateDecisionNow() {
       return updateDecision(this.appVersion, this.updateInfo,
-        this.settings.updateSnoozeUntil, this.today);
+        this.settings.updateSnoozeUntil, this.today, this.isNativePlatform);
     },
     get updateBannerVisible() {
       return this.ready && !this.bootError && this.updateDecisionNow.show;
@@ -17518,8 +17535,13 @@ function appData() {
         if (!manifest) throw new Error('bad manifest');
         this.updateInfo = manifest;
         const d = updateDecision(this.appVersion, manifest,
-          this.settings.updateSnoozeUntil, this.today);
-        if (d.available) {
+          this.settings.updateSnoozeUntil, this.today, this.isNativePlatform);
+        if (d.pending) {
+          this.updateState = 'pending';
+          this.updateMsg = 'فيه إصدار أحدث: v' + manifest.version +
+            '، بس نسخة التثبيت (APK) لسه ما اتنشرتش، فمفيش رابط تنزيل دلوقتي. ' +
+            'نسختك الحالية شغالة زي ما هي، وهنعرض التحديث أول ما يتنشر.';
+        } else if (d.available) {
           this.updateState = 'available';
           this.updateMsg = 'فيه إصدار أحدث: v' + manifest.version +
             (manifest.notes ? ' — ' + manifest.notes : '') +
