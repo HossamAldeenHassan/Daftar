@@ -1697,6 +1697,9 @@ t('heroNumber modes + salary fallback + compactMinor', () => {
   assert.deepEqual({ ...X.compactMinor(50000) }, { value: 500, unit: '' });
   assert.deepEqual({ ...X.compactMinor(1250000) }, { value: 12.5, unit: 'ألف' });
   assert.deepEqual({ ...X.compactMinor(-200000000) }, { value: -2, unit: 'مليون' });
+  assert.deepEqual({ ...X.compactMinor(120000000) }, { value: 1.2, unit: 'مليون' });
+  assert.deepEqual({ ...X.compactMinor(1250000000) }, { value: 13, unit: 'مليون' });
+  assert.deepEqual({ ...X.compactMinor(250000000000) }, { value: 2.5, unit: 'مليار' });
   const cleaned = X.cleanSettingsRows([{ key: 'prefs',
     value: { heroMode: 'salaryLeft' } }])[0].value;
   assert.equal(cleaned.heroMode, 'salaryLeft');
