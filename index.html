@@ -6,8 +6,7 @@
 <!-- CSP: 'unsafe-eval' is required by bundled Alpine.js 3.14.1 expression evaluator; no external scripts/CDNs, network restricted to GitHub version check only. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://raw.githubusercontent.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>دفتر</title>
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f1e7">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#121a28">
+<meta name="theme-color" content="#07111f">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
@@ -16,13 +15,14 @@
    ومرآته هنا في localStorage عشان ما يحصلش وميض فاتح قبل الإقلاع */
 (function(){try{
   var t=localStorage.getItem('daftar-theme');
-  var dark=t==='dark'||((!t||t==='auto')&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  /* «خزنة الليل» هي الهوية الافتراضية؛ الفاتح اختيار صريح ومتماسك لوحده */
+  var dark=t!=='light';
   document.documentElement.dataset.theme=dark?'dark':'light';
   document.documentElement.style.colorScheme=dark?'dark':'light';
-}catch(e){document.documentElement.dataset.theme='light';}})();
+}catch(e){document.documentElement.dataset.theme='dark';document.documentElement.style.colorScheme='dark';}})();
 </script>
 <!--
-  دفتر — v2.8.0
+  دفتر — v2.9.0
   ملف واحد، بدون build، بدون اعتماديات وقت التشغيل.
   المكتبات مضمّنة:
     Dexie 4.0.8      https://unpkg.com/dexie@4.0.8/dist/dexie.min.js
@@ -80,18 +80,18 @@
   /* الوضع الغامق: كحلي غامق بيحافظ على هوية الكريمي والذهبي.
      النصوص الأساسية والثانوية فوق AA على الأسطح الغامقة. */
   :root[data-theme="dark"]{
-    --bg:#121a28;
-    --bg-2:#1a2436;
-    --surface:#1b2536;
-    --surface-2:#222f45;
-    --line:#3a4a66;
-    --line-2:#2a3850;
-    --text:#f4eee1;
-    --text-2:#ddd3bf;
-    --text-3:#c2b8a2;
-    --gold:#d9b264;
-    --gold-text:#e6c87e;
-    --gold-deco:#d9b264;
+    --bg:#07111f;
+    --bg-2:#0b1728;
+    --surface:#10203a;
+    --surface-2:#162a49;
+    --line:#2b4163;
+    --line-2:#203453;
+    --text:#f7f0df;
+    --text-2:#d8cdb6;
+    --text-3:#b7ab92;
+    --gold:#e3bd72;
+    --gold-text:#ecc987;
+    --gold-deco:#e3bd72;
     --gold-2:#8a6f35;
     --gold-soft:#2e2a1c;
     --gold-grad:#26221a;
@@ -102,9 +102,9 @@
     --ink-2:#ddd3bf;
     --ink-bg:#d9b264;
     --on-ink:#241c0c;
-    --toast-bg:#2e3d57;
-    --topbar-bg:rgba(27,37,54,.88);
-    --mobilebar-bg:rgba(27,37,54,.94);
+    --toast-bg:#1b3357;
+    --topbar-bg:rgba(11,23,40,.92);
+    --mobilebar-bg:rgba(13,28,49,.96);
     --glow-1:#26334a;
     --glow-2:#1c2c40;
     --day-today:#24261e;
@@ -993,6 +993,249 @@
   @media (prefers-reduced-motion: reduce){
     .switch .track,.switch .track::after{transition:none}
   }
+
+  /* ============================================================
+     v2.9 — «خزنة الليل» (التصميم المعتمد من حسام، 2026-12-18)
+     شاشة ليلية بالكامل: كحلي عميق، أسطح متقاربة، ذهبي نادر،
+     بطل واحد مضيء، ختم «د»، تنقل عائم. لا غامق على فاتح ولا
+     خلط ليلي/نهاري في نفس الشاشة؛ الفاتح اختيار صريح متماسك.
+     المسافات: هامش 20، كتل 16، عنوان قسم 24/12، كروت قوائم 12،
+     حشوة كارت 16، داخلي 4/6/8/10، ارتفاع على قد المحتوى.
+     ============================================================ */
+  :root{
+    --sp-page:20px; --sp-block:16px; --sp-card:16px; --sp-list:12px;
+    --r-xl:24px; --r-lg:20px; --r-md:16px; --r-sm:12px;
+    --hero:#fff6e3; --surface-3:#fffdf8; --on-gold:#fffdf8;
+    --fs-xs:13px; --fs-sm:14px; --fs-md:15.5px; --fs-lg:18px;
+    --fs-xl:23px; --fs-2xl:29px; --fs-3xl:40px;
+  }
+  :root[data-theme="dark"]{
+    --hero:#16304f; --surface-3:#1b3357; --on-gold:#241c0c;
+    --sh:0 16px 36px -24px rgba(0,0,0,.85);
+    --sh-sm:0 10px 24px -18px rgba(0,0,0,.8);
+  }
+  body{
+    font-family:"Noto Sans Arabic","IBM Plex Sans Arabic","Noto Kufi Arabic",
+      "Segoe UI",Tahoma,Arial,system-ui,sans-serif;
+    line-height:1.6;
+  }
+  .shell{max-width:1180px;padding:20px var(--sp-page) 40px}
+  .topbar{
+    gap:12px;padding:12px 16px;margin-bottom:16px;border-radius:var(--r-xl);
+    background:var(--topbar-bg);box-shadow:none;
+  }
+  .who{gap:12px}
+  .who .avatar{
+    width:44px;height:44px;flex-basis:44px;border-radius:50%;
+    background:transparent;border:1.5px solid var(--gold-deco);
+    color:var(--gold-text);font-size:17px;
+  }
+  .who .hello{line-height:1.35}
+  .who .name{line-height:1.4}
+  .tabs{gap:4px}
+  .tabs button{min-height:44px;padding:10px 14px;color:var(--text-2)}
+  .tabs button.on{background:var(--gold);color:var(--on-gold);font-weight:700}
+  .layout{gap:16px}
+  .rail{gap:16px}
+  .main{gap:16px}
+  .main > section{gap:16px!important}
+  .two{gap:16px}
+  .sections,.sections.mini{gap:12px}
+  .kpis{gap:12px}
+  .card{
+    padding:var(--sp-card);border-radius:var(--r-lg);
+    border-color:var(--line-2);box-shadow:none;
+  }
+  .card-head{
+    align-items:center;gap:12px;margin-bottom:12px;min-height:44px;
+  }
+  .card-head h2,.card-head h3{line-height:1.4}
+  .card-head .hint,.card-head .muted{line-height:1.5}
+  /* البطل الواحد المضيء + تسطير دفتر شبحي داخله فقط */
+  .card.homestats{
+    position:relative;overflow:hidden;background:var(--hero);
+    border-color:var(--line);padding:20px 16px;
+  }
+  .card.homestats::before{
+    content:"";position:absolute;inset-block:16px;inset-inline-end:16px;
+    width:1px;background:var(--gold-deco);opacity:.45;pointer-events:none;
+  }
+  .card.homestats > *{position:relative}
+  .herorow{align-items:center;gap:12px}
+  .herolabel{font-size:var(--fs-sm);color:var(--text-2);line-height:1.5}
+  .herovalue{
+    font-size:var(--fs-3xl);line-height:1.25;color:var(--gold-text);
+    margin-top:4px;min-height:44px;
+  }
+  .herosub{font-size:var(--fs-sm);line-height:1.6;margin-top:6px}
+  .heroswitch{gap:8px}
+  .heroswitch button{padding:10px 14px;background:var(--surface);color:var(--text-2)}
+  .heroswitch button[aria-pressed="true"]{
+    background:var(--gold);border-color:var(--gold);color:var(--on-gold);
+  }
+  .statcircles{gap:8px;margin-top:16px}
+  .statcircle{gap:6px;padding:8px 2px;border-radius:var(--r-md)}
+  .statcircle .ring{background:conic-gradient(var(--gold) calc(var(--p,0)*1%),var(--line-2) 0)}
+  .statcircle .ring b{background:var(--hero);color:var(--text)}
+  .statcircle .slabel{line-height:1.4}
+  .statcircle .ssub{font-size:12px;line-height:1.4}
+  /* الساعة والترحيب من نفس عائلة البطل، لا بطاقة غريبة عن الشاشة */
+  .clockcard{
+    background:var(--hero);color:var(--text);border:1px solid var(--line);
+    border-radius:var(--r-lg);padding:16px;box-shadow:none;
+  }
+  .clockcard .greet,.clockcard .date,.clockcard .done{color:var(--text-2)}
+  .clockcard .time{color:var(--text);margin:4px 0}
+  .clockcard .time span{color:var(--text-2)}
+  .clockcard .cta{
+    margin-top:12px;background:var(--gold);color:var(--on-gold);font-weight:700;
+  }
+  .clockcard .cta:hover{background:var(--gold);filter:brightness(1.06)}
+  .moon{background:transparent;box-shadow:inset -11px 3px 0 0 var(--gold-deco)}
+  .welcome h2{color:var(--text)}
+  .welcome p,.welcome label{color:var(--text-2)}
+  .welcome input{background:var(--surface-2);border-color:var(--line);color:var(--text)}
+  .welcome .tplbtn{background:var(--surface-2);border-color:var(--line);color:var(--text)}
+  .welcome .tplbtn span{color:var(--text-2)}
+  /* أزرار وحقول */
+  .btn{
+    min-height:44px;padding:10px 16px;border-radius:999px;box-shadow:none;
+    align-items:center;justify-content:center;line-height:1.4;
+  }
+  .btn.primary,.btn.gold{
+    background:var(--gold);border-color:var(--gold);color:var(--on-gold);font-weight:700;
+  }
+  .btn.sm{min-height:44px;padding:8px 12px}
+  .chip,.pill,.badge{
+    min-height:32px;padding:6px 12px;align-items:center;line-height:1.4;
+  }
+  button.chip{min-height:44px}
+  input,select,textarea{
+    min-height:48px;padding:12px 16px;border-radius:14px;line-height:1.5;
+  }
+  label{margin:0 0 6px;line-height:1.5}
+  .fields{gap:12px}
+  .fld{gap:6px}
+  .datebox{min-height:48px;padding:12px 16px;border-radius:14px}
+  .seg{gap:8px}
+  .seg button{padding:10px 16px}
+  .seg button.on{background:var(--gold);border-color:var(--gold);color:var(--on-gold)}
+  /* صفوف القوائم: منتصف واحد ومسافة ثابتة وفاصل في المنتصف */
+  .item,.trow,.crow,.subrow,.habitrow,.forgotrow,.modulerow{
+    align-items:center;padding:12px 0;gap:12px;
+  }
+  .item:first-child,.trow:first-child,.crow:first-child{padding-top:4px}
+  .item:last-child,.trow:last-child,.crow:last-child{padding-bottom:4px}
+  .ttitle,.cname,.item .title{font-size:var(--fs-md);line-height:1.5}
+  .tsub,.csub,.item .sub{font-size:var(--fs-xs);line-height:1.55;margin-top:4px}
+  .camount{line-height:1.35}
+  .camount small{margin-top:4px;line-height:1.45}
+  .insightrow{align-items:center;gap:12px;padding:12px 0}
+  .remindrow{align-items:center;gap:12px;padding:12px 4px}
+  .empty{padding:20px 16px;border-radius:var(--r-lg);line-height:1.65}
+  /* أقسام ومؤشرات */
+  .sec,.sections.mini .sec{border-radius:var(--r-lg);border-color:var(--line-2)}
+  .sec .sbody,.sections.mini .sec .sbody{padding:16px;gap:8px}
+  .sec .sico,.sections.mini .sec .sico{
+    background:var(--surface-2);border:1px solid var(--line-2);color:var(--gold-text);
+  }
+  :root[data-theme="dark"] .sec .art{filter:brightness(.72) saturate(.72)}
+  .kpi{padding:16px;border-radius:var(--r-lg);border-color:var(--line-2);display:flex;flex-direction:column;justify-content:center;gap:4px}
+  .kpi .value{line-height:1.35;margin-top:0;align-self:flex-start}
+  .datebox{display:flex;width:100%;min-height:48px;padding:12px 16px;align-items:center}
+  .datebox input{flex:1;min-width:0}
+  .kpi .hint{line-height:1.5;margin-top:4px}
+  .mstrip{padding:16px}
+  .mstrip .mrow{gap:4px;padding:0 12px;justify-content:center}
+  .mstrip .mrow:first-child{padding-inline-start:0}
+  .mstrip .mrow .label,.mstrip .mrow .value{line-height:1.45}
+  details.fold{padding:4px 16px 16px;border-radius:var(--r-lg);border-color:var(--line-2)}
+  details.fold>summary{min-height:52px}
+  details.fold>.card{margin-top:12px}
+  .quotebox,.profitbox,.debtgroup,.wizardstep{
+    padding:16px;border-radius:var(--r-md);margin-top:12px;
+  }
+  .mtile{padding:16px;border-radius:var(--r-md)}
+  .morning-grid{gap:12px}
+  .tplgrid{gap:12px}
+  .tplbtn{padding:16px;border-radius:var(--r-md)}
+  .day{padding:16px;border-radius:var(--r-md);gap:12px}
+  .agenda{gap:12px}
+  .cal{gap:4px}
+  .cal .cday{min-height:44px;border-radius:12px}
+  .monthcal{gap:6px}
+  .mday{border-radius:12px;padding:8px 4px}
+  table th,table td{padding:12px 8px;vertical-align:middle}
+  .ecards{gap:12px}
+  .ecard{padding:16px;border-radius:var(--r-md)}
+  .bar{margin:10px 0}
+  /* مودالات وقفل وتنبيهات */
+  .overlay{background:rgba(3,8,16,.72);padding:16px}
+  :root[data-theme="light"] .overlay{background:rgba(36,31,24,.36)}
+  .palette,.stmt-sheet,.tplpreview{border-radius:var(--r-xl);box-shadow:var(--sh)}
+  .palette input{padding:16px 20px}
+  .palette .results{padding:12px}
+  .palette .res{min-height:48px;padding:10px 12px;border-radius:12px}
+  .menu{padding:8px;border-radius:16px;background:var(--surface-3)}
+  .menu button{min-height:44px;padding:10px 12px;border-radius:10px}
+  .lockcard{padding:20px 16px;border-radius:var(--r-xl)}
+  .lockcard .lockmark{
+    border-radius:50%;background:transparent;
+    border:1.5px solid var(--gold-deco);color:var(--gold-text);
+  }
+  .toast{
+    background:var(--surface-3);color:var(--text);
+    border:1px solid var(--line);border-radius:var(--r-md);padding:12px 16px;
+  }
+  .toast .btn{border-color:var(--line);color:var(--text)}
+  .updatebanner{padding:16px;margin-top:16px;border-radius:var(--r-lg)}
+  .filebar{display:block;padding:12px 16px;margin-bottom:16px;border-radius:var(--r-md);line-height:1.7}
+  .bootloading{color:var(--text-2)}
+  .skel i{background:var(--line-2)}
+  @media (max-width:1000px){
+    .shell{padding:16px var(--sp-page) 40px}
+    .card{padding:16px}
+  }
+  @media (max-width:700px){
+    .shell{padding:16px var(--sp-page) calc(104px + env(safe-area-inset-bottom))}
+    .topbar{padding:12px 16px;margin-bottom:16px;border-radius:var(--r-xl)}
+    .layout,.main,.main > section{gap:16px!important}
+    .card{padding:16px}
+    .card.homestats{padding:20px 16px}
+    .herovalue{font-size:36px}
+    .statcircles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+    .kpis{gap:12px}
+    .sections,.sections.mini{gap:12px}
+    .mstrip{grid-template-columns:1fr 1fr;gap:12px;padding:16px}
+    .mstrip .mrow{padding:0;border-inline-start:0}
+    .item,.trow,.crow{padding:12px 0;gap:12px}
+    .toast{bottom:calc(92px + env(safe-area-inset-bottom))}
+    /* التنقل العائم: كبسولة واحدة وخانات متساوية */
+    .mobilebar{
+      inset-inline:var(--sp-page);
+      bottom:calc(12px + env(safe-area-inset-bottom));
+      padding:6px;border:1px solid var(--line);border-radius:999px;
+      background:var(--mobilebar-bg);box-shadow:var(--sh);
+      gap:4px;justify-content:stretch;
+    }
+    .mobilebar button{
+      flex:1 1 0;min-width:0;height:52px;min-height:52px;padding:4px 2px;
+      border-radius:999px;gap:4px;color:var(--text-2);font-size:12px;
+      align-content:center;justify-items:center;
+    }
+    .mobilebar button svg{width:19px;height:19px}
+    .mobilebar button.on{
+      background:var(--gold);color:var(--on-gold);font-weight:700;
+    }
+  }
+  @media (max-width:360px){
+    :root{--sp-page:16px}
+    .shell{padding-inline:16px}
+    .mobilebar{inset-inline:12px}
+    .mobilebar button{font-size:11.5px}
+    .herovalue{font-size:32px}
+    .card.homestats::before{inset-inline-end:12px}
+  }
 </style>
 </head>
 <body>
@@ -1245,7 +1488,7 @@
                     :aria-pressed="voiceListening"
                     :aria-label="voiceListening ? 'بيسمع… دوس للإيقاف' : 'إدخال صوتي بالعربي'"
                     @click="toggleVoice()"
-                    x-text="voiceListening ? 'بيسمع…' : '🎤 صوت'"></button>
+                    x-text="voiceListening ? 'بيسمع…' : 'صوت'"></button>
             <button class="btn primary" @click="confirmQuick()"
                     x-text="quickParsed ? 'سجّلها' : 'احفظ في الوارد'"></button>
           </div>
@@ -1303,7 +1546,7 @@
           <div class="list">
             <template x-for="t in mitTasks" :key="'mit'+t.id">
               <div class="item">
-                <span aria-hidden="true">⭐</span>
+                <span aria-hidden="true">★</span>
                 <div class="grow"><p class="title" x-text="t.title"></p></div>
                 <button class="btn sm tall" @click="completeTask(t)">خلصت</button>
                 <button class="btn sm tall ghost" @click="toggleMit(t)">شيلها</button>
@@ -2335,7 +2578,7 @@
           <div x-show="bnplResult" style="margin-top:10px">
             <p style="margin:0" x-text="bnplResult ? ('هتدفع في الآخر ' + money(bnplResult.totalMinor) + ' بدل ' + money(bnplResult.cashMinor) + ' كاش — زيادة ' + money(bnplResult.extraMinor) + ' (' + pct(bnplResult.extraPct) + '، يعني حوالي ' + pct(bnplResult.approxYearlyPct) + ' سنويًا تقريبًا).') : ''"></p>
             <p class="muted" x-show="bnplResult && bnplResult.burdenPct != null" style="margin:4px 0 0"
-               x-text="bnplResult ? ('القسط ده ' + pct(bnplResult.burdenPct) + ' من متوسط دخلك الشهري' + (bnplResult.burdenWarn ? ' ⚠️ فوق ٣٠٪ — عبء تقيل مع دخل متقلب' : '') + '. الأرقام من اللي كتبته انت، راجع شروط الجهة وغرامات التأخير بنفسك قبل ما تمضي.') : ''"></p>
+               x-text="bnplResult ? ('القسط ده ' + pct(bnplResult.burdenPct) + ' من متوسط دخلك الشهري' + (bnplResult.burdenWarn ? ' — فوق ٣٠٪ — عبء تقيل مع دخل متقلب' : '') + '. الأرقام من اللي كتبته انت، راجع شروط الجهة وغرامات التأخير بنفسك قبل ما تمضي.') : ''"></p>
           </div>
         </div>
 
@@ -2352,14 +2595,14 @@
             <template x-for="j in liveJars" :key="j.id">
               <div class="jarrow">
                 <div class="inline" style="justify-content:space-between">
-                  <b x-text="(j.type==='seasonal' ? '🌙 ' : '💰 ') + j.name"></b>
+                  <b x-text="j.name"></b>
                   <span class="money" x-text="money(jarInfo(j).balanceMinor) + (j.goalMinor ? (' من ' + money(j.goalMinor)) : '')"></span>
                 </div>
                 <div class="bar" x-show="j.goalMinor" role="progressbar" :aria-label="'تقدم حصالة ' + j.name"
                      aria-valuemin="0" aria-valuemax="100" :aria-valuenow="jarInfo(j).pct">
                   <i :style="'width:' + jarInfo(j).pct + '%'"></i></div>
                 <p class="muted" style="margin:4px 0 0"
-                   x-text="[jarInfo(j).accountName ? ('في حساب ' + jarInfo(j).accountName) : '', j.targetDate ? ('الهدف ' + shortDate(j.targetDate)) : '', jarInfo(j).need.state === 'done' ? 'وصلت للهدف 🎉' : '', jarInfo(j).need.state === 'ontrack' ? ('محتاج تحوّش ' + money(jarInfo(j).need.monthlyMinor) + ' شهريًا عشان توصل في معادك') : '', jarInfo(j).need.state === 'overdue' ? ('معاد الهدف فات ولسه فاضل ' + money(jarInfo(j).need.remainingMinor)) : '', jarInfo(j).need.state === 'nodate' && j.goalMinor ? ('فاضل ' + money(jarInfo(j).need.remainingMinor) + ' على الهدف') : ''].filter(Boolean).join(' · ')"></p>
+                   x-text="[jarInfo(j).accountName ? ('في حساب ' + jarInfo(j).accountName) : '', j.targetDate ? ('الهدف ' + shortDate(j.targetDate)) : '', jarInfo(j).need.state === 'done' ? 'وصلت للهدف ' : '', jarInfo(j).need.state === 'ontrack' ? ('محتاج تحوّش ' + money(jarInfo(j).need.monthlyMinor) + ' شهريًا عشان توصل في معادك') : '', jarInfo(j).need.state === 'overdue' ? ('معاد الهدف فات ولسه فاضل ' + money(jarInfo(j).need.remainingMinor)) : '', jarInfo(j).need.state === 'nodate' && j.goalMinor ? ('فاضل ' + money(jarInfo(j).need.remainingMinor) + ' على الهدف') : ''].filter(Boolean).join(' · ')"></p>
                 <p class="muted" x-show="j.type==='seasonal'" style="margin:4px 0 0"
                    x-text="'ظرف موسم' + (j.calendar==='hijri' ? (' — تاريخ هجري تقريبي (' + fmtPlain(j.hijriDay) + '/' + fmtPlain(j.hijriMonth) + ' هـ ≈ ' + shortDate(j.targetDate) + '، رؤية الهلال ممكن تفرق يومين)') : '') + (jarSeasonSuggestion(j) ? (' · السنة اللي فاتت صرفت ' + money(jarSeasonSuggestion(j).suggestedMinor) + ' في نفس الموسم') : '')"></p>
                 <div class="inline" style="margin-top:8px">
@@ -3315,7 +3558,7 @@
                     <button role="menuitem" @click="completeTask(t); menuFor=''" x-text="t.status==='done' ? 'رجّعها مفتوحة' : 'خلّصها'"></button>
                     <button role="menuitem" @click="editTask(t)">تعديل المهمة</button>
                     <button role="menuitem" @click="toggleToday(t); menuFor=''" x-text="(t.todayFlag && t.todayFlagDate===today) ? 'شيلها من النهاردة' : 'حطها في النهاردة'"></button>
-                    <button role="menuitem" @click="toggleMit(t); menuFor=''" x-text="t.mitDate===today ? '⭐ شيلها من أهم ٣' : '☆ حطها في أهم ٣ النهاردة'"></button>
+                    <button role="menuitem" @click="toggleMit(t); menuFor=''" x-text="t.mitDate===today ? '★ شيلها من أهم ٣' : '☆ حطها في أهم ٣ النهاردة'"></button>
                     <button role="menuitem" @click="postponeTask(t); menuFor=''">أجّلها لبكرة</button>
                     <button role="menuitem" @click="taskDeferPrompt(t); menuFor=''">تأجيل لوقت…</button>
                     <button role="menuitem" x-show="t.state!=='waiting'" @click="taskWaitingPrompt(t); menuFor=''">في انتظار حد/حاجة…</button>
@@ -3369,7 +3612,7 @@
           <div class="card-head"><h2>خط القبض</h2>
             <span class="muted">مستحق ← محجوز عند المنصة ← اتقبض</span></div>
           <div class="empty" x-show="concentration.top && concentration.top.warn" style="text-align:start;margin-bottom:10px">
-            <b>⚠️ تركيز دخل</b>
+            <b>تركيز دخل</b>
             <span x-text="concentration.top ? ('عميل «' + concentration.top.name + '» جايب ' + pct(concentration.top.sharePct) + ' من دخلك آخر ٦ شهور (' + money(concentration.top.incomeMinor) + ' من ' + money(concentration.totalMinor) + '). لو وقف، دخلك هيتهز — فكّر تنوّع عملاءك.') : ''"></span>
           </div>
           <p class="muted" x-show="concentration.totalMinor && !(concentration.top && concentration.top.warn)" style="margin:0 0 8px"
@@ -4352,9 +4595,9 @@
               </select></div>
             <div><label for="themeSelect">المظهر</label>
               <select id="themeSelect" x-model="settings.theme" @change="saveTheme()">
-                <option value="auto">حسب الجهاز</option>
+                <option value="auto">خزنة الليل (الافتراضي)</option>
                 <option value="light">فاتح</option>
-                <option value="dark">غامق</option>
+                <option value="dark">خزنة الليل</option>
               </select></div>
             <div><label for="uiFontRange">حجم خط التطبيق: <bdi class="num" x-text="settings.uiFont"></bdi></label>
               <input id="uiFontRange" type="range" min="14" max="20" step="1"
@@ -4628,10 +4871,9 @@
         <input id="nameInput" x-model="nameDraft" maxlength="30" autocomplete="given-name" enterkeyhint="done"
                :aria-invalid="!!errs.name" aria-describedby="welcomeNameErr" @input="clearErr('name')"
                placeholder="مثال: منى" @keydown.enter="saveName()">
-        <p class="ferr" id="welcomeNameErr" x-show="errs.name" x-text="errs.name" style="color:#f4b3a2"></p>
+        <p class="ferr" id="welcomeNameErr" x-show="errs.name" x-text="errs.name"></p>
         <label for="welcomeCurrency" style="margin-top:12px">عملتك إيه؟ (اسمها بس جنب المبالغ)</label>
-        <select id="welcomeCurrency" x-model="currencyDraft"
-                style="background:#f4eee1;border-color:transparent;color:#20293a">
+        <select id="welcomeCurrency" x-model="currencyDraft">
           <option value="ج.م">جنيه مصري (ج.م)</option>
           <option value="ر.س">ريال سعودي (ر.س)</option>
           <option value="د.إ">درهم إماراتي (د.إ)</option>
@@ -4945,7 +5187,7 @@
           <p class="muted" style="margin:10px 0 0"
              x-text="[smsReview.reference ? ('رقم العملية: ' + smsReview.reference) : '', smsReview.balanceAfterMinor != null ? ('الرصيد بعدها في الرسالة: ' + money(smsReview.balanceAfterMinor)) : '', smsReview.feeMinor ? ('رسوم مذكورة: ' + money(smsReview.feeMinor) + ' (مش داخلة في المبلغ)') : ''].filter(Boolean).join(' · ')"></p>
           <div class="empty" x-show="smsReview.duplicateId" style="margin-top:10px;text-align:start">
-            <b>⚠️ شكلها متسجلة قبل كده</b>
+            <b>شكلها متسجلة قبل كده</b>
             لقينا حركة بنفس المبلغ والمرجع أو نفس الطرف في نفس اليوم. لو دي نفس العملية، اقفل من غير حفظ.
             <label class="checkrow" style="margin-top:8px">
               <input type="checkbox" x-model="smsReview.confirmDuplicate">
@@ -5035,7 +5277,7 @@ const MAX_ICS_BYTES = 5 * 1024 * 1024;
 const MAX_ICS_EVENTS = 2000;
 const MAX_MINOR = 1000000000000;               /* ١٠ مليار جنيه بالقروش — سقف أي مبلغ */
 
-const APP_VERSION = '2.8.0';
+const APP_VERSION = '2.9.0';
 const APP_BUILD = 'v' + APP_VERSION;
 /* ملف الإصدار على GitHub: الفحص بيقراه بس، وما بيبعتش أي بيانات أو معرّفات */
 const UPDATE_MANIFEST_URL =
@@ -10430,12 +10672,12 @@ function appData() {
     /* ---------- المظهر والتنقل ---------- */
     applyTheme() {
       const pref = ['auto', 'light', 'dark'].includes(this.settings.theme) ? this.settings.theme : 'auto';
-      const dark = pref === 'dark' || (pref === 'auto' && window.matchMedia &&
-        matchMedia('(prefers-color-scheme: dark)').matches);
+      /* الافتراضي «خزنة الليل»؛ الفاتح لا يظهر إلا باختيار صريح */
+      const dark = pref !== 'light';
       document.documentElement.dataset.theme = dark ? 'dark' : 'light';
       document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
       document.querySelectorAll('meta[name="theme-color"]').forEach(m =>
-        m.setAttribute('content', dark ? '#121a28' : '#f6f1e7'));
+        m.setAttribute('content', dark ? '#07111f' : '#f6f1e7'));
       try { localStorage.setItem('daftar-theme', pref); } catch (e) { /* خصوصية المتصفح */ }
       if (!this._themeBound && window.matchMedia) {
         this._themeBound = true;
@@ -13516,7 +13758,7 @@ function appData() {
           startedAt: now, endsAt: now + st.breakMin * 60000,
           pausedRemainingMs: justFinished ? 0 : st.breakMin * 60000
         }));
-        this.flash('خلصت جلسة التركيز 🎉 خد بريك ' +
+        this.flash('خلصت جلسة التركيز خد بريك ' +
           this.fmtPlain(st.breakMin) + ' دقايق', false, 8000);
       } else {
         await this.persistFocus(Object.assign({}, st,

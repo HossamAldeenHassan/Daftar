@@ -19,3 +19,6 @@
 ## tests/worst-day.test.mjs (188 lines)
 - functions: t:29, ta:30, amountMinor:121
 - storage keys EXTRACTED: -
+
+## v2.9.0 design layer (manual note)
+- «خزنة الليل» override layer at the end of the `<style>` block in `index.html`: spacing tokens `--sp-page/--sp-block/--sp-card/--sp-list`, night tokens under `:root[data-theme="dark"]`, hero `.card.homestats`, floating `.mobilebar` capsule. Default theme is night; only an explicit stored `light` preference renders light. Guarded by `tests/design.test.mjs`.
