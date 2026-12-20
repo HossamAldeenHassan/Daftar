@@ -65,7 +65,9 @@ vm.runInContext(src + `
   cleanCommissions, commissionSummary, projectProfit, trueProfitSummary,
   cleanCatalog, MODULE_DEFS, cleanModules, moduleOn,
   cleanAuditLog, appendAuditLog,
-  evalMathExpr, cleanCoupons, couponStatus, hasDangerousKeys };`, ctx);
+  evalMathExpr, cleanCoupons, couponStatus, hasDangerousKeys,
+  cleanPriceHistory, appendPriceHistory, subscriptionRadar,
+  quickConfirmModel, MODULE_MAP, ALL_TASK_SOURCES, collectAllTasks };`, ctx);
 const X = ctx.__x;
 
 let passed = 0;
@@ -692,7 +694,7 @@ t('semver parse/compare', () => {
   assert.equal(X.compareSemver('2.2.0', '2.2.0'), 0);
   assert.equal(X.compareSemver('2.2.0', '2.10.0'), -1); /* رقمي مش نصي */
   assert.equal(X.compareSemver('x', '2.2.0'), null);
-  assert.equal(X.APP_VERSION, '2.9.0');
+  assert.equal(X.APP_VERSION, '2.10.0');
 });
 t('cleanUpdateManifest accepts official, rejects tampered', () => {
   const good = { version: '2.3.0', notes: 'جديد',
@@ -1878,7 +1880,7 @@ t('dataHealthCheck: read-only counts, deleted rows ignored', () => {
 });
 t('v2.7 markers present, version bumped, no cloud/serial surface', () => {
   const html = readFileSync(join(here, '..', 'index.html'), 'utf8');
-  assert.equal(X.APP_VERSION, '2.9.0');
+  assert.equal(X.APP_VERSION, '2.10.0');
   assert.ok(html.includes('نظرة هادية'));
   assert.ok(html.includes('quickAction('));
   assert.ok(html.includes('runHealthCheck()'));
@@ -2089,7 +2091,7 @@ t('homeInsights: forgotten 15/30 joins calm card, 7 stays in clients', () => {
 });
 t('v2.8 markers present, manual whatsapp only, no cloud/serial surface', () => {
   const html = readFileSync(join(here, '..', 'index.html'), 'utf8');
-  assert.equal(X.APP_VERSION, '2.9.0');
+  assert.equal(X.APP_VERSION, '2.10.0');
   for (const marker of ['منسي ومحتاج متابعة', 'عرض السعر', 'الربح الحقيقي',
     'محفظة العمولات', 'قائمة أسعارك', 'وحدات دفتر', 'سجل التغييرات',
     'سجل الطلب', 'سجل العميل', 'touchForgotten(', 'setQuoteState(',
@@ -2130,5 +2132,152 @@ t('security & UNSLOP: CSP present, zero CSS gradients, nested __proto__ rejected
   const bad = JSON.parse('{"schemaVersion":2,"data":{"clients":[],"projects":[],"tasks":[],"entries":[],"accounts":[],"events":[],"inbox":[],"goals":[],"learning":[],"settings":[],"dailyNotes":[],"habits":[],"habitLogs":[],"gam3eyas":[],"budgets":[],"__proto__":{"x":1}}}');
   assert.notEqual(X.validateBackupData(bad), '');
 });
+
+t('v2.10 subscription radar: increase from generated copies, honest total, unknown stays unknown', () => {
+  const tpl = (id, note, amountMinor, extra) => Object.assign({ id, kind: 'commitment',
+    status: 'due', subscription: true, recurrence: 'monthly', note, amountMinor,
+    dueDate: '2026-12-05', date: '2026-11-05', deletedAt: null }, extra || {});
+  const copy = (id, templateId, genMonth, amountMinor, status) => ({ id,
+    kind: 'commitment', status: status || 'paid', subscription: false,
+    recurrence: 'none', templateId, genMonth, amountMinor,
+    dueDate: genMonth + '-05', date: genMonth + '-05', note: 'نسخة', deletedAt: null });
+  const entries = [
+    tpl('s1', 'نتفليكس', 25000),
+    copy('c1', 's1', '2026-10', 20000), copy('c2', 's1', '2026-11', 20000),
+    copy('c3', 's1', '2026-12', 25000, 'due'),
+    tpl('s2', 'أدوات', 10000),
+    tpl('s3', 'ملغي', 99000, { status: 'void', cancelledAt: '2026-11-01' }),
+    tpl('s4', 'رخص', 8000, { priceHistory: [{ at: '2026-12-01', fromMinor: 10000, toMinor: 8000 }] }),
+  ];
+  const r = X.subscriptionRadar(entries, '2026-12-20');
+  assert.equal(r.count, 3);
+  assert.equal(r.monthlyMinor, 43000);          /* الملغي بره الإجمالي */
+  assert.equal(r.yearlyMinor, 43000 * 12);
+  assert.equal(r.increased.length, 1);
+  assert.equal(r.increased[0].entry.id, 's1');
+  assert.equal(r.increased[0].prevMinor, 20000);
+  assert.equal(r.increased[0].deltaMinor, 5000);
+  assert.equal(Math.round(r.increased[0].deltaPct), 25);
+  assert.equal(r.totalIncreaseMinor, 5000);
+  const s2 = r.items.find(x => x.entry.id === 's2');
+  assert.equal(s2.prevMinor, null);             /* مفيش سعر قديم = مش معروف، مش صفر */
+  assert.equal(s2.increased, false);
+  assert.equal(r.unknownCount, 1);
+  const s4 = r.items.find(x => x.entry.id === 's4');
+  assert.equal(s4.decreased, true);
+  assert.equal(s4.prevMinor, 10000);
+  assert.equal(X.subscriptionRadar([], '2026-12-20').monthlyMinor, 0);
+  assert.equal(X.subscriptionRadar(null, '2026-12-20').count, 0);
+});
+
+t('v2.10 price history: append only real changes, junk cleaned, cap kept', () => {
+  assert.equal(JSON.stringify(X.appendPriceHistory([], '2026-12-20', 20000, 25000)),
+    JSON.stringify([{ at: '2026-12-20', fromMinor: 20000, toMinor: 25000 }]));
+  assert.equal(X.appendPriceHistory([], '2026-12-20', 20000, 20000).length, 0);
+  assert.equal(X.appendPriceHistory([], 'مش تاريخ', 1, 2).length, 0);
+  assert.equal(X.cleanPriceHistory([{ at: '2026-12-01', fromMinor: -5, toMinor: 10 },
+    { at: '2026-12-02', fromMinor: 10, toMinor: 10 }, 'junk', null]).length, 0);
+  const many = Array.from({ length: 40 }, (_, i) =>
+    ({ at: '2026-01-' + String((i % 28) + 1).padStart(2, '0'), fromMinor: i, toMinor: i + 1 }));
+  assert.ok(X.cleanPriceHistory(many).length <= 24);
+});
+
+t('v2.10 quick confirmation model: dialect rows + honest warnings, local rules only', () => {
+  const exp = X.quickConfirmModel(X.parseQuick('صرفت ٢٠٠ مواصلات', '2026-12-20'), '2026-12-20');
+  assert.equal(exp.kindLabel, 'مصروف اتدفع');
+  assert.ok(exp.rows.some(r => r.label === 'المبلغ' && r.amountMinor === 20000));
+  assert.ok(exp.rows.some(r => r.label === 'التصنيف' && r.value === 'مواصلات'));
+  assert.ok(exp.warnings.some(w => w.includes('النهاردة')));
+  const task = X.quickConfirmModel(X.parseQuick('مهمة أتصل بأحمد', '2026-12-20'), '2026-12-20');
+  assert.equal(task.kindLabel, 'مهمة');
+  assert.ok(task.warnings.some(w => w.includes('مفيش تاريخ')));
+  const sub = X.quickConfirmModel(X.parseQuick('اشتراك نتفليكس ٢٠٠ كل شهر', '2026-12-20'), '2026-12-20');
+  assert.equal(sub.kindLabel, 'اشتراك شهري');
+  assert.ok(sub.warnings.some(w => w.includes('بيتكرر كل شهر')));
+  const other = X.quickConfirmModel(X.parseQuick('صرفت ٥٠ حاجات', '2026-12-20'), '2026-12-20');
+  assert.ok(other.warnings.some(w => w.includes('أخرى')));
+  assert.equal(X.quickConfirmModel(null, '2026-12-20'), null);
+  const html = readFileSync(join(here, '..', 'index.html'), 'utf8');
+  assert.ok(html.includes('فهمناها كده — صح؟ مش هيتسجل حاجة غير لما تأكد'));
+  assert.ok(html.includes('احفظها في الوارد زي ما هي'));
+  assert.ok(html.includes('quickEnter()'));
+});
+
+t('v2.10 all tasks unified by source: open only, overdue first, money untouched', () => {
+  const src = {
+    tasks: [
+      { id: 't1', title: 'مهمة متأخرة', status: 'open', dueDate: '2026-12-10', deletedAt: null },
+      { id: 't2', title: 'خلصت', status: 'done', dueDate: '2026-12-10', deletedAt: null },
+      { id: 't3', title: 'من غير تاريخ', status: 'open', dueDate: '', deletedAt: null },
+    ],
+    entries: [
+      { id: 'e1', kind: 'commitment', status: 'due', note: 'إيجار', amountMinor: 500000, dueDate: '2026-12-25', deletedAt: null },
+      { id: 'e2', kind: 'commitment', status: 'paid', note: 'اتدفع', amountMinor: 100, dueDate: '2026-12-01', deletedAt: null },
+      { id: 'e3', kind: 'commitment', status: 'due', subscription: true, recurrence: 'monthly', note: 'قالب اشتراك', amountMinor: 20000, dueDate: '2026-12-05', deletedAt: null },
+      { id: 'e4', kind: 'receivable', status: 'due', direction: 'in', note: 'مستحق من عميل', amountMinor: 300000, dueDate: '2026-12-15', deletedAt: null },
+      { id: 'e5', kind: 'income', status: 'paid', linkId: 'e4', amountMinor: 300000, date: '2026-12-16', deletedAt: null },
+      { id: 'e6', kind: 'receivable', status: 'due', direction: 'out', personName: 'أحمد', note: '', amountMinor: 50000, dueDate: '2026-12-22', deletedAt: null },
+    ],
+    projects: [{ id: 'p1', name: 'مشروع تسليم', status: 'شغال', deadline: '2026-12-28', clientId: 'cl1', deletedAt: null },
+               { id: 'p2', name: 'خلص', status: 'خلص', deadline: '2026-12-01', deletedAt: null }],
+    clients: [{ id: 'cl1', name: 'عميل أ', nextStep: 'أكلم العميل', nextStepDate: '2026-12-21', deletedAt: null }],
+    events: [{ id: 'ev1', title: 'موعد جاي', start: '2026-12-23T10:00', deletedAt: null },
+             { id: 'ev2', title: 'موعد فات', start: '2026-12-01T10:00', deletedAt: null }],
+    gam3eyas: [{ id: 'g1', name: 'جمعية الشغل', amountMinor: 100000, members: 10,
+      startMonth: '2026-10', myTurnMonth: '2027-03', paidMonths: ['2026-10', '2026-11'], deletedAt: null }],
+    goals: [{ id: 'go1', title: 'هدف', status: 'نشط', deadline: '2027-01-15', deletedAt: null }],
+    learning: [{ id: 'l1', topic: 'صيني', state: 'شغال', targetDate: '2026-12-30', deletedAt: null }],
+    inbox: [{ id: 'i1', text: 'فكرة في الوارد', createdAt: '2026-12-19T09:00:00Z', deletedAt: null }],
+    settings: {
+      documents: [{ id: 'd1', name: 'رخصة', expiryDate: '2027-01-05', remindDays: 30, deletedAt: null },
+                  { id: 'd2', name: 'بطاقة بعيدة', expiryDate: '2027-12-01', remindDays: 30, deletedAt: null }],
+      meds: [], coupons: [{ id: 'cp1', code: 'X1', store: 'متجر', expiresAt: '2026-12-24', deletedAt: null }],
+      commissions: [{ id: 'cm1', title: 'عمولة منصة', direction: 'in', amountMinor: 70000, state: 'pending', dueDate: '2026-12-26', deletedAt: null },
+                    { id: 'cm2', title: 'اتسوت', direction: 'in', amountMinor: 1, state: 'settled', dueDate: '2026-12-01', deletedAt: null }],
+    },
+  };
+  const all = X.collectAllTasks(src, '2026-12-20');
+  const titles = all.map(x => x.title);
+  assert.ok(!titles.includes('خلصت'));                 /* المنتهي بره */
+  assert.ok(!titles.includes('اتدفع'));
+  assert.ok(!titles.includes('قالب اشتراك'));          /* القالب مش مهمة، نسخته هي المستحقة */
+  assert.ok(!titles.includes('مستحق من عميل'));        /* اتسدد بالكامل */
+  assert.ok(!titles.includes('موعد فات'));
+  assert.ok(!titles.includes('بطاقة بعيدة'));           /* بره نافذة التنبيه */
+  assert.ok(!titles.includes('اتسوت'));
+  assert.equal(all[0].title, 'مهمة متأخرة');           /* المتأخر الأول */
+  assert.equal(all[all.length - 1].title, 'من غير تاريخ');
+  const byKey = Object.fromEntries(all.map(x => [x.key, x]));
+  assert.equal(byKey['money-e1'].source, 'الفلوس');
+  assert.equal(byKey['debts-e6'].source, 'ليّ وعليّ');
+  assert.equal(byKey['debts-e6'].view, 'debts');
+  assert.equal(byKey['clients-p1-deadline'].source, 'العملاء والمشاريع');
+  assert.equal(byKey['agenda-ev1'].tab, 'agenda');
+  assert.ok(byKey['gam3eya-g1-cur']);
+  assert.ok(byKey['memory-doc-d1']);
+  assert.ok(byKey['commissions-cm1']);
+  assert.ok(byKey['inbox-i1']);
+  assert.ok(all.every(x => x.source && x.tab));
+  assert.equal(X.collectAllTasks(null, '2026-12-20').length, 0);
+  assert.equal(X.collectAllTasks({}, '2026-12-20').length, 0);
+});
+
+t('v2.10 module map: core + hideable modules, every entry has inside + first step', () => {
+  assert.ok(X.MODULE_MAP.length >= 7);
+  for (const m of X.MODULE_MAP) {
+    assert.ok(m.key && m.tab && m.label && m.inside && m.firstStep, m.key);
+  }
+  const keys = X.MODULE_MAP.map(m => m.key);
+  for (const k of ['today', 'tasks', 'money', 'agenda', 'clients', 'growth', 'backup'])
+    assert.ok(keys.includes(k), k);
+  const html = readFileSync(join(here, '..', 'index.html'), 'utf8');
+  assert.ok(html.includes('خريطة دفتر'));
+  assert.ok(html.includes('شوف خريطة الوحدات الأول'));
+  assert.ok(html.includes('افتح خريطة الوحدات'));
+  assert.ok(html.includes('كل المهام من كل حتة'));
+  assert.ok(html.includes('رادار الأسعار'));
+  assert.ok(html.includes('الإجمالي الشهري الصادق'));
+});
+
 
 console.log(`\n${passed} tests passed`);

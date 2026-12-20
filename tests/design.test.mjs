@@ -1,4 +1,4 @@
-/* فحوص نظام تصميم «خزنة الليل» v2.9 — قراءة نصية للتوكنز والقواعد */
+/* فحوص نظام تصميم «خزنة الليل» v2.10 — قراءة نصية للتوكنز والقواعد */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -12,12 +12,18 @@ const sw = readFileSync(join(here, '..', 'sw.js'), 'utf8');
 let passed = 0;
 const t = (name, fn) => { fn(); passed++; console.log('ok -', name); };
 
-t('version files agree on 2.9.0 and apk stays unpublished', () => {
-  assert.equal(version.version, '2.9.0');
-  assert.equal(pkg.version, '2.9.0');
+t('version files agree on 2.10.0 and apk stays unpublished', () => {
+  assert.equal(version.version, '2.10.0');
+  assert.equal(pkg.version, '2.10.0');
   assert.equal(version.apkReady, false);
-  assert.ok(html.includes("const APP_VERSION = '2.9.0';"));
-  assert.ok(sw.includes("life-os-v2.9.0"));
+  assert.ok(html.includes("const APP_VERSION = '2.10.0';"));
+  assert.ok(sw.includes("life-os-v2.10.0"));
+});
+t('v2.10 surfaces use theme tokens, no hard-coded light panels', () => {
+  for (const sel of ['.qconfirm{', '.alltask{', '.radar{', '.mapcard{'])
+    assert.ok(html.includes(sel), sel);
+  assert.ok(html.includes('background:var(--gold-soft)'));
+  assert.ok(html.includes('background:var(--surface-2)'));
 });
 t('night vault is the default, light is explicit only', () => {
   assert.ok(html.includes("var dark=t!=='light';"));
