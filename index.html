@@ -6,7 +6,7 @@
 <!-- CSP: 'unsafe-eval' is required by bundled Alpine.js 3.14.1 expression evaluator; no external scripts/CDNs, network restricted to GitHub version check only. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://raw.githubusercontent.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>دفتر</title>
-<meta name="theme-color" content="#07111f">
+<meta name="theme-color" content="#f4ecdb">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
@@ -15,14 +15,14 @@
    ومرآته هنا في localStorage عشان ما يحصلش وميض فاتح قبل الإقلاع */
 (function(){try{
   var t=localStorage.getItem('daftar-theme');
-  /* «خزنة الليل» هي الهوية الافتراضية؛ الفاتح اختيار صريح ومتماسك لوحده */
-  var dark=t!=='light';
+  /* «مسار اليوم» الفاتح هو الافتراضي؛ الليلي اختيار صريح محفوظ */
+  var dark=t==='dark';
   document.documentElement.dataset.theme=dark?'dark':'light';
   document.documentElement.style.colorScheme=dark?'dark':'light';
-}catch(e){document.documentElement.dataset.theme='dark';document.documentElement.style.colorScheme='dark';}})();
+}catch(e){document.documentElement.dataset.theme='light';document.documentElement.style.colorScheme='light';}})();
 </script>
 <!--
-  دفتر — v2.10.0
+  دفتر — v2.11.0
   ملف واحد، بدون build، بدون اعتماديات وقت التشغيل.
   المكتبات مضمّنة:
     Dexie 4.0.8      https://unpkg.com/dexie@4.0.8/dist/dexie.min.js
@@ -1267,6 +1267,79 @@
     .herovalue{font-size:32px}
     .card.homestats::before{inset-inline-end:12px}
   }
+
+  /* ============================================================
+     v2.11 — «مسار اليوم» فاتح وليلي (اختيار حسام 2026-12-21)
+     ورق دافئ وحبر كحلي وأخضر زيتوني للرقم البطل، لمسات كهرمانية
+     وترابية وفيروزية. الليلي نفس الهوية على ورق ليلي أخضر غامق،
+     لا غامق على فاتح ولا خلط في نفس الشاشة.
+     ============================================================ */
+  :root{
+    --bg:#f4ecdb; --bg-2:#efe3cb; --surface:#fffaf0; --surface-2:#fdf3df; --surface-3:#fffdf6;
+    --line:#e0d2b2; --line-2:#eadfc6;
+    --text:#1d2b38; --text-2:#43505a; --text-3:#5f6a60;
+    --gold:#5c7a45; --gold-text:#47603a; --gold-deco:#c97b1e; --gold-2:#d8c9a3;
+    --gold-soft:#e9efdc; --gold-grad:#fdf3df; --on-gold:#fffaf0;
+    --blue:#22706e; --blue-soft:#ddefec; --blue-text:#1c5c5a;
+    --ink:#1d2b38; --ink-2:#2c3e4c; --ink-bg:#1d2b38; --on-ink:#f7ead0; --toast-bg:#1d2b38;
+    --topbar-bg:rgba(255,250,240,.9); --mobilebar-bg:rgba(255,250,240,.96);
+    --glow-1:#efe0bd; --glow-2:#e4ecd2; --day-today:#fdf3df; --cream-2:#f7efdd;
+    --ok:#47603a; --ok-text:#47603a; --ok-soft:#e9efdc;
+    --warn:#8a5410; --warn-soft:#f8e8cd;
+    --bad:#a34a2e; --bad-text:#96422a; --bad-soft:#f7e0d6;
+    --hero:#2e4a3a; --hero-2:#22382c; --hero-ink:#fdf6e3; --hero-sub:#d9e6d2; --hero-accent:#f0c97e;
+  }
+  :root[data-theme="dark"]{
+    --bg:#131a16; --bg-2:#18211b; --surface:#1c2620; --surface-2:#243128; --surface-3:#2a382f;
+    --line:#3a4d3f; --line-2:#2c3d31;
+    --text:#f3ead6; --text-2:#d8cdb2; --text-3:#b3ab93;
+    --gold:#a8c686; --gold-text:#bcd69c; --gold-deco:#e0a44e; --gold-2:#5c6e4e;
+    --gold-soft:#2c3a28; --gold-grad:#26332a; --on-gold:#14201a;
+    --blue:#7fc4c0; --blue-soft:#1f3532; --blue-text:#a5d8d4;
+    --ink:#f3ead6; --ink-2:#e2d8c0; --ink-bg:#a8c686; --on-ink:#14201a; --toast-bg:#243128;
+    --topbar-bg:rgba(24,33,27,.92); --mobilebar-bg:rgba(28,38,32,.96);
+    --glow-1:#22382c; --glow-2:#1c2c26; --day-today:#26332a; --cream-2:#243128;
+    --ok:#a8dcbc; --ok-text:#a8dcbc; --ok-soft:#22382c;
+    --warn:#f0c97e; --warn-soft:#38301c;
+    --bad:#f0a08e; --bad-text:#f4b3a2; --bad-soft:#3d2622;
+    --hero:#1e3529; --hero-2:#16281f; --hero-ink:#f3ead6; --hero-sub:#cfe0c8; --hero-accent:#f0c97e;
+    --sh:0 16px 36px -24px rgba(0,0,0,.85); --sh-sm:0 10px 24px -18px rgba(0,0,0,.8);
+  }
+  body{background:var(--bg)}
+  .who .avatar{border-color:var(--gold);color:var(--gold-text)}
+  /* الرقم البطل على أخضر غامق زي النموذج، في الوضعين */
+  .card.homestats{background:var(--hero);border-color:transparent;color:var(--hero-ink)}
+  .card.homestats::before{background:var(--hero-accent);opacity:.35}
+  .card.homestats .herolabel{color:var(--hero-sub);font-weight:700}
+  .card.homestats .herovalue{color:var(--hero-ink)}
+  .card.homestats .herosub{color:var(--hero-sub)}
+  .card.homestats .heroswitch button{background:rgba(255,255,255,.12);color:var(--hero-ink);border-color:rgba(255,255,255,.25)}
+  .card.homestats .heroswitch button[aria-pressed="true"]{background:var(--hero-accent);border-color:var(--hero-accent);color:#2a1f08}
+  .card.homestats .statcircle .ring b{background:var(--hero);color:var(--hero-ink)}
+  .card.homestats .slabel,.card.homestats .ssub{color:var(--hero-sub)}
+  .clockcard{background:var(--hero);border-color:transparent;color:var(--hero-ink)}
+  .clockcard .greet,.clockcard .date,.clockcard .done,.clockcard .time span{color:var(--hero-sub)}
+  .clockcard .time{color:var(--hero-ink)}
+  .clockcard .cta{background:var(--hero-accent);color:#2a1f08}
+  .clockcard .cta:hover{background:var(--hero-accent);filter:brightness(1.06)}
+  :root[data-theme="dark"] .clockcard{background:var(--hero);border-color:transparent}
+  .welcome h2{color:var(--hero-ink)} .welcome p,.welcome label{color:var(--hero-sub)}
+  /* مسار اليوم: خط متقطع ونقطة لكل كارت في شاشة النهاردة */
+  .shell.t-today .main > section{position:relative;padding-inline-start:20px}
+  .shell.t-today .main > section::before{content:"";position:absolute;inset-inline-start:6px;top:14px;bottom:14px;width:0;
+    border-inline-start:3px dashed var(--gold-2)}
+  .shell.t-today .main > section > .card{position:relative}
+  .shell.t-today .main > section > .card::after{content:"";position:absolute;inset-inline-start:-21px;top:24px;width:11px;height:11px;border-radius:50%;
+    background:var(--surface);border:3px solid var(--gold-2)}
+  .shell.t-today .main > section > .card.homestats::after{border-color:var(--gold-deco);background:var(--gold-deco)}
+  /* فهرس لاصق للشاشات الطويلة */
+  .secindex{position:sticky;top:86px;z-index:20;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;
+    padding:8px 2px;background:var(--topbar-bg);backdrop-filter:blur(10px);border-radius:999px}
+  .secindex::-webkit-scrollbar{display:none}
+  .secindex button{flex:0 0 auto;border:1.5px solid var(--line);background:var(--surface);color:var(--text);
+    border-radius:999px;padding:8px 16px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;min-height:44px}
+  .secindex button:hover{border-color:var(--gold);color:var(--gold-text)}
+  @media (max-width:700px){.secindex{top:78px}}
 </style>
 </head>
 <body>
@@ -2113,6 +2186,7 @@
 
       <!-- ============ الفلوس ============ -->
       <section role="tabpanel" aria-label="الفلوس" x-show="tab==='money'" style="display:flex;flex-direction:column;gap:14px">
+        <nav class="secindex" aria-label="أقسام الفلوس"><button type="button" @click="scrollToHeading('حركة جديدة')">حركة جديدة</button><button type="button" @click="scrollToHeading('اللي جاي عليك')">اللي جاي عليك</button><button type="button" @click="scrollToHeading('ليّ وعليّ')">ليّ وعليّ</button><button type="button" @click="scrollToHeading('الاشتراكات')">الاشتراكات</button><button type="button" @click="scrollToHeading('الحصّالات')">الحصّالات</button><button type="button" @click="scrollToHeading('تقرير الشهر')">تقرير الشهر</button><button type="button" @click="scrollToHeading('الحركات')">الحركات</button><button type="button" @click="scrollToHeading('الحسابات')">الحسابات</button></nav>
         <div class="seg" role="tablist" aria-label="أقسام الفلوس">
           <button type="button" role="tab" :aria-selected="moneyView==='all'"
                   :class="moneyView==='all' ? 'on' : ''" @click="moneyView='all'">الكل</button>
@@ -3697,6 +3771,7 @@
 
       <!-- ============ العملاء ============ -->
       <section role="tabpanel" aria-label="العملاء" class="sec-clients" x-show="tab==='clients'" style="display:flex;flex-direction:column;gap:14px">
+        <nav class="secindex" aria-label="أقسام العملاء"><button type="button" @click="scrollToHeading('خط القبض')">خط القبض</button><button type="button" @click="scrollToHeading('منسي ومحتاج متابعة')">منسي ومحتاج متابعة</button><button type="button" @click="scrollToHeading('الربح الحقيقي')">الربح الحقيقي</button><button type="button" @click="scrollToHeading('المشاريع')">المشاريع</button><button type="button" @click="scrollToHeading('العملاء')">العملاء</button><button type="button" @click="scrollToHeading('قائمة أسعارك')">قائمة أسعارك</button></nav>
 
         <!-- v2.3: خط قبض العملاء -->
         <div class="card">
@@ -4373,6 +4448,7 @@
 
       <!-- ============ الإعدادات والنسخ ============ -->
       <section role="tabpanel" aria-label="الإعدادات والنسخ" class="sec-backup" x-show="tab==='backup'" style="display:flex;flex-direction:column;gap:14px">
+        <nav class="secindex" aria-label="أقسام الإعدادات"><button type="button" @click="scrollToHeading('النسخ الاحتياطي')">النسخ الاحتياطي</button><button type="button" @click="scrollToHeading('مراجعة الجمعة')">مراجعة الجمعة</button><button type="button" @click="scrollToHeading('قوالب بداية')">قوالب بداية</button><button type="button" @click="scrollToHeading('إعدادات')">إعدادات</button></nav>
         <div class="card">
           <div class="card-head"><h2>النسخ الاحتياطي</h2>
             <span class="chip" :class="backupTone" x-text="backupLabel"></span></div>
@@ -4686,10 +4762,11 @@
               </select></div>
             <div><label for="themeSelect">المظهر</label>
               <select id="themeSelect" x-model="settings.theme" @change="saveTheme()">
-                <option value="auto">خزنة الليل (الافتراضي)</option>
-                <option value="light">فاتح</option>
-                <option value="dark">خزنة الليل</option>
-              </select></div>
+                <option value="auto">مسار اليوم — فاتح (الافتراضي)</option>
+                <option value="light">مسار اليوم — فاتح</option>
+                <option value="dark">مسار اليوم — ليلي</option>
+              </select>
+              <p class="muted" style="margin:4px 0 0">الفاتح والليلي نفس الشكل والألوان، واختيارك بيتحفظ على الجهاز.</p></div>
             <div><label for="uiFontRange">حجم خط التطبيق: <bdi class="num" x-text="settings.uiFont"></bdi></label>
               <input id="uiFontRange" type="range" min="14" max="20" step="1"
                      x-model.number="settings.uiFont" @input="applyUiFont()" @change="saveUiFont()"
@@ -5396,7 +5473,7 @@ const MAX_ICS_BYTES = 5 * 1024 * 1024;
 const MAX_ICS_EVENTS = 2000;
 const MAX_MINOR = 1000000000000;               /* ١٠ مليار جنيه بالقروش — سقف أي مبلغ */
 
-const APP_VERSION = '2.10.0';
+const APP_VERSION = '2.11.0';
 const APP_BUILD = 'v' + APP_VERSION;
 /* ملف الإصدار على GitHub: الفحص بيقراه بس، وما بيبعتش أي بيانات أو معرّفات */
 const UPDATE_MANIFEST_URL =
@@ -11113,12 +11190,12 @@ function appData() {
     /* ---------- المظهر والتنقل ---------- */
     applyTheme() {
       const pref = ['auto', 'light', 'dark'].includes(this.settings.theme) ? this.settings.theme : 'auto';
-      /* الافتراضي «خزنة الليل»؛ الفاتح لا يظهر إلا باختيار صريح */
-      const dark = pref !== 'light';
+      /* الافتراضي «مسار اليوم» الفاتح؛ الليلي باختيار صريح محفوظ */
+      const dark = pref === 'dark';
       document.documentElement.dataset.theme = dark ? 'dark' : 'light';
       document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
       document.querySelectorAll('meta[name="theme-color"]').forEach(m =>
-        m.setAttribute('content', dark ? '#07111f' : '#f6f1e7'));
+        m.setAttribute('content', dark ? '#131a16' : '#f4ecdb'));
       try { localStorage.setItem('daftar-theme', pref); } catch (e) { /* خصوصية المتصفح */ }
       if (!this._themeBound && window.matchMedia) {
         this._themeBound = true;
@@ -11167,6 +11244,14 @@ function appData() {
           !this.moduleOn(tab)) { tab = 'today'; hash = 'today'; }
       this.tab = tab;
       if (location.hash !== '#' + hash) location.hash = '#' + hash;
+      /* كل شاشة تفتح من فوق، مش من مكان ما سبت الشاشة اللي قبلها */
+      this.$nextTick(() => window.scrollTo({ top: 0, behavior: 'auto' }));
+    },
+    /* فهرس الشاشات الطويلة: دوس على اسم القسم يوصلك له على طول */
+    scrollToHeading(text) {
+      const heads = Array.from(document.querySelectorAll('.main > section h2, .main > section h3'));
+      const el = heads.find(h => h.offsetParent !== null && h.textContent.trim().startsWith(text));
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     },
     setupViewport() {
       if (!window.matchMedia) return;

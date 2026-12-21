@@ -1,4 +1,4 @@
-/* فحوص نظام تصميم «خزنة الليل» v2.10 — قراءة نصية للتوكنز والقواعد */
+/* فحوص نظام تصميم «مسار اليوم» v2.11 — قراءة نصية للتوكنز والقواعد */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -12,12 +12,12 @@ const sw = readFileSync(join(here, '..', 'sw.js'), 'utf8');
 let passed = 0;
 const t = (name, fn) => { fn(); passed++; console.log('ok -', name); };
 
-t('version files agree on 2.10.0 and apk stays unpublished', () => {
-  assert.equal(version.version, '2.10.0');
-  assert.equal(pkg.version, '2.10.0');
+t('version files agree on 2.11.0 and apk stays unpublished', () => {
+  assert.equal(version.version, '2.11.0');
+  assert.equal(pkg.version, '2.11.0');
   assert.equal(version.apkReady, false);
-  assert.ok(html.includes("const APP_VERSION = '2.10.0';"));
-  assert.ok(sw.includes("life-os-v2.10.0"));
+  assert.ok(html.includes("const APP_VERSION = '2.11.0';"));
+  assert.ok(sw.includes("life-os-v2.11.0"));
 });
 t('v2.10 surfaces use theme tokens, no hard-coded light panels', () => {
   for (const sel of ['.qconfirm{', '.alltask{', '.radar{', '.mapcard{'])
@@ -25,10 +25,16 @@ t('v2.10 surfaces use theme tokens, no hard-coded light panels', () => {
   assert.ok(html.includes('background:var(--gold-soft)'));
   assert.ok(html.includes('background:var(--surface-2)'));
 });
-t('night vault is the default, light is explicit only', () => {
-  assert.ok(html.includes("var dark=t!=='light';"));
-  assert.ok(html.includes("const dark = pref !== 'light';"));
-  assert.ok(html.includes('خزنة الليل (الافتراضي)'));
+t('masar light is default, night is explicit saved choice', () => {
+  assert.ok(html.includes("var dark=t==='dark';"));
+  assert.ok(html.includes("const dark = pref === 'dark';"));
+  assert.ok(html.includes('مسار اليوم — فاتح (الافتراضي)'));
+  assert.ok(html.includes('مسار اليوم — ليلي'));
+});
+t('v2.11 sticky section index and tab scroll-top', () => {
+  assert.ok(html.includes('class="secindex"'));
+  assert.ok(html.includes('scrollToHeading'));
+  assert.ok(html.includes("window.scrollTo({ top: 0"));
 });
 t('spacing system tokens are present', () => {
   for (const token of ['--sp-page:20px','--sp-block:16px','--sp-card:16px','--sp-list:12px'])
