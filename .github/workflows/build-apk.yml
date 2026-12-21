@@ -274,18 +274,21 @@ jobs:
           size_mb="$(awk "BEGIN { printf \"%.2f\", $size_bytes / 1048576 }")"
           sha256="$(sha256sum "$apk" | awk '{print $1}')"
           title="دفتر v$VERSION (نسخة تجريبية Debug)"
-          notes="> ⚠️ **تحذير:** نسخة تجريبية موقّعة بمفتاح **debug مؤقت متغير** وليست Release رسميًا موقّعًا.
-> قد يرفض Android تثبيتها فوق نسخة سابقة بتوقيع مختلف — **صدّر نسخة احتياطية JSON من الإعدادات قبل أي حذف.**
-
-- الملف: \`$apk\` ($size_mb MB / $size_bytes bytes)
-- SHA-256: \`$sha256\`
-- الكوميت: \`${{ github.sha }}\`
-- التحديث الداخلي يظل مضبوطًا على \`apkReady: false\` حتى إضافة أسرار التوقيع الأربعة ونشر Release رسمي موقّع."
+          notes_file="$RUNNER_TEMP/release-notes.md"
+          printf '%s\n' \
+            "> ⚠️ **تحذير:** نسخة تجريبية موقّعة بمفتاح **debug مؤقت متغير** وليست Release رسميًا موقّعًا." \
+            "> قد يرفض Android تثبيتها فوق نسخة سابقة بتوقيع مختلف — **صدّر نسخة احتياطية JSON من الإعدادات قبل أي حذف.**" \
+            "" \
+            "- الملف: \`$apk\` ($size_mb MB / $size_bytes bytes)" \
+            "- SHA-256: \`$sha256\`" \
+            "- الكوميت: \`${{ github.sha }}\`" \
+            "- التحديث الداخلي يظل مضبوطًا على \`apkReady: false\` حتى إضافة أسرار التوقيع الأربعة ونشر Release رسمي موقّع." \
+            > "$notes_file"
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" "$apk" --clobber
-            gh release edit "$tag" --title "$title" --notes "$notes" --prerelease
+            gh release edit "$tag" --title "$title" --notes-file "$notes_file" --prerelease
           else
-            gh release create "$tag" "$apk" --title "$title" --notes "$notes" --prerelease
+            gh release create "$tag" "$apk" --title "$title" --notes-file "$notes_file" --prerelease
           fi
           echo "Published prerelease: https://github.com/HossamAldeenHassan/Daftar/releases/tag/$tag"
 
