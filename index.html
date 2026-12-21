@@ -1441,7 +1441,7 @@
       <p x-show="isNativePlatform">التثبيت فوق نسختك الحالية بيحافظ على بياناتك (نفس مفتاح التوقيع). لو أندرويد رفض التثبيت فوقها، صدّر نسخة احتياطية الأول قبل أي مسح.</p>
     </div>
     <div class="inline">
-      <a class="btn primary" x-show="isNativePlatform && updateInfo"
+      <a class="btn primary" x-show="isNativePlatform && updateInfo && updateInfo.apkReady !== false"
          :href="updateInfo ? updateInfo.apkUrl : '#'" target="_blank" rel="noopener noreferrer">نزّل التحديث</a>
       <button class="btn primary" x-show="!isNativePlatform" @click="applyUpdate()">حدّث الصفحة</button>
       <button class="btn ghost" x-show="!updateUrgent" @click="snoozeUpdate()">لاحقًا</button>
@@ -4815,10 +4815,11 @@
               <p class="muted" x-text="'نسختك الحالية ' + appVersionLabel + (lastUpdateCheckLabel ? (' · آخر فحص ' + lastUpdateCheckLabel) : ' · لسه ما اتفحصش')"></p>
               <details class="more"><summary>اعرف المزيد</summary><p class="muted">دفتر بيتصل بـGitHub مرة في اليوم كحد أقصى عشان يشوف لو فيه إصدار أحدث، وبيقرا ملف إصدار صغير بس. ما بيبعتش بياناتك ولا معرّف جهازك — GitHub بيشوف عنوان الـIP بتاع الاتصال زي أي موقع بتفتحه. الفحص بيتلغي لو مفيش نت، والتطبيق بيشتغل أوفلاين زي ما هو.</p></details>
               <p class="muted" x-show="updateMsg" x-text="updateMsg" aria-live="polite"></p>
-              <p class="muted" x-show="updateInfo && updateState==='available'">
+              <p class="muted" x-show="updateInfo && updateState==='available' && updateInfo.apkReady !== false">
                 <a :href="updateInfo ? updateInfo.apkUrl : '#'" target="_blank" rel="noopener noreferrer"
                    x-text="'نزّل نسخة v' + (updateInfo ? updateInfo.version : '') + ' (APK)'"></a>
               </p>
+              <p class="muted" x-show="updateInfo && updateState==='available' && updateInfo.apkReady === false">ملف APK الرسمي لهذه النسخة لسه مش منشور؛ على الويب حدّث الصفحة فقط، والنسخ التجريبية متاحة في GitHub Releases.</p>
             </div>
             <button class="btn" @click="checkForUpdate(true)"
                     :disabled="updateState==='checking'"

@@ -51,4 +51,10 @@ t('floating equal-slot mobile navigation', () => {
 t('no light welcome field inside the night surface', () => {
   assert.ok(!html.includes('style="background:#f4eee1;border-color:transparent;color:#20293a"'));
 });
+t('update links never show 404 APK when apkReady is false & workflow publishes debug prerelease', () => {
+  const wf = readFileSync(join(here, '..', '.github', 'workflows', 'build-apk.yml'), 'utf8');
+  assert.ok(html.includes('isNativePlatform && updateInfo && updateInfo.apkReady !== false'));
+  assert.ok(html.includes("updateInfo && updateState==='available' && updateInfo.apkReady !== false"));
+  assert.ok(wf.includes('Publish debug prerelease') && wf.includes('--prerelease'));
+});
 console.log(`\n${passed} design tests passed`);
