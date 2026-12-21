@@ -1607,10 +1607,10 @@
             <p class="qwarn" x-show="quickConfirmWarnings.length"
                x-text="quickConfirmWarnings.join(' ')"></p>
             <div class="inline" x-show="quickParsed && quickParsed.clientName && quickClientMatch">
-              <span class="muted" x-text="'عميل موجود عندك: ' + quickClientMatch.name"></span>
+              <span class="muted" x-text="'عميل موجود عندك: ' + (quickClientMatch ? quickClientMatch.name : '')"></span>
             </div>
             <div class="inline" x-show="quickParsed && quickParsed.clientName && !quickClientMatch">
-              <span class="muted" x-text="'عميل جديد: ' + quickParsed.clientName"></span>
+              <span class="muted" x-text="'عميل جديد: ' + (quickParsed ? quickParsed.clientName : '')"></span>
               <button class="btn sm tall" :aria-pressed="quickClientChoice==='create'"
                       @click="quickClientChoice='create'">اعمله عميل</button>
               <button class="btn sm tall" :aria-pressed="quickClientChoice==='none'"
