@@ -12,15 +12,15 @@ const sw = readFileSync(join(here, '..', 'sw.js'), 'utf8');
 let passed = 0;
 const t = (name, fn) => { fn(); passed++; console.log('ok -', name); };
 
-t('version files agree on 2.17.0 and apk stays unpublished', () => {
-  assert.equal(version.version, '2.17.0');
-  assert.equal(pkg.version, '2.17.0');
+t('version files agree on 2.18.0 and apk stays unpublished', () => {
+  assert.equal(version.version, '2.18.0');
+  assert.equal(pkg.version, '2.18.0');
   assert.equal(version.apkReady, false);
-  assert.ok(html.includes("const APP_VERSION = '2.17.0';"));
-  assert.ok(sw.includes("life-os-v2.17.0"));
+  assert.ok(html.includes("const APP_VERSION = '2.18.0';"));
+  assert.ok(sw.includes("life-os-v2.18.0"));
   const lock = JSON.parse(readFileSync(join(here, '..', 'package-lock.json'), 'utf8'));
-  assert.equal(lock.version, '2.17.0');
-  assert.equal(lock.packages[''].version, '2.17.0');
+  assert.equal(lock.version, '2.18.0');
+  assert.equal(lock.packages[''].version, '2.18.0');
 });
 t('v2.10 surfaces use theme tokens, no hard-coded light panels', () => {
   for (const sel of ['.qconfirm{', '.alltask{', '.radar{', '.mapcard{'])
@@ -32,7 +32,7 @@ t('color themes green blue violet with morning evening auto-time', () => {
   for (const x of ['data-color="blue"','data-color="violet"','أخضر هادئ','أزرق هادئ','بنفسجي هادئ','صباحي — فاتح','مسائي — داكن','تلقائي حسب الوقت','daftar-color-theme','setColorTheme','auto-time'])
     assert.ok(html.includes(x), x);
   const patch = readFileSync(join(here, '..', 'scripts', 'patch-android.py'), 'utf8');
-  assert.ok(patch.includes('bgColor') && patch.includes('setBackgroundColor'));
+  assert.ok(patch.includes('themeKey') && patch.includes('setBackgroundResource'));
 });
 t('v2.11 sticky section index and tab scroll-top', () => {
   assert.ok(html.includes('class="secindex"'));
@@ -90,5 +90,44 @@ t('v2.17 widget previews, forced launcher icon, account wrap, day planner', () =
     assert.ok(patch.includes(x), x);
   for (const x of ['dayplanner','wellnessToday','bumpWellness','accountrow','.item{flex-wrap:wrap}'])
     assert.ok(html.includes(x), x);
+});
+t('v2.18 android icon cleanup, allowBackup=false, PNG widget previews, xml-v31', () => {
+  const patch = readFileSync(join(here, '..', 'scripts', 'patch-android.py'), 'utf8');
+  for (const x of [
+    '_remove_conflicting_launcher_icons',
+    'drawable-v24',
+    'ic_launcher_background',
+    'allowBackup',
+    'drawable-nodpi',
+    '_draw_widget_previews',
+    'xml-v31',
+    'previewLayout',
+    'setBackgroundResource',
+    'layoutDirection="rtl"',
+    'onAppWidgetOptionsChanged',
+    'daftar_widget_bg_blue_dark',
+    'daftar_widget_bg_violet_light'
+  ]) assert.ok(patch.includes(x), x);
+  assert.ok(!patch.includes('setBackgroundColor'), 'must preserve rounded corners via setBackgroundResource');
+});
+t('v2.18 universal rings, account grid fix, work mobilebar, life wheel, safety planner', () => {
+  for (const x of [
+    '@property --p',
+    '.ring{',
+    '.accountrow .grow{min-width:0}',
+    '.accountrow .pill{grid-column:1/-1',
+    'privacyeye',
+    'lifeWheelCard',
+    'yeargoalcard',
+    'مؤشر الأمان المالي',
+    'worktabs',
+    'waLinkForOrder',
+    'unsettledCodOrders',
+    'prefillPriceFromInv',
+    'supplements'
+  ]) assert.ok(html.includes(x), x);
+  const mobileBarStart = html.indexOf('<nav class="mobilebar"');
+  const mobileBarEnd = html.indexOf('</nav>', mobileBarStart);
+  assert.ok(html.slice(mobileBarStart, mobileBarEnd).includes('الشغل'), 'mobilebar must include work tab');
 });
 console.log(`\n${passed} design tests passed`);

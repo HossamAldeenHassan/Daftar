@@ -88,8 +88,8 @@ def patch_manifest(mpath):
 
 
 def patch_application_icon(mpath):
-    """يفرض أيقونة دفتر صراحة في application — من غيرها بعض اللانشرات
-    ومنتقي الـwidgets يعرضوا أيقونة Android الافتراضية."""
+    """يفرض أيقونة دفتر صراحة في application ويعطّل Auto Backup
+    للسحابة عشان البيانات تفضل محلية على الجهاز بس."""
     text = mpath.read_text(encoding="utf-8")
     def set_attr(text, attr, value):
         pat = rf'(<application\b[^>]*?)\s{attr}="[^"]*"'
@@ -99,8 +99,9 @@ def patch_application_icon(mpath):
     text = set_attr(text, 'android:icon', '@mipmap/ic_launcher')
     text = set_attr(text, 'android:roundIcon', '@mipmap/ic_launcher_round')
     text = set_attr(text, 'android:label', 'دفتر')
+    text = set_attr(text, 'android:allowBackup', 'false')
     mpath.write_text(text, encoding="utf-8")
-    print("patch-android: application icon forced to @mipmap/ic_launcher (+round)")
+    print("patch-android: application icon forced to @mipmap/ic_launcher (+round), allowBackup=false")
 
 # --- أيقونة «دفتر» v2.12.0 -------------------------------------------
 # هندسة العلامة بإحداثيات وحدة (0..1) — مطابقة scripts/generate-icons.py،
@@ -304,11 +305,31 @@ def _patch_legacy_pngs(res_dir):
           "image(s) redrawn on warm paper")
 
 
+def _remove_conflicting_launcher_icons(res_dir):
+    """يحذف ملفات أيقونة Capacitor/Android الافتراضية اللي بتتغلب على
+    drawable/ic_launcher_foreground.xml في أندرويد 7+ (مثل drawable-v24)."""
+    removed = []
+    for pattern in (
+        "drawable-*/ic_launcher_foreground.*",
+        "drawable*/ic_launcher_background.*",
+        "drawable*/ic_launcher_monochrome.*",
+        "drawable-anydpi-*/ic_launcher_foreground.*",
+        "mipmap-anydpi-v26/ic_launcher*.xml",
+    ):
+        for path in sorted(res_dir.glob(pattern)):
+            if path.is_file():
+                path.unlink()
+                removed.append(str(path.relative_to(res_dir)))
+    if removed:
+        print("patch-android: removed conflicting launcher resources: " + ", ".join(removed))
+
+
 def patch_launcher_icon(res_dir):
     """يستبدل أيقونة Capacitor الافتراضية بأيقونة دفتر."""
     if not res_dir.is_dir():
         fail(f"{res_dir} does not exist — did `npx cap add android` run? "
              "Launcher icon cannot be set without it.")
+    _remove_conflicting_launcher_icons(res_dir)
     drawable = res_dir / "drawable"
     values = res_dir / "values"
     anydpi = res_dir / "mipmap-anydpi-v26"
@@ -323,98 +344,520 @@ def patch_launcher_icon(res_dir):
     (anydpi / "ic_launcher.xml").write_text(_ADAPTIVE_XML, encoding="utf-8")
     (anydpi / "ic_launcher_round.xml").write_text(
         _ADAPTIVE_XML, encoding="utf-8")
+    if (res_dir / "drawable-v24" / "ic_launcher_foreground.xml").exists():
+        fail("drawable-v24/ic_launcher_foreground.xml still exists after cleanup!")
+    if (res_dir / "drawable" / "ic_launcher_background.xml").exists():
+        fail("drawable/ic_launcher_background.xml still exists after cleanup!")
     _patch_legacy_pngs(res_dir)
     print(f"patch-android: launcher icon set in {res_dir} "
           f"(adaptive vector + {ICON_BG} background + monochrome)")
 
 
-# --- Widgets دفتر v2.13.0: مهام/عادات/طلبات/متابعات فقط — ممنوع أي رقم مالي ---
+def _draw_widget_previews(res_dir):
+    """يولّد معاينات PNG حقيقية للـwidgets في drawable-nodpi
+    عشان منتقي الـwidgets في أندرويد ما يطلعهاش مربعات بيضاء فاضية."""
+    drawable = res_dir / "drawable"
+    for stale in sorted(drawable.glob("daftar_widget_preview_*.xml")):
+        stale.unlink()
+    nodpi = res_dir / "drawable-nodpi"
+    nodpi.mkdir(parents=True, exist_ok=True)
+    try:
+        import importlib.util
+        gen_path = Path(__file__).resolve().parent / "generate-icons.py"
+        spec = importlib.util.spec_from_file_location("daftar_icons", gen_path)
+        gen = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(gen)
+        from PIL import Image, ImageDraw
+    except ImportError as e:
+        print(f"::warning::patch-android: Pillow unavailable ({e}) — "
+              "falling back to vector XML widget previews.", file=sys.stderr)
+        for name, w, h, rows in (
+            ("daftar_widget_preview_2x2", 160, 160, 3),
+            ("daftar_widget_preview_4x2", 320, 160, 3),
+            ("daftar_widget_preview_4x3", 320, 240, 5),
+        ):
+            bars = "".join(
+                f'<path android:pathData="M18,{44 + i * 24}h{w - 36 - (i % 2) * 46}v12h-{w - 36 - (i % 2) * 46}Z" '
+                f'android:fillColor="#{"5C7A45" if i == 0 else "D8C9A8"}"/>'
+                for i in range(rows)
+            )
+            (drawable / f"{name}.xml").write_text(
+                f'<?xml version="1.0" encoding="utf-8"?>\n'
+                f'<vector xmlns:android="http://schemas.android.com/apk/res/android" '
+                f'android:width="{w}dp" android:height="{h}dp" '
+                f'android:viewportWidth="{w}" android:viewportHeight="{h}">'
+                f'<path android:pathData="M18,0h{w-36}a18,18 0 0 1 18,18v{h-36}'
+                f'a18,18 0 0 1 -18,18h-{w-36}a18,18 0 0 1 -18,-18v-{h-36}'
+                f'a18,18 0 0 1 18,-18Z" android:fillColor="#F4ECDB" '
+                f'android:strokeColor="#D8C9A8" android:strokeWidth="2"/>'
+                f'<path android:pathData="M{w-96},14h78v16h-78Z" android:fillColor="#1D2B38"/>'
+                f'{bars}</vector>\n', encoding="utf-8")
+        return
+
+    paper = (244, 236, 219, 255)
+    card = (255, 250, 240, 255)
+    border = (216, 201, 168, 255)
+    ink = (29, 43, 56, 255)
+    olive = (92, 122, 69, 255)
+    olive_soft = (233, 239, 220, 255)
+    amber = (201, 123, 30, 255)
+    rule = (227, 213, 184, 255)
+
+    specs = (
+        ("daftar_widget_preview_2x2", 320, 320, 3),
+        ("daftar_widget_preview_4x2", 640, 320, 3),
+        ("daftar_widget_preview_4x3", 640, 480, 5),
+    )
+    for name, w, h, rows in specs:
+        img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        d.rounded_rectangle([4, 4, w - 5, h - 5], radius=44, fill=paper, outline=border, width=4)
+        # Header badge + Daftar mark on right (RTL)
+        mark_sz = 64
+        mark = gen.draw_mark(mark_sz, background=False)
+        img.alpha_composite(mark, (w - mark_sz - 28, 26))
+        title_w = 130 if w == 320 else 230
+        d.rounded_rectangle([w - mark_sz - 40 - title_w, 40, w - mark_sz - 40, 62], radius=11, fill=ink)
+        # Compact olive pill on left
+        d.rounded_rectangle([28, 38, 108, 66], radius=14, fill=olive_soft, outline=olive, width=2)
+        d.rounded_rectangle([42, 48, 94, 56], radius=4, fill=olive)
+        # Progress strip
+        bar_y = 104
+        d.rounded_rectangle([28, bar_y, w - 28, bar_y + 12], radius=6, fill=rule)
+        d.rounded_rectangle([int(w * 0.36), bar_y, w - 28, bar_y + 12], radius=6, fill=olive)
+        # Content row cards
+        y = 136
+        row_h = max(44, (h - y - 28 - (rows - 1) * 14) // rows)
+        for i in range(rows):
+            d.rounded_rectangle([28, y, w - 28, y + row_h], radius=16, fill=card, outline=rule, width=2)
+            dot_c = amber if i == 0 else olive
+            cy = y + row_h // 2
+            d.ellipse([w - 64, cy - 10, w - 44, cy + 10], fill=dot_c)
+            lw = w - 120 - (i % 2) * (60 if w == 320 else 130)
+            lx = max(46, w - 78 - lw)
+            d.rounded_rectangle([lx, cy - 8, w - 78, cy + 8], radius=8, fill=ink if i == 0 else olive)
+            y += row_h + 14
+        img.save(nodpi / f"{name}.png")
+    print("patch-android: raster PNG widget previews generated in drawable-nodpi/")
+
+
+# --- Widgets دفتر v2.18.0: مهام/عادات/طلبات/متابعات فقط — ممنوع أي رقم مالي ---
+_WIDGET_THEMES = {
+    "green_light": ("#F4ECDB", "#D8C9A8"),
+    "green_dark":  ("#131A16", "#2F4236"),
+    "blue_light":  ("#F3F6F8", "#CFDDE7"),
+    "blue_dark":   ("#101922", "#3B566E"),
+    "violet_light":("#F7F4F8", "#DDD0E5"),
+    "violet_dark": ("#191423", "#55436E"),
+}
+
+
 def patch_widgets(manifest_path, res_dir):
     root = manifest_path.parent
     java_dir = root / "java/com/hossam/daftar"
     java_dir.mkdir(parents=True, exist_ok=True)
     (java_dir / "DaftarWidgetProvider.java").write_text("""package com.hossam.daftar;
-import android.app.PendingIntent; import android.appwidget.AppWidgetManager; import android.appwidget.AppWidgetProvider;
-import android.content.Context; import android.content.Intent; import android.content.SharedPreferences; import android.graphics.Color; import android.widget.RemoteViews;
+import android.app.PendingIntent;
+import android.appwidget.AppWidgetManager;
+import android.appwidget.AppWidgetProvider;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.widget.RemoteViews;
+
 public class DaftarWidgetProvider extends AppWidgetProvider {
-  public static void updateAll(Context c){ AppWidgetManager m=AppWidgetManager.getInstance(c); Class<?>[] cls={DaftarWidgetProvider.class,DaftarWidget2x2.class,DaftarWidget4x2.class,DaftarWidget4x3.class}; for(Class<?> k:cls){ int[] ids=m.getAppWidgetIds(new android.content.ComponentName(c,k)); for(int id:ids) update(c,m,id); } } static int col(String v,String d){ try{return Color.parseColor(v);}catch(Exception e){return Color.parseColor(d);} }
-  static void update(Context c,AppWidgetManager m,int id){ SharedPreferences p=c.getSharedPreferences("daftar_widget",Context.MODE_PRIVATE); android.os.Bundle o=m.getAppWidgetOptions(id); int w=o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH,250); int h=o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT,110); int layout=(w<180)?R.layout.daftar_widget_2x2:((h>=160)?R.layout.daftar_widget_4x3:R.layout.daftar_widget_4x2); RemoteViews v=new RemoteViews(c.getPackageName(),layout); v.setInt(R.id.widget_root,"setBackgroundColor",col(p.getString("bgColor","#F4ECDB"),"#F4ECDB")); v.setTextColor(R.id.widget_title,col(p.getString("titleColor","#1D2B38"),"#1D2B38")); v.setTextViewText(R.id.widget_title,p.getString("title","دفتر — مسار اليوم")); String tasks=p.getString("tasks","افتح دفتر وابدأ يومك"); if(tasks==null||tasks.isEmpty())tasks="افتح دفتر وابدأ يومك"; if(layout==R.layout.daftar_widget_4x3){ v.setTextViewText(R.id.widget_tasks,"مهام\\n"+tasks); v.setTextViewText(R.id.widget_habits,"عادات: "+p.getString("habits","")); v.setTextViewText(R.id.widget_shopping,"طلبات: "+p.getString("shopping","")); v.setTextViewText(R.id.widget_follow,"متابعات: "+p.getString("follow","")); } else { v.setTextColor(R.id.widget_body,col(p.getString("bodyColor","#47603A"),"#47603A")); v.setTextViewText(R.id.widget_body,(layout==R.layout.daftar_widget_2x2)?tasks:("مهام: "+tasks.replace("\\n"," • ")+"\\nعادات: "+p.getString("habits","")+"  •  طلبات: "+p.getString("shopping",""))); } Intent i=new Intent(c,MainActivity.class); PendingIntent pi=PendingIntent.getActivity(c,0,i,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE); v.setOnClickPendingIntent(R.id.widget_root,pi); m.updateAppWidget(id,v); }
-  public void onUpdate(Context c,AppWidgetManager m,int[] ids){ for(int id:ids) update(c,m,id); }
+  protected int defaultLayout() {
+    return R.layout.daftar_widget_4x2;
+  }
+
+  public static void updateAll(Context c) {
+    AppWidgetManager m = AppWidgetManager.getInstance(c);
+    Object[][] defs = {
+      { DaftarWidget2x2.class, R.layout.daftar_widget_2x2 },
+      { DaftarWidget4x2.class, R.layout.daftar_widget_4x2 },
+      { DaftarWidget4x3.class, R.layout.daftar_widget_4x3 }
+    };
+    for (Object[] d : defs) {
+      Class<?> k = (Class<?>) d[0];
+      int layoutId = (Integer) d[1];
+      int[] ids = m.getAppWidgetIds(new ComponentName(c, k));
+      for (int id : ids) update(c, m, id, layoutId);
+    }
+  }
+
+  static int col(String v, String d) {
+    try { return Color.parseColor(v); } catch (Exception e) { return Color.parseColor(d); }
+  }
+
+  static int bgForTheme(String key) {
+    if ("green_dark".equals(key)) return R.drawable.daftar_widget_bg_green_dark;
+    if ("blue_light".equals(key)) return R.drawable.daftar_widget_bg_blue_light;
+    if ("blue_dark".equals(key)) return R.drawable.daftar_widget_bg_blue_dark;
+    if ("violet_light".equals(key)) return R.drawable.daftar_widget_bg_violet_light;
+    if ("violet_dark".equals(key)) return R.drawable.daftar_widget_bg_violet_dark;
+    return R.drawable.daftar_widget_bg_green_light;
+  }
+
+  static void update(Context c, AppWidgetManager m, int id, int fallbackLayout) {
+    SharedPreferences p = c.getSharedPreferences("daftar_widget", Context.MODE_PRIVATE);
+    int layout = fallbackLayout;
+    String themeKey = p.getString("themeKey", "green_light");
+    int titleColor = col(p.getString("titleColor", "#1D2B38"), "#1D2B38");
+    int bodyColor = col(p.getString("bodyColor", "#47603A"), "#47603A");
+    int accentColor = col(p.getString("accentColor", "#5C7A45"), "#5C7A45");
+    String title = p.getString("title", "دفتر — مسار اليوم");
+    String progress = p.getString("progress", "");
+    String tasks = p.getString("tasks", "");
+    if (tasks == null || tasks.isEmpty()) tasks = "افتح دفتر وابدأ يومك";
+    String habits = p.getString("habits", "");
+    String shopping = p.getString("shopping", "");
+    String follow = p.getString("follow", "");
+
+    RemoteViews v = new RemoteViews(c.getPackageName(), layout);
+    v.setInt(R.id.widget_root, "setBackgroundResource", bgForTheme(themeKey));
+    v.setTextViewText(R.id.widget_title, title);
+    v.setTextColor(R.id.widget_title, titleColor);
+    String metaText = (progress != null && !progress.isEmpty()) ? ("عادات: " + progress) : "يومك محلي";
+    v.setTextViewText(R.id.widget_meta, metaText);
+    v.setTextColor(R.id.widget_meta, accentColor);
+
+    if (layout == R.layout.daftar_widget_4x3) {
+      v.setTextViewText(R.id.widget_tasks, "مهام\\n" + tasks);
+      v.setTextColor(R.id.widget_tasks, titleColor);
+      v.setTextViewText(R.id.widget_habits, "عادات: " + (habits.isEmpty() ? "—" : habits.replace("\\n", " • ")));
+      v.setTextColor(R.id.widget_habits, bodyColor);
+      v.setTextViewText(R.id.widget_shopping, "طلبات: " + (shopping.isEmpty() ? "—" : shopping.replace("\\n", " • ")));
+      v.setTextColor(R.id.widget_shopping, bodyColor);
+      v.setTextViewText(R.id.widget_follow, "متابعات: " + (follow.isEmpty() ? "—" : follow.replace("\\n", " • ")));
+      v.setTextColor(R.id.widget_follow, bodyColor);
+    } else if (layout == R.layout.daftar_widget_2x2) {
+      v.setTextViewText(R.id.widget_body, tasks);
+      v.setTextColor(R.id.widget_body, bodyColor);
+    } else {
+      String line1 = "مهام: " + tasks.replace("\\n", " • ");
+      String line2 = "عادات: " + (habits.isEmpty() ? "—" : habits.replace("\\n", "، "))
+        + "  •  طلبات: " + (shopping.isEmpty() ? "—" : shopping.replace("\\n", "، "));
+      v.setTextViewText(R.id.widget_body, line1 + "\\n" + line2);
+      v.setTextColor(R.id.widget_body, bodyColor);
+    }
+
+    Intent i = new Intent(c, MainActivity.class);
+    PendingIntent pi = PendingIntent.getActivity(c, id, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    v.setOnClickPendingIntent(R.id.widget_root, pi);
+    m.updateAppWidget(id, v);
+  }
+
+  @Override
+  public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
+    for (int id : ids) update(c, m, id, defaultLayout());
+  }
+
+  @Override
+  public void onAppWidgetOptionsChanged(Context c, AppWidgetManager m, int id, Bundle newOptions) {
+    super.onAppWidgetOptionsChanged(c, m, id, newOptions);
+    update(c, m, id, defaultLayout());
+  }
 }
 """, encoding="utf-8")
     (java_dir / "DaftarWidgetPlugin.java").write_text("""package com.hossam.daftar;
-import android.content.Context; import android.content.SharedPreferences;
-import com.getcapacitor.Plugin; import com.getcapacitor.PluginCall; import com.getcapacitor.annotation.CapacitorPlugin; import com.getcapacitor.PluginMethod;
-@CapacitorPlugin(name="DaftarWidget") public class DaftarWidgetPlugin extends Plugin {
-  @PluginMethod public void setSummary(PluginCall call){ SharedPreferences.Editor e=getContext().getSharedPreferences("daftar_widget",Context.MODE_PRIVATE).edit(); e.putString("title",call.getString("title","دفتر")); e.putString("tasks",call.getString("tasks","")); e.putString("habits",call.getString("habits","")); e.putString("shopping",call.getString("shopping","")); e.putString("follow",call.getString("follow","")); e.putString("bgColor",call.getString("bgColor","#F4ECDB")); e.putString("titleColor",call.getString("titleColor","#1D2B38")); e.putString("bodyColor",call.getString("bodyColor","#47603A")); e.putString("accentColor",call.getString("accentColor","#5C7A45")); e.apply(); DaftarWidgetProvider.updateAll(getContext()); call.resolve(); }
+import android.content.Context;
+import android.content.SharedPreferences;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+
+@CapacitorPlugin(name = "DaftarWidget")
+public class DaftarWidgetPlugin extends Plugin {
+  @PluginMethod
+  public void setSummary(PluginCall call) {
+    SharedPreferences.Editor e = getContext().getSharedPreferences("daftar_widget", Context.MODE_PRIVATE).edit();
+    e.putString("title", call.getString("title", "دفتر — مسار اليوم"));
+    e.putString("tasks", call.getString("tasks", ""));
+    e.putString("habits", call.getString("habits", ""));
+    e.putString("shopping", call.getString("shopping", ""));
+    e.putString("follow", call.getString("follow", ""));
+    e.putString("progress", call.getString("progress", ""));
+    e.putString("themeKey", call.getString("themeKey", "green_light"));
+    e.putString("titleColor", call.getString("titleColor", "#1D2B38"));
+    e.putString("bodyColor", call.getString("bodyColor", "#47603A"));
+    e.putString("accentColor", call.getString("accentColor", "#5C7A45"));
+    e.apply();
+    DaftarWidgetProvider.updateAll(getContext());
+    call.resolve();
+  }
 }
 """, encoding="utf-8")
-    layout=res_dir/"layout"; layout.mkdir(parents=True,exist_ok=True)
-    drawable=res_dir/"drawable"; drawable.mkdir(parents=True,exist_ok=True)
-    (drawable/"daftar_widget_bg.xml").write_text("""<?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><corners android:radius="24dp"/><solid android:color="#F4ECDB"/><stroke android:width="1dp" android:color="#D8C9A8"/></shape>
-""",encoding="utf-8")
-    def preview(name,w,h,rows):
-        bars=""
-        y=34
-        for i in range(rows):
-            bw=w-36-(i%2)*46
-            bars+=f'<path android:pathData="M18,{y}h{bw}v13h-{bw}Z" android:fillColor="#{"5C7A45" if i==0 else "D8C9A8"}"/>'
-            y+=24
-        (drawable/f"{name}.xml").write_text(f"""<?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="{w}dp" android:height="{h}dp" android:viewportWidth="{w}" android:viewportHeight="{h}">
-<path android:pathData="M12,0h{w-24}a12,12 0 0 1 12,12v{h-24}a12,12 0 0 1 -12,12h-{w-24}a12,12 0 0 1 -12,-12v-{h-24}a12,12 0 0 1 12,-12Z" android:fillColor="#F4ECDB"/>
-<path android:pathData="M{w-58},14h40v10h-40Z" android:fillColor="#1D2B38"/>
-{bars}</vector>
-""",encoding="utf-8")
-    preview("daftar_widget_preview_2x2",160,160,3)
-    preview("daftar_widget_preview_4x2",320,160,3)
-    preview("daftar_widget_preview_4x3",320,240,6)
-    (layout/"daftar_widget_2x2.xml").write_text("""<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="14dp" android:background="@drawable/daftar_widget_bg">
-<TextView android:id="@+id/widget_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="دفتر — مسار اليوم" android:textColor="#1D2B38" android:textSize="16sp" android:textStyle="bold" android:maxLines="2"/>
-<TextView android:id="@+id/widget_body" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="افتح دفتر وابدأ يومك" android:textColor="#47603A" android:textSize="14sp" android:maxLines="4"/>
+    layout = res_dir / "layout"
+    drawable = res_dir / "drawable"
+    xml = res_dir / "xml"
+    xml_v31 = res_dir / "xml-v31"
+    values = res_dir / "values"
+    for folder in (layout, drawable, xml, xml_v31, values):
+        folder.mkdir(parents=True, exist_ok=True)
+
+    for key, (solid, stroke) in _WIDGET_THEMES.items():
+        (drawable / f"daftar_widget_bg_{key}.xml").write_text(
+            f'<?xml version="1.0" encoding="utf-8"?>\n'
+            f'<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">'
+            f'<corners android:radius="22dp"/>'
+            f'<solid android:color="{solid}"/>'
+            f'<stroke android:width="1dp" android:color="{stroke}"/>'
+            f'</shape>\n', encoding="utf-8")
+    (drawable / "daftar_widget_bg.xml").write_text(
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        '<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">'
+        '<corners android:radius="22dp"/>'
+        '<solid android:color="#F4ECDB"/>'
+        '<stroke android:width="1dp" android:color="#D8C9A8"/>'
+        '</shape>\n', encoding="utf-8")
+
+    _draw_widget_previews(res_dir)
+
+    (layout / "daftar_widget_2x2.xml").write_text("""<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:layoutDirection="rtl"
+    android:padding="14dp"
+    android:background="@drawable/daftar_widget_bg">
+    <TextView
+        android:id="@+id/widget_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="start"
+        android:textDirection="rtl"
+        android:text="دفتر"
+        android:textColor="#1D2B38"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        android:maxLines="1"/>
+    <TextView
+        android:id="@+id/widget_meta"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:gravity="start"
+        android:textDirection="rtl"
+        android:text="يومك محلي"
+        android:textColor="#5C7A45"
+        android:textSize="11sp"
+        android:textStyle="bold"
+        android:maxLines="1"/>
+    <TextView
+        android:id="@+id/widget_body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:gravity="start"
+        android:textDirection="rtl"
+        android:text="افتح دفتر وابدأ يومك"
+        android:textColor="#47603A"
+        android:textSize="13sp"
+        android:lineSpacingExtra="2dp"
+        android:maxLines="4"/>
 </LinearLayout>
-""",encoding="utf-8")
-    (layout/"daftar_widget_4x2.xml").write_text("""<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="16dp" android:background="@drawable/daftar_widget_bg">
-<TextView android:id="@+id/widget_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="دفتر — مسار اليوم" android:textColor="#1D2B38" android:textSize="18sp" android:textStyle="bold"/>
-<TextView android:id="@+id/widget_body" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="مهام اليوم وعاداتك وطلباتك" android:textColor="#47603A" android:textSize="14sp" android:maxLines="4"/>
+""", encoding="utf-8")
+    (layout / "daftar_widget_4x2.xml").write_text("""<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:layoutDirection="rtl"
+    android:padding="16dp"
+    android:background="@drawable/daftar_widget_bg">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+        <TextView
+            android:id="@+id/widget_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="start"
+            android:textDirection="rtl"
+            android:text="دفتر — مسار اليوم"
+            android:textColor="#1D2B38"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:maxLines="1"/>
+        <TextView
+            android:id="@+id/widget_meta"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textDirection="rtl"
+            android:text="يومك محلي"
+            android:textColor="#5C7A45"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:maxLines="1"/>
+    </LinearLayout>
+    <TextView
+        android:id="@+id/widget_body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="start"
+        android:textDirection="rtl"
+        android:text="مهام اليوم وعاداتك وطلباتك"
+        android:textColor="#47603A"
+        android:textSize="13sp"
+        android:lineSpacingExtra="3dp"
+        android:maxLines="4"/>
 </LinearLayout>
-""",encoding="utf-8")
-    (layout/"daftar_widget_4x3.xml").write_text("""<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="16dp" android:background="@drawable/daftar_widget_bg">
-<TextView android:id="@+id/widget_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="دفتر — مسار اليوم" android:textColor="#1D2B38" android:textSize="18sp" android:textStyle="bold"/>
-<TextView android:id="@+id/widget_tasks" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="مهام\nافتح دفتر وابدأ يومك" android:textColor="#1D2B38" android:textSize="14sp" android:maxLines="5"/>
-<TextView android:id="@+id/widget_habits" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="عادات: " android:textColor="#47603A" android:textSize="13sp" android:maxLines="2"/>
-<TextView android:id="@+id/widget_shopping" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="طلبات: " android:textColor="#47603A" android:textSize="13sp" android:maxLines="2"/>
-<TextView android:id="@+id/widget_follow" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="متابعات: " android:textColor="#47603A" android:textSize="13sp" android:maxLines="2"/>
+""", encoding="utf-8")
+    (layout / "daftar_widget_4x3.xml").write_text("""<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:layoutDirection="rtl"
+    android:padding="16dp"
+    android:background="@drawable/daftar_widget_bg">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+        <TextView
+            android:id="@+id/widget_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="start"
+            android:textDirection="rtl"
+            android:text="دفتر — مسار اليوم"
+            android:textColor="#1D2B38"
+            android:textSize="17sp"
+            android:textStyle="bold"
+            android:maxLines="1"/>
+        <TextView
+            android:id="@+id/widget_meta"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textDirection="rtl"
+            android:text="يومك محلي"
+            android:textColor="#5C7A45"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:maxLines="1"/>
+    </LinearLayout>
+    <TextView
+        android:id="@+id/widget_tasks"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:gravity="start"
+        android:textDirection="rtl"
+        android:text="مهام\\nافتح دفتر وابدأ يومك"
+        android:textColor="#1D2B38"
+        android:textSize="14sp"
+        android:lineSpacingExtra="2dp"
+        android:maxLines="4"/>
+    <TextView
+        android:id="@+id/widget_habits"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="start"
+        android:textDirection="rtl"
+        android:text="عادات: —"
+        android:textColor="#47603A"
+        android:textSize="13sp"
+        android:maxLines="2"/>
+    <TextView
+        android:id="@+id/widget_shopping"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:gravity="start"
+        android:textDirection="rtl"
+        android:text="طلبات: —"
+        android:textColor="#47603A"
+        android:textSize="13sp"
+        android:maxLines="2"/>
+    <TextView
+        android:id="@+id/widget_follow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:gravity="start"
+        android:textDirection="rtl"
+        android:text="متابعات: —"
+        android:textColor="#47603A"
+        android:textSize="13sp"
+        android:maxLines="2"/>
 </LinearLayout>
-""",encoding="utf-8")
-    xml=res_dir/"xml"; xml.mkdir(parents=True,exist_ok=True)
-    for name,w,h in [("daftar_widget_2x2",110,110),("daftar_widget_4x2",250,110),("daftar_widget_4x3",250,180)]:
-        (xml/f"{name}.xml").write_text(f"""<?xml version="1.0" encoding="utf-8"?>
-<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" android:minWidth="{w}dp" android:minHeight="{h}dp" android:targetCellWidth="{2 if w==110 else 4}" android:targetCellHeight="{2 if h==110 else 3}" android:updatePeriodMillis="1800000" android:initialLayout="@layout/{name}" android:previewImage="@drawable/{name.replace('daftar_widget','daftar_widget_preview')}" android:description="@string/daftar_widget_desc" android:resizeMode="horizontal|vertical" android:widgetCategory="home_screen"/>
-""",encoding="utf-8")
-    values=res_dir/"values"; values.mkdir(parents=True,exist_ok=True)
-    (values/"daftar_widget_strings.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\n<resources><string name="daftar_widget_desc">مهام وعادات وطلبات ومتابعات دفتر — من غير أي أرقام مالية</string></resources>\n',encoding="utf-8")
-    mtext=manifest_path.read_text(encoding="utf-8")
-    if "DaftarWidgetProvider" not in mtext:
-        receivers="".join([f'<receiver android:name=".DaftarWidgetProvider" android:exported="true" android:label="دفتر {label}"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/{name}"/></receiver>' for name,label in [("daftar_widget_2x2","2×2"),("daftar_widget_4x2","4×2"),("daftar_widget_4x3","4×3")]])
-        # Android requires unique receiver class per provider; use subclasses generated below instead
-        receivers=""
-        for cls,name,label in [("DaftarWidget2x2","daftar_widget_2x2","2×2"),("DaftarWidget4x2","daftar_widget_4x2","4×2"),("DaftarWidget4x3","daftar_widget_4x3","4×3")]:
-            (java_dir/f"{cls}.java").write_text(f"package com.hossam.daftar;\npublic class {cls} extends DaftarWidgetProvider {{}}\n",encoding="utf-8")
-            receivers+=f'<receiver android:name=".{cls}" android:exported="true" android:label="دفتر {label}"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/{name}"/></receiver>'
-        mtext=mtext.replace("</application>",receivers+"</application>")
-        manifest_path.write_text(mtext,encoding="utf-8")
-    main=java_dir/"MainActivity.java"
+""", encoding="utf-8")
+
+    widget_specs = (
+        ("DaftarWidget2x2", "daftar_widget_2x2", "2×2", 110, 110, 2, 2),
+        ("DaftarWidget4x2", "daftar_widget_4x2", "4×2", 250, 110, 4, 2),
+        ("DaftarWidget4x3", "daftar_widget_4x3", "4×3", 250, 180, 4, 3),
+    )
+    for cls, name, label, w, h, cw, ch in widget_specs:
+        preview_name = name.replace("daftar_widget", "daftar_widget_preview")
+        (xml / f"{name}.xml").write_text(
+            f'<?xml version="1.0" encoding="utf-8"?>\n'
+            f'<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" '
+            f'android:minWidth="{w}dp" android:minHeight="{h}dp" '
+            f'android:targetCellWidth="{cw}" android:targetCellHeight="{ch}" '
+            f'android:updatePeriodMillis="1800000" '
+            f'android:initialLayout="@layout/{name}" '
+            f'android:previewImage="@drawable/{preview_name}" '
+            f'android:description="@string/daftar_widget_desc" '
+            f'android:resizeMode="horizontal|vertical" '
+            f'android:widgetCategory="home_screen"/>\n', encoding="utf-8")
+        (xml_v31 / f"{name}.xml").write_text(
+            f'<?xml version="1.0" encoding="utf-8"?>\n'
+            f'<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" '
+            f'android:minWidth="{w}dp" android:minHeight="{h}dp" '
+            f'android:targetCellWidth="{cw}" android:targetCellHeight="{ch}" '
+            f'android:updatePeriodMillis="1800000" '
+            f'android:initialLayout="@layout/{name}" '
+            f'android:previewLayout="@layout/{name}" '
+            f'android:previewImage="@drawable/{preview_name}" '
+            f'android:description="@string/daftar_widget_desc" '
+            f'android:resizeMode="horizontal|vertical" '
+            f'android:widgetCategory="home_screen"/>\n', encoding="utf-8")
+        (java_dir / f"{cls}.java").write_text(
+            f"package com.hossam.daftar;\n"
+            f"public class {cls} extends DaftarWidgetProvider {{\n"
+            f"  @Override protected int defaultLayout() {{ return R.layout.{name}; }}\n"
+            f"}}\n", encoding="utf-8")
+
+    (values / "daftar_widget_strings.xml").write_text(
+        '<?xml version="1.0" encoding="utf-8"?>\n'
+        '<resources><string name="daftar_widget_desc">مهام وعادات وطلبات ومتابعات دفتر — من غير أي أرقام مالية</string></resources>\n',
+        encoding="utf-8")
+
+    mtext = manifest_path.read_text(encoding="utf-8")
+    if "DaftarWidget2x2" not in mtext:
+        receivers = "".join(
+            f'<receiver android:name=".{cls}" android:exported="true" android:label="دفتر {label}">'
+            f'<intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>'
+            f'<meta-data android:name="android.appwidget.provider" android:resource="@xml/{name}"/></receiver>'
+            for cls, name, label, *_ in widget_specs
+        )
+        mtext = mtext.replace("</application>", receivers + "</application>")
+        manifest_path.write_text(mtext, encoding="utf-8")
+    main = java_dir / "MainActivity.java"
     if main.is_file():
-        mt=main.read_text(encoding="utf-8")
+        mt = main.read_text(encoding="utf-8")
         if "DaftarWidgetPlugin" not in mt:
-            mt=mt.replace("super.onCreate(savedInstanceState);","registerPlugin(DaftarWidgetPlugin.class);\n        super.onCreate(savedInstanceState);")
-            main.write_text(mt,encoding="utf-8")
-    print("patch-android: Daftar widgets 2x2/4x2/4x3 installed (no money data)")
+            mt = mt.replace("super.onCreate(savedInstanceState);",
+                            "registerPlugin(DaftarWidgetPlugin.class);\n        super.onCreate(savedInstanceState);")
+            main.write_text(mt, encoding="utf-8")
+    print("patch-android: Daftar widgets 2x2/4x2/4x3 installed (PNG previews + xml-v31 + themed bg, no money data)")
 
 def main():
     ap = argparse.ArgumentParser()

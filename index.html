@@ -27,7 +27,7 @@
 }catch(e){document.documentElement.dataset.theme='light';document.documentElement.dataset.color='green';document.documentElement.style.colorScheme='light';}})();
 </script>
 <!--
-  دفتر — v2.17.0
+  دفتر — v2.18.0
   ملف واحد، بدون build، بدون اعتماديات وقت التشغيل.
   المكتبات مضمّنة:
     Dexie 4.0.8      https://unpkg.com/dexie@4.0.8/dist/dexie.min.js
@@ -1405,27 +1405,100 @@
   :root[data-mode="employee"] .tabs button:nth-child(2){order:-2}
   :root[data-mode="home"] .tabs button:nth-child(7){order:-2}
 
-  /* v2.17 إصلاح التفاف النصوص + بطاقة يوم تفاعلية */
+  /* v2.18 حلقات تفاعلية عامة + إصلاح الحسابات + عجلة الحياة + مكتب الشغل */
+  @property --p{syntax:'<number>';inherits:true;initial-value:0}
+  .ring{
+    width:58px;height:58px;max-width:100%;aspect-ratio:1;border-radius:50%;
+    display:grid;place-items:center;flex:0 0 auto;
+    background:conic-gradient(var(--ring-color,var(--gold)) calc(var(--p,0)*1%),var(--line-2) 0);
+    transition:--p .45s cubic-bezier(.22,1,.36,1);
+  }
+  .ring b{
+    background:var(--surface);width:78%;height:78%;aspect-ratio:1;border-radius:50%;
+    display:grid;place-items:center;text-align:center;padding:2px;
+    font-size:12px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;
+    color:var(--text);
+  }
   .item{flex-wrap:wrap}
-  .item .grow{min-width:min(220px,100%)}
-  .item .pill{flex:0 1 auto;min-width:fit-content;white-space:normal;line-height:1.5}
+  .item .grow{min-width:min(160px,100%)}
+  .item .pill{flex:0 1 auto;min-width:fit-content;white-space:normal;line-height:1.5;word-break:normal;overflow-wrap:break-word}
   .item .money{white-space:nowrap}
-  .accountrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center}
+  .accountrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:start}
+  .accountrow .grow{min-width:0}
+  .accountrow .grow .title{word-break:normal;overflow-wrap:break-word}
+  .accountrow .money{white-space:nowrap;font-weight:700;justify-self:end}
+  .accountrow .pill{grid-column:1/-1;justify-self:start;max-width:100%;white-space:normal;word-break:normal;overflow-wrap:break-word}
   .accountrow .acct-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-  .accountrow .acct-actions input{flex:1 1 150px;min-width:0}
+  .accountrow .acct-actions input{flex:1 1 130px;min-width:110px;max-width:none!important}
   .dayplanner{background:var(--cream-2)}
-  .planrings{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px;margin-top:12px}
-  .planring{border:1.5px solid var(--line);background:var(--surface-2);color:var(--text);border-radius:18px;padding:12px 8px;font:inherit;cursor:pointer;min-height:118px;display:flex;flex-direction:column;align-items:center;gap:5px;transition:transform .18s ease,border-color .18s ease}
+  .planrings{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:10px;margin-top:12px}
+  .planring{border:1.5px solid var(--line);background:var(--surface);color:var(--text);border-radius:18px;padding:12px 8px;font:inherit;cursor:pointer;min-height:122px;display:flex;flex-direction:column;align-items:center;gap:6px;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+  .planring:hover{border-color:var(--ring-color,var(--gold));transform:translateY(-1px)}
   .planring:active{transform:scale(.97)}
-  .planring .ring{width:58px;height:58px;transition:--p .5s ease}
+  .planring .ring{width:60px;height:60px}
   .planring b{font-size:var(--fs-sm)} .planring span{color:var(--text-2);font-size:var(--fs-xs);text-align:center}
+  .planring.pr-tasks{--ring-color:var(--gold)}
+  .planring.pr-habits{--ring-color:var(--ok)}
+  .planring.pr-goal{--ring-color:var(--gold-deco)}
+  .planring.pr-water{--ring-color:var(--blue)}
   .wellgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
-  .wellcard{border:1.5px solid var(--line);border-radius:16px;padding:12px;background:var(--surface-2)}
+  .wellcard{border:1.5px solid var(--line);border-radius:16px;padding:12px;background:var(--surface)}
   .wellcard b{display:block;margin-bottom:8px}
   .wellbtns{display:flex;flex-wrap:wrap;gap:6px}
-  .wellbtns button{min-height:44px;min-width:44px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--text);font:inherit;cursor:pointer;padding:6px 12px}
+  .wellbtns button{min-height:44px;min-width:44px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface-2);color:var(--text);font:inherit;font-size:var(--fs-xs);cursor:pointer;padding:6px 12px}
   .wellbtns button[aria-pressed="true"]{border-color:var(--gold);background:var(--gold-soft);color:var(--gold-text);font-weight:700}
-  @media (prefers-reduced-motion:reduce){.planring{transition:none}}
+  .privacyeye{min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;padding:0 10px;flex:0 0 auto}
+  .privacyeye[aria-pressed="true"]{border-color:var(--gold);background:var(--gold-soft);color:var(--gold-text)}
+  .topacts{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .topacts .chip,.topacts .btn,.topacts select{white-space:nowrap;flex:0 0 auto;width:auto}
+  .topbar .tabs button{padding:8px 10px}
+  .sec-work input[type="checkbox"],.sec-work input[type="radio"],
+  .item label input[type="checkbox"],.item label input[type="radio"]{
+    width:20px;height:20px;min-width:20px;min-height:20px;flex:0 0 20px;padding:0;margin:0;
+    accent-color:var(--gold);cursor:pointer;vertical-align:middle
+  }
+  .sec-work label.item,.sec-work .item label{display:flex;align-items:center;gap:8px;cursor:pointer}
+  .acct-add{flex-wrap:wrap}
+  .acct-add input{flex:1 1 120px;min-width:110px;max-width:none!important}
+  .card{scroll-margin-top:140px}
+  .safetygrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:10px}
+  .safetycard{border:1.5px solid var(--line);border-radius:16px;padding:12px;background:var(--surface-2);min-width:0}
+  .safetycard .slabel{font-size:var(--fs-xs);color:var(--text-2);font-weight:700}
+  .safetycard .sval{font-size:var(--fs-lg);font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .safetycard .shint{font-size:var(--fs-xs);color:var(--text-3);margin-top:4px;line-height:1.45}
+  .safetycard.s-safe{border-color:var(--ok);background:var(--ok-soft)}
+  .safetycard.s-res{border-color:var(--gold-2);background:var(--gold-soft)}
+  .safetycard.s-exp{border-color:var(--line);background:var(--surface-2)}
+  .worktabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .worktabs button{min-height:44px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface-2);color:var(--text);font:inherit;font-size:var(--fs-sm);font-weight:700;padding:6px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .worktabs button.on{border-color:var(--gold);background:var(--gold-soft);color:var(--gold-text)}
+  .worktabs .wbadge{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:1px 7px;font-size:11px}
+  .walletbar{height:8px;border-radius:999px;background:var(--line-2);overflow:hidden;margin-top:6px}
+  .walletbar > i{display:block;height:100%;background:var(--ok);border-radius:999px;transition:width .3s ease}
+  .walletbar.warn > i{background:var(--gold-deco)}
+  .walletbar.bad > i{background:var(--bad)}
+  .yeargoalcard{display:flex;align-items:center;gap:12px;border:1.5px solid var(--line);border-radius:16px;padding:12px;background:var(--surface-2);margin-top:8px;flex-wrap:wrap}
+  .yeargoalcard .ring{width:54px;height:54px;--ring-color:var(--gold-deco)}
+  .yeargoalcard .grow{min-width:140px;flex:1}
+  .yeargoalcard .title{margin:0;font-weight:700}
+  .lifewheel-wrap{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:16px;align-items:center;margin-top:12px}
+  .lifewheel-svg{width:100%;max-width:260px;height:auto;margin:auto;display:block}
+  .lifewheel-sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+  .lw-row{background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:8px 10px}
+  .lw-row label{display:flex;justify-content:space-between;font-size:var(--fs-xs);font-weight:700;margin-bottom:4px}
+  .lw-row input[type=range]{width:100%;min-height:32px;accent-color:var(--gold)}
+  .habitrow{border-inline-start:4px solid var(--h-color,var(--ok));padding-inline-start:10px;border-radius:6px;transition:background .2s ease}
+  @media (max-width:640px){.lifewheel-wrap{grid-template-columns:1fr}}
+  @media (max-width:480px){
+    .mobilebar{padding:6px 6px;gap:2px}
+    .mobilebar button{padding:6px 2px;font-size:10.5px;min-width:0}
+  }
+  @media (max-width:350px){
+    .mobilebar{overflow-x:auto;scrollbar-width:none;justify-content:flex-start}
+    .mobilebar::-webkit-scrollbar{display:none}
+    .mobilebar button{flex:1 0 48px;min-width:46px;padding:6px 4px;font-size:10.5px}
+  }
+  @media (prefers-reduced-motion:reduce){.planring,.ring,.walletbar > i,.habitrow{transition:none}}
 </style>
 </head>
 <body>
@@ -1509,6 +1582,13 @@
     <div class="topacts">
       <button class="btn sm primary" x-show="updating" x-cloak @click="applyUpdate()">حدّث</button>
       <label class="sr-only" for="lifeModeSelect">وضع دفتر</label><select id="lifeModeSelect" aria-label="وضع دفتر" :value="settings.lifeMode" @change="setLifeMode($event.target.value)" style="min-height:44px;border-radius:999px;padding:8px 12px"><template x-for="m in lifeModes" :key="m.key"><option :value="m.key" x-text="m.label"></option></template></select>
+      <button type="button" class="btn sm ghost privacyeye" :aria-pressed="settings.business.privacy.hideNumbers"
+              :aria-label="settings.business.privacy.hideNumbers ? 'إظهار الأرقام المالية' : 'إخفاء الأرقام المالية بسرعة'"
+              :title="settings.business.privacy.hideNumbers ? 'إظهار الأرقام' : 'إخفاء الأرقام'"
+              @click="toggleHideNumbers()">
+        <svg x-show="!settings.business.privacy.hideNumbers" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+        <svg x-show="settings.business.privacy.hideNumbers" x-cloak width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 3l18 18"/><path d="M10.6 10.6A2.5 2.5 0 0 0 13.4 13.4"/><path d="M6.4 6.6C3.8 8.3 2 12 2 12s3.6 6.5 10 6.5c1.9 0 3.6-.5 5-1.3"/><path d="M9.9 5.7A10 10 0 0 1 12 5.5C18.4 5.5 22 12 22 12a16 16 0 0 1-2.8 3.6"/></svg>
+      </button>
       <button class="btn sm ghost" @click="openPalette()">بحث <span class="muted ltr">⌘K</span></button>
       <button type="button" class="chip" :class="backupTone" @click="go('backup')"
             x-text="settings.lastBackupAt ? ('نسخة ' + daysAgoLabel(backupDays)) : 'مفيش نسخة'"></button>
@@ -1646,16 +1726,20 @@
         </div>
 
         <div class="card dayplanner" aria-label="يومك في حلقات">
-          <div class="card-head"><h2>يومك</h2><span class="muted">دوس أي حلقة تفتح مكانها</span></div>
+          <div class="card-head">
+            <h2>يومك</h2>
+            <span class="muted" x-text="(settings.yearPlan.bedtime || settings.yearPlan.wakeTime) ? ('صحيان ' + (settings.yearPlan.wakeTime||'—') + ' · نوم ' + (settings.yearPlan.bedtime||'—')) : 'دوس أي حلقة تفتح مكانها'"></span>
+          </div>
           <div class="planrings">
-            <button type="button" class="planring" @click="taskFilter='today'; go('tasks')"><span class="ring" :style="'--p:'+circlePct(homeStats.tasksDoneToday,homeStats.tasksDoneToday+homeStats.tasksOpenToday)"><b x-text="fmtPlain(homeStats.tasksDoneToday)+'/'+fmtPlain(homeStats.tasksDoneToday+homeStats.tasksOpenToday)"></b></span><b>مهام</b><span x-text="homeStats.tasksOpenToday?'باقي '+fmtPlain(homeStats.tasksOpenToday):'خلصت مهام النهارده'"></span></button>
-            <button type="button" class="planring" @click="go('growth')"><span class="ring" :style="'--p:'+circlePct(homeStats.habitsDoneToday,homeStats.habitsTotal)"><b x-text="fmtPlain(homeStats.habitsDoneToday)+'/'+fmtPlain(homeStats.habitsTotal)"></b></span><b>عادات</b><span>كامل أو حد أدنى</span></button>
-            <button type="button" class="planring" @click="go('growth')"><span class="ring" :style="'--p:'+(settings.yearPlan.goals.length?goalYearPct(0):0)"><b x-text="settings.yearPlan.goals.length?goalYearPct(0)+'%':'—'"></b></span><b>هدف السنة</b><span x-text="settings.yearPlan.goals[0]||'حط هدفك الأول'"></span></button>
-            <button type="button" class="planring" @click="bumpWellness('water',1)"><span class="ring" :style="'--p:'+circlePct(wellnessToday.water,8)"><b x-text="fmtPlain(wellnessToday.water)+'/٨'"></b></span><b>ماء</b><span>دوس تزود كباية</span></button>
+            <button type="button" class="planring pr-tasks" @click="taskFilter='today'; go('tasks')"><span class="ring" :style="'--p:'+circlePct(homeStats.tasksDoneToday,homeStats.tasksDoneToday+homeStats.tasksOpenToday)"><b x-text="fmtPlain(homeStats.tasksDoneToday)+'/'+fmtPlain(homeStats.tasksDoneToday+homeStats.tasksOpenToday)"></b></span><b>مهام</b><span x-text="homeStats.tasksOpenToday?'باقي '+fmtPlain(homeStats.tasksOpenToday):'خلصت مهام النهارده'"></span></button>
+            <button type="button" class="planring pr-habits" @click="go('growth')"><span class="ring" :style="'--p:'+circlePct(homeStats.habitsDoneToday,homeStats.habitsTotal)"><b x-text="fmtPlain(homeStats.habitsDoneToday)+'/'+fmtPlain(homeStats.habitsTotal)"></b></span><b>عادات</b><span>كامل أو حد أدنى</span></button>
+            <button type="button" class="planring pr-goal" @click="go('growth')"><span class="ring" :style="'--p:'+(settings.yearPlan.goals.length?yearGoalPct(0):0)"><b x-text="settings.yearPlan.goals.length?fmtPlain(yearGoalPct(0))+'%':'—'"></b></span><b>هدف السنة</b><span x-text="settings.yearPlan.goals[0]||'حط هدفك الأول'"></span></button>
+            <button type="button" class="planring pr-water" @click="bumpWellness('water',1)"><span class="ring" :style="'--p:'+circlePct(wellnessToday.water,8)"><b x-text="fmtPlain(wellnessToday.water)+'/'+fmtPlain(8)"></b></span><b>ماء</b><span>دوس تزود كباية</span></button>
           </div>
           <div class="wellgrid">
             <div class="wellcard"><b>حركة النهارده</b><div class="wellbtns"><template x-for="n in [0,10,20,30]" :key="n"><button type="button" :aria-pressed="wellnessToday.move===n" @click="setWellness('move',n)" x-text="n?fmtPlain(n)+' دقيقة':'لسه'"></button></template></div></div>
             <div class="wellcard"><b>نوم امبارح</b><div class="wellbtns"><template x-for="n in [5,6,7,8]" :key="n"><button type="button" :aria-pressed="wellnessToday.sleep===n" @click="setWellness('sleep',n)" x-text="fmtPlain(n)+' ساعات'"></button></template></div></div>
+            <div class="wellcard"><b>مكملات وماء</b><div class="wellbtns"><button type="button" :aria-pressed="wellnessToday.supplements===true" @click="setWellness('supplements',!wellnessToday.supplements)" x-text="wellnessToday.supplements?'أخدتهم ✓':'مكملات'"></button><button type="button" x-show="wellnessToday.water>0" @click="bumpWellness('water',-1)" aria-label="إنقاص كباية ماء">-١ كباية</button></div></div>
             <div class="wellcard"><b>مزاجك</b><div class="wellbtns"><template x-for="m in ['هادي','تمام','تعبان','مضغوط']" :key="m"><button type="button" :aria-pressed="wellnessToday.mood===m" @click="setWellness('mood',m)" x-text="m"></button></template></div></div>
           </div>
         </div>
@@ -2028,8 +2112,8 @@
           <div class="card-head"><h2>عادات النهاردة</h2>
             <button class="btn sm ghost" @click="openHabitForm()">+ عادة</button></div>
           <div>
-            <template x-for="h in habits" :key="h.id">
-              <div class="habitrow">
+            <template x-for="(h,hi) in habits" :key="h.id">
+              <div class="habitrow" :style="'--h-color:'+habitAccent(hi)">
                 <div class="grow">
                   <p class="title" style="margin:0;font-weight:600" x-text="h.name"></p>
                   <p class="sub" style="margin:2px 0 0;font-size:var(--fs-xs);color:var(--text-3)"
@@ -2289,7 +2373,13 @@
 
       <!-- ============ الفلوس ============ -->
       <section role="tabpanel" aria-label="الفلوس" x-show="tab==='money'" style="display:flex;flex-direction:column;gap:14px">
-        <nav class="secindex" aria-label="أقسام الفلوس"><button type="button" @click="scrollToHeading('حركة جديدة')">حركة جديدة</button><button type="button" @click="scrollToHeading('اللي جاي عليك')">اللي جاي عليك</button><button type="button" @click="scrollToHeading('ليّ وعليّ')">ليّ وعليّ</button><button type="button" @click="scrollToHeading('الاشتراكات')">الاشتراكات</button><button type="button" @click="scrollToHeading('الحصّالات')">الحصّالات</button><button type="button" @click="scrollToHeading('تقرير الشهر')">تقرير الشهر</button><button type="button" @click="scrollToHeading('الحركات')">الحركات</button><button type="button" @click="scrollToHeading('الحسابات')">الحسابات</button></nav>
+        <div class="card" x-show="settings.business.privacy.moneyLock && lockCfg && !moneyUnlocked" x-cloak>
+          <h2>قسم الفلوس مقفول</h2>
+          <p class="muted">الأرقام المالية محفوظة جوه التطبيق بس. اكتب PIN التطبيق عشان تفتح قسم الفلوس.</p>
+          <div class="inline"><input type="password" inputmode="numeric" x-model="moneyPinDraft" placeholder="PIN" @keydown.enter="tryMoneyUnlock()"><button class="btn primary" @click="tryMoneyUnlock()">افتح</button></div>
+        </div>
+        <div x-show="!settings.business.privacy.moneyLock || !lockCfg || moneyUnlocked" style="display:flex;flex-direction:column;gap:14px">
+        <nav class="secindex" aria-label="أقسام الفلوس"><button type="button" @click="scrollToHeading('حركة جديدة')">حركة جديدة</button><button type="button" @click="scrollToHeading('مؤشر الأمان المالي')">الأمان المالي</button><button type="button" @click="scrollToHeading('اللي جاي عليك')">اللي جاي عليك</button><button type="button" @click="scrollToHeading('ليّ وعليّ')">ليّ وعليّ</button><button type="button" @click="scrollToHeading('الاشتراكات')">الاشتراكات</button><button type="button" @click="scrollToHeading('الحصّالات')">الحصّالات</button><button type="button" @click="scrollToHeading('تقرير الشهر')">تقرير الشهر</button><button type="button" @click="scrollToHeading('الحركات')">الحركات</button><button type="button" @click="scrollToHeading('الحسابات')">الحسابات</button></nav>
         <div class="seg" role="tablist" aria-label="أقسام الفلوس">
           <button type="button" role="tab" :aria-selected="moneyView==='all'"
                   :class="moneyView==='all' ? 'on' : ''" @click="moneyView='all'">الكل</button>
@@ -2305,6 +2395,42 @@
           <div class="kpi"><div class="label">التزامات قادمة (30 يوم)<span class="muted" x-show="upcomingGam3eya > 0" x-text="' — منها جمعيات ' + money(upcomingGam3eya)"></span></div><div class="value money" x-text="money(upcomingCommitments)"></div></div>
           <div class="kpi"><div class="label">المتاح بعد الالتزامات والزكاة</div><div class="value money" :class="availableCash<0?'neg':''" x-text="money(availableCash)"></div>
             <div class="hint" x-show="earmarkedMinor > 0" x-text="'منه محجوز حصّالات ' + money(earmarkedMinor) + ' — المتاح فعليًا ' + money(availableActually)"></div></div>
+        </div>
+
+        <div class="card" aria-label="مؤشر الأمان المالي للدخل غير المنتظم">
+          <div class="card-head">
+            <h2>مؤشر الأمان المالي</h2>
+            <span class="pill" :class="safetyPlan.safeAvailableMinor < 0 ? 'bad' : 'ok'"
+                  x-text="safetyPlan.runwayDays != null ? ('يكفي ' + fmtPlain(safetyPlan.runwayDays) + ' يوم') : 'اكتب مصروفك الأساسي'"></span>
+          </div>
+          <p class="muted" style="margin:0">نظرة لقدّام ٣٠ / ٦٠ يوم للدخل غير المنتظم — الفلوس المتوقعة عمرها ما بتتحسب كاش.</p>
+          <div class="safetygrid">
+            <div class="safetycard s-safe">
+              <div class="slabel">متاح فعليًا للصرف</div>
+              <div class="sval money" :class="safetyPlan.safeAvailableMinor < 0 ? 'neg' : ''" x-text="money(safetyPlan.safeAvailableMinor)"></div>
+              <div class="shint">بعد الالتزامات القريبة (٣٠ يوم) والحصّالات والزكاة</div>
+            </div>
+            <div class="safetycard s-res">
+              <div class="slabel">محجوز لالتزامات جاية</div>
+              <div class="sval money" x-text="money(safetyPlan.reserved30Minor)"></div>
+              <div class="shint" x-text="'٦٠ يوم: ' + money(safetyPlan.reserved60Minor)"></div>
+            </div>
+            <div class="safetycard s-exp">
+              <div class="slabel">متوقع (غير محسوب كاش)</div>
+              <div class="sval money" x-text="money(safetyPlan.expectedMinor)"></div>
+              <div class="shint">مستحقات ليك + تحصيل COD لسه ما وصلش</div>
+            </div>
+          </div>
+          <div class="fields" style="margin-top:12px">
+            <div><label for="safetyMonthlyNeed">الحد الأدنى لمصروفك الشهري الأساسي</label>
+              <input id="safetyMonthlyNeed" inputmode="decimal" :value="settings.business.capital.monthlyNeed || ''"
+                     placeholder="مثلاً 8000" @change="setSafetyRule('monthlyNeed', $event.target.value)"></div>
+            <div><label for="safetyLowMonth">أقل دخل في شهر هادي (للمقارنة)</label>
+              <input id="safetyLowMonth" inputmode="decimal" :value="settings.business.capital.lowMonthIncome || ''"
+                     placeholder="مثلاً 5000" @change="setSafetyRule('lowMonthIncome', $event.target.value)"></div>
+          </div>
+          <p class="muted" style="margin:8px 0 0"
+             x-text="'توقع ٣٠ يوم: ' + money(safetyPlan.outlook30Minor) + ' · توقع ٦٠ يوم: ' + money(safetyPlan.outlook60Minor) + (safetyPlan.lowMonthGapMinor != null ? (' · مقارنة بالشهر الهادي: ' + (safetyPlan.lowMonthGapMinor >= 0 ? 'فائض ' : 'عجز ') + money(Math.abs(safetyPlan.lowMonthGapMinor))) : '')"></p>
         </div>
 
         <div class="card">
@@ -3631,75 +3757,249 @@
             </template>
           </div>
           <div class="empty" x-show="!accounts.length"><b>مفيش حسابات</b>ضيف حساب برصيده الافتتاحي.</div>
-          <div class="inline" style="margin-top:12px">
+          <div class="inline acct-add" style="margin-top:12px">
             <label class="sr-only" for="newAccountName">اسم الحساب</label>
             <input id="newAccountName" placeholder="اسم الحساب" x-model="newAccountName"
                    :aria-invalid="!!errs.account" aria-describedby="accountErr" @input="clearErr('account')">
             <label class="sr-only" for="newAccountOpening">رصيد افتتاحي</label>
-            <input id="newAccountOpening" placeholder="رصيد افتتاحي" inputmode="decimal" x-model="newAccountOpening" style="max-width:140px">
+            <input id="newAccountOpening" placeholder="رصيد افتتاحي" inputmode="decimal" x-model="newAccountOpening">
             <button class="btn" @click="saveAccount()" x-text="editAccountId ? 'احفظ' : 'ضيف'"></button>
             <button class="btn ghost" x-show="editAccountId" @click="cancelAccountEdit()">إلغاء</button>
           </div>
           <p class="ferr" id="accountErr" x-show="errs.account" x-text="errs.account"></p>
         </div>
+        </div>
       </section>
 
-      <!-- ============ المهام ============ -->
+      <!-- ============ مكتب الشغل ============ -->
       <section role="tabpanel" aria-label="مكتب الشغل" class="sec-work" x-show="tab==='work'" style="display:flex;flex-direction:column;gap:14px">
-      <div class="card" x-show="settings.business.privacy.moneyLock && !moneyUnlocked">
+      <div class="card" x-show="settings.business.privacy.moneyLock && lockCfg && !moneyUnlocked" x-cloak>
         <h2>قسم الشغل مقفول</h2><p class="muted">الفلوس والأرقام جوه التطبيق بس. اكتب PIN التطبيق للفتح.</p>
-        <div class="inline"><input type="password" inputmode="numeric" x-model="moneyPinDraft" placeholder="PIN"><button class="btn primary" @click="tryMoneyUnlock()">افتح</button></div>
+        <div class="inline"><input type="password" inputmode="numeric" x-model="moneyPinDraft" placeholder="PIN" @keydown.enter="tryMoneyUnlock()"><button class="btn primary" @click="tryMoneyUnlock()">افتح</button></div>
       </div>
-      <template x-if="!settings.business.privacy.moneyLock || moneyUnlocked"><div style="display:flex;flex-direction:column;gap:14px">
-      <div class="card"><div class="card-head"><h2>مكتب الشغل</h2><button class="btn sm" @click="toggleHideNumbers()" x-text="settings.business.privacy.hideNumbers?'اظهر الأرقام':'اخفي الأرقام بسرعة'"></button></div>
-      <p class="muted">طلبات وتسوية ومخزون ورأس مال — محليًا على جهازك، من غير سيرفر أو API. محتاج إجراء: <b x-text="bizSummary.action.length"></b> · COD متوقع: <b x-text="bizMoney(bizSummary.codExpected)"></b> · معلقات: <b x-text="bizMoney(bizSummary.pendingTotal)"></b> · فرق تسويات: <b x-text="bizMoney(bizSummary.settleDiff)"></b></p></div>
-      <div class="card"><h3>مفكك رسالة واتساب / تحويل</h3>
-      <textarea x-model="bizPaste" rows="4" placeholder="الصق رسالة العميل أو رسالة التحويل هنا — القراءة محلية وبمعاينة قبل الحفظ"></textarea>
-      <div class="inline"><button class="btn" @click="previewWhatsApp()">راجع الرسالة</button><button class="btn" @click="applyWhatsApp()">املأ طلب منها</button><button class="btn ghost" @click="pasteTransferToWallet()">اقرا مبلغ تحويل</button></div>
-      <p class="muted" x-show="bizPastePreview" x-text="bizPastePreview ? ('العميل: '+bizPastePreview.customer+' · موبايل: '+bizPastePreview.phone+' · محافظة: '+bizPastePreview.governorate+' · منتج: '+bizPastePreview.product+' · سعر: '+bizPastePreview.price) : ''"></p></div>
-      <div class="card"><h3>طلب جديد</h3>
-      <div class="grid2"><input x-model="bizDraft.customer" placeholder="اسم العميل"><input x-model="bizDraft.phone" placeholder="الموبايل"><input x-model="bizDraft.product" placeholder="المنتج"><input x-model="bizDraft.qty" type="number" min="1" placeholder="الكمية"><input x-model="bizDraft.price" inputmode="decimal" placeholder="سعر القطعة"><input x-model="bizDraft.deposit" inputmode="decimal" placeholder="عربون"><input x-model="bizDraft.address" placeholder="العنوان"><input x-model="bizDraft.governorate" placeholder="المحافظة"><input x-model="bizDraft.campaign" placeholder="الحملة/المصدر"><input x-model="bizDraft.courier" placeholder="شركة الشحن"><input x-model="bizDraft.tracking" placeholder="رقم التتبع"><input x-model="bizDraft.shipping" inputmode="decimal" placeholder="مصاريف الشحن"></div>
-      <div class="inline"><select x-model="bizDraft.payment"><option value="cod">عند الاستلام</option><option value="prepaid">مدفوع مقدمًا</option><option value="transfer">تحويل</option></select><button class="btn primary" @click="addBizOrder()">ضيف الطلب</button></div>
-      <label>قالب الرسالة</label><select x-model="bizTemplate"><option value="confirm">تأكيد طلب</option><option value="shipped">اتشحن</option><option value="delay">تأخير</option><option value="return">مرتجع</option></select>
-      <template x-for="o in settings.business.orders.slice().reverse()" :key="o.id"><div class="item"><div class="grow"><b x-text="o.customer+' — '+o.product+' × '+o.qty"></b><div class="muted" x-text="o.phone+' · '+(o.governorate||o.address)+' · '+bizMoney(o.price*o.qty)+' · '+o.courier+' '+o.tracking"></div>
-      <div class="inline"><template x-for="k in ['phone','address','product','price','confirmed']" :key="k"><label><input type="checkbox" :checked="o.check&&o.check[k]" @change="toggleOrderCheck(o,k)"> <span x-text="{phone:'موبايل',address:'عنوان',product:'منتج',price:'سعر',confirmed:'تأكيد'}[k]"></span></label></template></div></div>
-      <select :value="o.state" @change="setOrderState(o,$event.target.value)"><option value="new">جديد</option><option value="confirmed">مؤكد</option><option value="preparing">تجهيز</option><option value="shipped">اتشحن</option><option value="delivered">اتسلم</option><option value="failed">فشل</option><option value="returned">مرتجع</option><option value="cancelled">ملغي</option></select>
-      <button class="btn sm" @click="copyOrderTemplate(o)">نسخ رسالة</button><button class="btn sm ghost" @click="shareOrderTemplate(o)">مشاركة</button></div></template></div>
-      <div class="card"><h3>المعلقات وتسوية COD</h3>
-      <div class="grid2"><select x-model="bizPending.kind"><option value="cod">تحصيل شحن</option><option value="deposit">عربون</option><option value="custody">عهدة مندوب</option><option value="supplier">آجل مورد</option></select><input x-model="bizPending.title" placeholder="العنوان"><input x-model="bizPending.amount" inputmode="decimal" placeholder="المبلغ"><input x-model="bizPending.date" type="date"></div>
-      <button class="btn" @click="addBizPending()">ضيف معلّق</button>
-      <template x-for="x in settings.business.pending" :key="x.id"><div class="item"><label class="grow"><input type="checkbox" :checked="x.done" @change="toggleBizPending(x)"> <span x-text="x.title+' — '+bizMoney(x.amount)+' · '+x.date"></span></label></div></template>
-      <h4>تسوية شركة شحن</h4><div class="grid2"><input x-model="bizSettle.courier" placeholder="الشركة"><input x-model="bizSettle.expected" inputmode="decimal" placeholder="المتوقع"><input x-model="bizSettle.received" inputmode="decimal" placeholder="المستلم فعليًا"><input x-model="bizSettle.orders" placeholder="أرقام الطلبات"><input x-model="bizSettle.note" placeholder="سبب الفرق/خصومات"></div>
-      <button class="btn" @click="addBizSettlement()">سجّل التسوية</button>
-      <template x-for="x in settings.business.settlements" :key="x.id"><div class="item"><span class="grow" x-text="x.courier+' · متوقع '+bizMoney(x.expected)+' · مستلم '+bizMoney(x.received)+' · فرق '+bizMoney(x.expected-x.received)"></span></div></template></div>
-      <div class="card"><h3>المخزون والموردين</h3><p class="muted">نواقص: <b x-text="bizSummary.low.length"></b> · راكد 45+ يوم: <b x-text="bizSummary.stale.length"></b> بقيمة <b x-text="bizMoney(bizSummary.staleValue)"></b></p>
-      <div class="grid2"><input x-model="bizInv.name" placeholder="الصنف"><input x-model="bizInv.variant" placeholder="مقاس/لون"><input x-model="bizInv.qty" type="number" placeholder="الكمية"><input x-model="bizInv.reserved" type="number" placeholder="محجوز"><input x-model="bizInv.damaged" type="number" placeholder="تالف"><input x-model="bizInv.cost" inputmode="decimal" placeholder="متوسط التكلفة"><input x-model="bizInv.reorder" type="number" placeholder="حد النواقص"><input x-model="bizInv.lastSale" type="date"></div>
-      <button class="btn" @click="addBizInventory()">ضيف صنف</button>
-      <template x-for="x in bizSummary.inv" :key="x.id"><div class="item"><span class="grow" x-text="x.name+' '+x.variant+' · متاح '+x.available+' · محجوز '+x.reserved+' · تالف '+x.damaged+' · آخر بيعة '+(x.lastSale||'مش مسجلة')"></span><button class="btn sm" @click="reconcileInventory(settings.business.inventory.find(y=>y.id===x.id))">مطابقة</button></div></template>
-      <h4>مورد ودفعة شراء</h4><div class="grid2"><input x-model="bizSupplier.name" placeholder="اسم المورد"><input x-model="bizSupplier.phone" placeholder="موبايل المورد"><input x-model="bizPurchase.supplier" placeholder="المورد"><input x-model="bizPurchase.product" placeholder="المنتج"><input x-model="bizPurchase.qty" type="number" placeholder="الكمية المطلوبة"><input x-model="bizPurchase.received" type="number" placeholder="المستلم فعليًا"><input x-model="bizPurchase.cost" inputmode="decimal" placeholder="تكلفة القطعة"><input x-model="bizPurchase.deposit" inputmode="decimal" placeholder="عربون"><input x-model="bizPurchase.due" inputmode="decimal" placeholder="المتبقي للمورد"><input x-model="bizPurchase.expected" type="date"></div>
-      <div class="inline"><button class="btn" @click="addBizSupplier()">ضيف مورد</button><button class="btn" @click="addBizPurchase()">سجّل دفعة واستلام</button></div>
-      <template x-for="x in settings.business.suppliers" :key="x.id"><div class="item"><span class="grow" x-text="x.name+' · '+x.phone"></span></div></template></div>
-      <div class="card"><h3>رأس المال والراتب ومؤشر الأمان</h3>
-      <p class="muted" x-text="'رأس مال '+bizMoney(settings.business.capital.capital)+' · احتياطي '+bizMoney(settings.business.capital.reserve)+' · راتب '+bizMoney(settings.business.capital.salary)+' · دين على النفس '+bizMoney(settings.business.capital.selfDebt)+(bizSummary.runwayDays!=null?' · الأمان يكفي '+bizSummary.runwayDays+' يوم':' · اكتب مصروفك الشهري الأساسي لحساب الأمان')"></p>
-      <div class="grid2"><input x-model="bizCapital.amount" inputmode="decimal" placeholder="تحصيل جديد يتقسم"><input x-model="bizCapital.capitalPct" type="number" placeholder="% رأس مال"><input x-model="bizCapital.reservePct" type="number" placeholder="% احتياطي"><input x-model="bizCapital.monthlyNeed" inputmode="decimal" placeholder="مصروف شهري أساسي"><input x-model="bizCapital.exceptional" inputmode="decimal" placeholder="سحب استثنائي من رأس المال"></div>
-      <div class="inline"><button class="btn primary" @click="splitBizCapital()">قسّم التحصيل</button><button class="btn ghost" @click="exceptionalWithdraw()">سحب استثنائي كدين</button></div></div>
-      <div class="card"><h3>المحافظ والحدود والرسوم</h3><p class="muted">لصق رسالة التحويل يدويًا بس — مفيش قراءة SMS تلقائية.</p>
-      <div class="grid2"><input x-model="bizWallet.name" placeholder="اسم المحفظة"><input x-model="bizWallet.dailyLimit" inputmode="decimal" placeholder="حد يومي"><input x-model="bizWallet.monthlyLimit" inputmode="decimal" placeholder="حد شهري"><input x-model="bizWallet.feePct" inputmode="decimal" placeholder="رسوم %"></div>
-      <button class="btn" @click="addBizWallet()">ضيف محفظة</button>
-      <div class="grid2"><select x-model="bizWalletTx.wallet"><option value="">اختار محفظة</option><template x-for="w in settings.business.wallets" :key="w.id"><option :value="w.name" x-text="w.name"></option></template></select><input x-model="bizWalletTx.amount" inputmode="decimal" placeholder="مبلغ التحويل"><input x-model="bizWalletTx.note" placeholder="ملحوظة"></div>
-      <button class="btn" @click="addBizWalletTx()">سجّل تحويل ورسومه</button>
-      <template x-for="w in settings.business.wallets" :key="w.id"><div class="item"><span class="grow" x-text="w.name+' · النهاردة '+bizMoney(walletUse(w.name).day)+' / '+bizMoney(w.dailyLimit)+' · الشهر '+bizMoney(walletUse(w.name).month)+' / '+bizMoney(w.monthlyLimit)+' · رسوم '+bizMoney(walletUse(w.name).fees)+(w.monthlyLimit&&walletUse(w.name).month>=w.monthlyLimit*.8?' · تحذير: قربت من الحد':'')"></span></div></template></div>
-      <div class="card"><h3>مختبر التسعير والحملات وأداء الشحن</h3>
-      <div class="grid2"><input x-model="bizPrice.cost" inputmode="decimal" placeholder="سعر الجملة"><input x-model="bizPrice.packaging" inputmode="decimal" placeholder="تغليف"><input x-model="bizPrice.inbound" inputmode="decimal" placeholder="شحن وارد"><input x-model="bizPrice.shipping" inputmode="decimal" placeholder="شحن للعميل"><input x-model="bizPrice.ad" inputmode="decimal" placeholder="إعلان/أوردر"><input x-model="bizPrice.price" inputmode="decimal" placeholder="سعر البيع"><input x-model="bizPrice.returnPct" type="number" placeholder="مرتجع %"><input x-model="bizPrice.targetPct" type="number" placeholder="هامش مستهدف %"></div>
-      <p class="muted" x-text="'تكلفة متوقعة '+bizMoney(pricing.expectedCost)+' · ربح '+bizMoney(pricing.profit)+' · هامش '+pricing.margin+'% · أقل سعر آمن '+bizMoney(pricing.minPrice)+' · سعر الهامش المستهدف '+bizMoney(pricing.targetPrice)+' · خسارة مرتجع '+bizMoney(pricing.returnLoss)"></p>
-      <div class="grid2"><input x-model="bizCampaign.name" placeholder="اسم الحملة"><input x-model="bizCampaign.platform" placeholder="المنصة"><input x-model="bizCampaign.creative" placeholder="الكريتيف/العرض"><input x-model="bizCampaign.spend" inputmode="decimal" placeholder="المصروف"></div>
-      <button class="btn" @click="addBizCampaign()">ضيف حملة</button>
-      <template x-for="c in bizSummary.campaigns" :key="c.id"><div class="item"><span class="grow" x-text="c.name+' · طلبات '+c.orders+' · اتسلم '+c.delivered+' · مرتجع '+c.returned+' · إيراد '+bizMoney(c.revenue)+' · تكلفة أوردر مسلم '+(c.cpa==null?'مش محسوبة':bizMoney(c.cpa))"></span></div></template>
-      <template x-for="c in bizSummary.couriers" :key="c.name"><div class="item"><span class="grow" x-text="'شحن '+c.name+' · '+c.total+' شحنة · نجاح '+(c.total?Math.round(c.delivered/c.total*100):0)+'% · مرتجع/فشل '+c.returned+' · متوسط شحن '+bizMoney(c.total?Math.round(c.shipping/c.total*100)/100:0)"></span></div></template></div>
-      <div class="card"><h3>الخصوصية والنسخ المشفر</h3>
-      <p class="muted">النسخ المشفر موجود في الإعدادات بـPBKDF2 + AES-GCM وتذكير أسبوعي. نسيان كلمة السر = النسخة ضاعت ومفيش استرجاع من سيرفر.</p>
-      <div class="grid2"><input x-model="settings.business.privacy.backupHint" placeholder="تلميح كلمة سر النسخة (اختياري)" @change="bizSave()"></div>
-      <div class="inline"><button class="btn" @click="toggleHideNumbers()" x-text="settings.business.privacy.hideNumbers?'اظهر الأرقام':'اخفي كل الأرقام'"></button><button class="btn" @click="toggleMoneyLock()" x-text="settings.business.privacy.moneyLock?'اقفل قفل الفلوس':'فعّل قفل الفلوس والشغل'"></button><button class="btn ghost" @click="go('backup')">النسخ المشفر</button></div></div>
+      <template x-if="!settings.business.privacy.moneyLock || !lockCfg || moneyUnlocked"><div style="display:flex;flex-direction:column;gap:14px">
+      <div class="card">
+        <div class="card-head">
+          <h2>مكتب الشغل</h2>
+          <button class="btn sm" @click="toggleHideNumbers()" x-text="settings.business.privacy.hideNumbers?'اظهر الأرقام':'اخفي الأرقام بسرعة'"></button>
+        </div>
+        <p class="muted" style="margin:0">طلبات وتسوية COD ومخزون ورأس مال ومحافظ — محليًا على جهازك، من غير سيرفر أو API. محتاج إجراء: <b x-text="fmtPlain(bizSummary.action.length)"></b> · COD متوقع: <b x-text="bizMoney(bizSummary.codExpected)"></b> · معلقات: <b x-text="bizMoney(bizSummary.pendingTotal)"></b> · فرق تسويات: <b x-text="bizMoney(bizSummary.settleDiff)"></b></p>
+        <div class="worktabs" role="tablist" aria-label="أقسام مكتب الشغل">
+          <button type="button" role="tab" :class="workTab==='orders'?'on':''" :aria-selected="workTab==='orders'" @click="workTab='orders'">الطلبات <span class="wbadge" x-text="fmtPlain(bizSummary.action.length)"></span></button>
+          <button type="button" role="tab" :class="workTab==='cod'?'on':''" :aria-selected="workTab==='cod'" @click="workTab='cod'">التسوية والمعلقات <span class="wbadge" x-text="fmtPlain(bizSummary.overdueCod.length + bizSummary.pendingOpen.length)"></span></button>
+          <button type="button" role="tab" :class="workTab==='stock'?'on':''" :aria-selected="workTab==='stock'" @click="workTab='stock'">المخزون والموردين <span class="wbadge" x-text="fmtPlain(bizSummary.low.length)"></span></button>
+          <button type="button" role="tab" :class="workTab==='capital'?'on':''" :aria-selected="workTab==='capital'" @click="workTab='capital'">رأس المال والمحافظ</button>
+          <button type="button" role="tab" :class="workTab==='pricing'?'on':''" :aria-selected="workTab==='pricing'" @click="workTab='pricing'">التسعير والحملات</button>
+        </div>
+      </div>
+
+      <!-- تبويب الطلبات -->
+      <div x-show="workTab==='orders'" style="display:flex;flex-direction:column;gap:14px">
+        <div class="card">
+          <h3>مفكك رسالة واتساب / تحويل (محلي بمراجعة قبل الحفظ)</h3>
+          <textarea x-model="bizPaste" rows="4" placeholder="الصق رسالة العميل أو رسالة التحويل هنا — القراءة محلية وبمعاينة قبل الحفظ"></textarea>
+          <div class="inline" style="margin-top:8px"><button class="btn" @click="previewWhatsApp()">راجع الرسالة</button><button class="btn primary" @click="applyWhatsApp()">املأ طلب منها</button><button class="btn ghost" @click="pasteTransferToWallet()">اقرا مبلغ تحويل</button></div>
+          <p class="muted" style="margin:6px 0 0" x-show="bizPastePreview" x-text="bizPastePreview ? ('العميل: '+(bizPastePreview.customer||'—')+' · موبايل: '+(bizPastePreview.phone||'—')+' · محافظة: '+(bizPastePreview.governorate||'—')+' · منتج: '+(bizPastePreview.product||'—')+' · سعر: '+bizPastePreview.price) : ''"></p>
+        </div>
+        <div class="card">
+          <h3>طلب جديد</h3>
+          <div class="grid2"><input x-model="bizDraft.customer" placeholder="اسم العميل"><input x-model="bizDraft.phone" placeholder="الموبايل"><input x-model="bizDraft.product" placeholder="المنتج"><input x-model="bizDraft.qty" type="number" min="1" placeholder="الكمية"><input x-model="bizDraft.price" inputmode="decimal" placeholder="سعر القطعة"><input x-model="bizDraft.deposit" inputmode="decimal" placeholder="عربون"><input x-model="bizDraft.address" placeholder="العنوان"><input x-model="bizDraft.governorate" placeholder="المحافظة"><input x-model="bizDraft.campaign" placeholder="الحملة/المصدر"><input x-model="bizDraft.courier" placeholder="شركة الشحن"><input x-model="bizDraft.tracking" placeholder="رقم التتبع"><input x-model="bizDraft.shipping" inputmode="decimal" placeholder="مصاريف الشحن"></div>
+          <div class="inline" style="margin-top:8px"><select x-model="bizDraft.payment"><option value="cod">عند الاستلام (COD)</option><option value="prepaid">مدفوع مقدمًا</option><option value="transfer">تحويل</option></select><button class="btn primary" @click="addBizOrder()">ضيف الطلب</button></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>مكتب الطلبات</h3><span class="muted" x-text="fmtPlain(filteredBizOrders.length)+' طلب'"></span></div>
+          <div class="worktabs" role="group" aria-label="فلترة الطلبات" style="margin-bottom:10px">
+            <template x-for="f in [['all','الكل'],['action','محتاج إجراء'],['overdue','متأخر'],['shipped','اتشحن'],['delivered','اتسلم'],['closed','مرتجع/ملغي']]" :key="f[0]">
+              <button type="button" :class="bizOrderFilter===f[0]?'on':''" @click="bizOrderFilter=f[0]" x-text="f[1]"></button>
+            </template>
+          </div>
+          <div class="fields" style="margin-bottom:10px">
+            <div><label for="bizTplSelect">قالب الرد السريع</label>
+              <select id="bizTplSelect" x-model="bizTemplate">
+                <option value="confirm">تأكيد طلب</option>
+                <option value="address">توضيح عنوان</option>
+                <option value="shipped">اتشحن</option>
+                <option value="delay">تأخير</option>
+                <option value="return">مرتجع</option>
+                <option value="paid">تأكيد تحصيل</option>
+              </select>
+            </div>
+            <div><label for="bizReturnCond">عند اختيار «مرتجع» يُصنف:</label>
+              <select id="bizReturnCond" x-model="bizReturnCondition">
+                <option value="resell">صالح لإعادة البيع</option>
+                <option value="damaged">تالف</option>
+                <option value="inspect">تحت الفحص</option>
+              </select>
+            </div>
+          </div>
+          <details style="margin-bottom:10px"><summary>تعديل قوالب الردود السريعة ({customer_name} · {product} · {price} · {delivery_area} · {courier} · {tracking})</summary>
+            <div class="fields" style="margin-top:8px">
+              <div class="full"><label>تأكيد طلب</label><textarea rows="2" x-model="settings.business.templates.confirm" @change="bizSave()"></textarea></div>
+              <div class="full"><label>توضيح عنوان</label><textarea rows="2" x-model="settings.business.templates.address" @change="bizSave()"></textarea></div>
+              <div class="full"><label>اتشحن</label><textarea rows="2" x-model="settings.business.templates.shipped" @change="bizSave()"></textarea></div>
+              <div class="full"><label>تأخير</label><textarea rows="2" x-model="settings.business.templates.delay" @change="bizSave()"></textarea></div>
+              <div class="full"><label>مرتجع</label><textarea rows="2" x-model="settings.business.templates.return" @change="bizSave()"></textarea></div>
+              <div class="full"><label>تأكيد تحصيل</label><textarea rows="2" x-model="settings.business.templates.paid" @change="bizSave()"></textarea></div>
+            </div>
+          </details>
+          <div class="empty" x-show="!filteredBizOrders.length"><b>مفيش طلبات هنا</b>ضيف أول طلب أو الصق رسالة واتساب فوق.</div>
+          <template x-for="o in filteredBizOrders" :key="o.id">
+            <div class="item">
+              <div class="grow">
+                <b x-text="o.customer+' — '+o.product+' × '+o.qty"></b>
+                <div class="muted" x-text="(o.phone||'—')+' · '+(o.governorate||o.address||'—')+' · '+bizMoney(o.price*o.qty)+(o.courier?' · '+o.courier:'')+(o.tracking?' #'+o.tracking:'')+(o.settled?' · متسوّى ✓':'')"></div>
+                <div class="inline" style="margin-top:6px"><template x-for="k in ['phone','address','product','price','confirmed']" :key="k"><label style="font-size:var(--fs-xs)"><input type="checkbox" :checked="o.check&&o.check[k]" @change="toggleOrderCheck(o,k)"> <span x-text="{phone:'موبايل',address:'عنوان',product:'منتج',price:'سعر',confirmed:'تأكيد'}[k]"></span></label></template></div>
+                <details x-show="o.history && o.history.length" style="margin-top:4px"><summary class="muted" x-text="'سجل الحالة ('+fmtPlain(o.history.length)+')'"></summary>
+                  <div class="muted" style="font-size:var(--fs-xs)" x-text="o.history.map(h=>h.date+': '+bizStateLabel(h.state)+(h.note?' ('+h.note+')':'')).join(' ← ')"></div>
+                </details>
+              </div>
+              <span class="pill" :class="orderAgeDays(o)>=7 && ['new','confirmed','preparing','shipped'].includes(o.state)?'bad':(o.state==='delivered'?'ok':'')" x-show="orderAgeDays(o)>=2 && ['new','confirmed','preparing','shipped'].includes(o.state)" x-text="'متأخر '+fmtPlain(orderAgeDays(o))+' يوم'"></span>
+              <select :value="o.state" @change="setOrderState(o,$event.target.value)"><option value="new">جديد</option><option value="confirmed">مؤكد</option><option value="preparing">تجهيز</option><option value="shipped">اتشحن</option><option value="delivered">اتسلم</option><option value="failed">فشل</option><option value="returned">مرتجع</option><option value="cancelled">ملغي</option></select>
+              <button class="btn sm" @click="copyOrderTemplate(o)">نسخ</button>
+              <button class="btn sm ghost" @click="shareOrderTemplate(o)">مشاركة</button>
+              <a class="btn sm ghost" x-show="waLinkForOrder(o)" :href="waLinkForOrder(o)" target="_blank" rel="noopener noreferrer">واتساب يدوي</a>
+              <button class="btn sm danger" @click="deleteBizOrder(o)" aria-label="حذف الطلب">حذف</button>
+            </div>
+          </template>
+        </div>
+      </div>
+
+      <!-- تبويب التسوية والمعلقات -->
+      <div x-show="workTab==='cod'" style="display:flex;flex-direction:column;gap:14px">
+        <div class="card">
+          <h3>المعلقات (تحصيل شحن / عربون / عهد / آجل موردين)</h3>
+          <div class="grid2"><select x-model="bizPending.kind"><option value="cod">تحصيل شحن</option><option value="deposit">عربون</option><option value="custody">عهدة مندوب</option><option value="supplier">آجل مورد</option></select><input x-model="bizPending.title" placeholder="العنوان"><input x-model="bizPending.amount" inputmode="decimal" placeholder="المبلغ"><input x-model="bizPending.date" type="date"></div>
+          <button class="btn" style="margin-top:8px" @click="addBizPending()">ضيف معلّق</button>
+          <template x-for="x in settings.business.pending" :key="x.id">
+            <div class="item">
+              <label class="grow"><input type="checkbox" :checked="x.done" @change="toggleBizPending(x)"> <span :style="x.done?'text-decoration:line-through':''" x-text="x.title+' — '+bizMoney(x.amount)+' · '+x.date"></span></label>
+              <span class="pill bad" x-show="!x.done && bizAgeDays(x.date)>=7" x-text="'متأخر '+fmtPlain(bizAgeDays(x.date))+' يوم'"></span>
+            </div>
+          </template>
+        </div>
+        <div class="card">
+          <h3>تسوية دفعة شركة شحن (COD)</h3>
+          <p class="muted" style="margin:0 0 8px">اختار الطلبات المُسلّمة المشمولة في الدفعة ليُحسب المتوقع تلقائيًا، وعند الحفظ تتعلّم «متسوّى» وتتقفل معلقاتها.</p>
+          <div x-show="unsettledCodOrders.length" style="margin-bottom:10px">
+            <template x-for="o in unsettledCodOrders" :key="o.id">
+              <label class="item" style="cursor:pointer">
+                <input type="checkbox" :checked="bizSettle.orderIds.includes(o.id)" @change="toggleSettleOrder(o)">
+                <span class="grow" x-text="o.customer+' — '+o.product+' ('+bizMoney(Math.max(0,o.price*o.qty-o.deposit-o.shipping))+')'+(o.courier?' · '+o.courier:'')"></span>
+                <span class="pill warn" x-show="orderAgeDays(o)>=7" x-text="'متأخر '+fmtPlain(orderAgeDays(o))+' يوم'"></span>
+              </label>
+            </template>
+          </div>
+          <div class="grid2"><input x-model="bizSettle.courier" placeholder="الشركة"><input x-model="bizSettle.expected" inputmode="decimal" placeholder="المتوقع"><input x-model="bizSettle.received" inputmode="decimal" placeholder="المستلم فعليًا"><input x-model="bizSettle.orders" placeholder="أرقام/ملخص الطلبات"><input x-model="bizSettle.note" placeholder="سبب الفرق/خصومات"></div>
+          <p class="muted" x-show="bizSettle.expected || bizSettle.received" x-text="'فرق للمراجعة: '+bizMoney(Math.round((bizNum(bizSettle.expected)-bizNum(bizSettle.received))*100)/100)"></p>
+          <button class="btn primary" style="margin-top:6px" @click="addBizSettlement()">سجّل التسوية واقفل الطلبات</button>
+          <template x-for="x in settings.business.settlements.slice().reverse()" :key="x.id">
+            <div class="item">
+              <span class="grow" x-text="x.courier+' ('+(x.date||'—')+') · متوقع '+bizMoney(x.expected)+' · مستلم '+bizMoney(x.received)+' · فرق '+bizMoney(x.expected-x.received)+(x.note?' · '+x.note:'')"></span>
+              <button class="btn sm" x-show="!x.postedToMoney && x.received>0" @click="postSettlementToMoney(x)">سجّل الصافي كدخل</button>
+              <span class="pill ok" x-show="x.postedToMoney">اتسجل في الفلوس ✓</span>
+            </div>
+          </template>
+        </div>
+      </div>
+
+      <!-- تبويب المخزون والموردين -->
+      <div x-show="workTab==='stock'" style="display:flex;flex-direction:column;gap:14px">
+        <div class="card">
+          <h3>المخزون ورادار البضاعة الراكدة</h3>
+          <p class="muted">نواقص: <b x-text="fmtPlain(bizSummary.low.length)"></b> · راكد 45+ يوم: <b x-text="fmtPlain(bizSummary.stale.length)"></b> بقيمة <b x-text="bizMoney(bizSummary.staleValue)"></b></p>
+          <div class="grid2"><input x-model="bizInv.name" placeholder="الصنف"><input x-model="bizInv.variant" placeholder="مقاس/لون"><input x-model="bizInv.qty" type="number" placeholder="الكمية"><input x-model="bizInv.reserved" type="number" placeholder="محجوز"><input x-model="bizInv.damaged" type="number" placeholder="تالف"><input x-model="bizInv.cost" inputmode="decimal" placeholder="متوسط التكلفة"><input x-model="bizInv.reorder" type="number" placeholder="حد النواقص"><input x-model="bizInv.lastSale" type="date"></div>
+          <button class="btn primary" style="margin-top:8px" @click="addBizInventory()">ضيف صنف</button>
+          <template x-for="x in bizSummary.inv" :key="x.id">
+            <div class="item">
+              <div class="grow">
+                <b x-text="x.name+(x.variant?' ('+x.variant+')':'')"></b>
+                <div class="muted" x-text="'متاح '+fmtPlain(x.available)+' · محجوز '+fmtPlain(x.reserved)+' · تالف '+fmtPlain(x.damaged)+' · آخر بيعة '+(x.lastSale||'مش مسجلة')"></div>
+                <details x-show="x.moves && x.moves.length" style="margin-top:4px"><summary class="muted" x-text="'سجل الحركات ('+fmtPlain(x.moves.length)+')'"></summary>
+                  <div class="muted" style="font-size:var(--fs-xs)" x-text="x.moves.slice(-10).reverse().map(m=>(m.date||'—')+': '+(m.delta>0?'+':'')+m.delta+' ('+m.reason+')').join(' · ')"></div>
+                </details>
+              </div>
+              <span class="pill warn" x-show="x.available<=(x.reorder||2)">نواقص</span>
+              <span class="pill bad" x-show="x.available>0 && x.staleDays>=45">راكد</span>
+              <div class="inline" x-show="invReconId===x.id">
+                <input type="number" min="0" x-model="invReconQty" placeholder="العدد الفعلي" style="max-width:110px">
+                <button class="btn sm primary" @click="confirmReconcileInventory(x.id)">تأكيد</button>
+                <button class="btn sm ghost" @click="invReconId=''">إلغاء</button>
+              </div>
+              <button class="btn sm" x-show="invReconId!==x.id" @click="startReconcileInventory(x)">مطابقة</button>
+            </div>
+          </template>
+        </div>
+        <div class="card">
+          <h3>الموردون ودفعات الشراء</h3>
+          <div class="grid2"><input x-model="bizSupplier.name" placeholder="اسم المورد"><input x-model="bizSupplier.phone" placeholder="موبايل المورد"><input x-model="bizPurchase.supplier" placeholder="المورد"><input x-model="bizPurchase.product" placeholder="المنتج"><input x-model="bizPurchase.qty" type="number" placeholder="الكمية المطلوبة"><input x-model="bizPurchase.received" type="number" placeholder="المستلم فعليًا"><input x-model="bizPurchase.cost" inputmode="decimal" placeholder="تكلفة القطعة"><input x-model="bizPurchase.deposit" inputmode="decimal" placeholder="عربون"><input x-model="bizPurchase.due" inputmode="decimal" placeholder="المتبقي للمورد"><input x-model="bizPurchase.expected" type="date"></div>
+          <div class="inline" style="margin-top:8px"><button class="btn" @click="addBizSupplier()">ضيف مورد</button><button class="btn primary" @click="addBizPurchase()">سجّل دفعة واستلام</button></div>
+          <template x-for="x in settings.business.suppliers" :key="x.id"><div class="item"><span class="grow" x-text="'مورد: '+x.name+' · '+x.phone"></span></div></template>
+          <template x-for="p in settings.business.purchases.slice().reverse()" :key="p.id"><div class="item"><span class="grow" x-text="'دفعة: '+p.product+' ('+(p.supplier||'—')+') · مطلوب '+fmtPlain(p.qty)+' / مستلم '+fmtPlain(p.received)+' · تكلفة '+bizMoney(p.cost)+' · متبقي '+bizMoney(p.due)"></span></div></template>
+        </div>
+      </div>
+
+      <!-- تبويب رأس المال والمحافظ -->
+      <div x-show="workTab==='capital'" style="display:flex;flex-direction:column;gap:14px">
+        <div class="card">
+          <h3>رأس المال والراتب ومؤشر الأمان</h3>
+          <p class="muted" x-text="'رأس مال '+bizMoney(settings.business.capital.capital)+' · احتياطي '+bizMoney(settings.business.capital.reserve)+' · راتب '+bizMoney(settings.business.capital.salary)+' · دين على النفس '+bizMoney(settings.business.capital.selfDebt)+(bizSummary.runwayDays!=null?' · الأمان يكفي '+fmtPlain(bizSummary.runwayDays)+' يوم':' · اكتب مصروفك الشهري الأساسي لحساب الأمان')"></p>
+          <div class="grid2"><input x-model="bizCapital.amount" inputmode="decimal" placeholder="تحصيل جديد يتقسم"><input x-model="bizCapital.capitalPct" type="number" placeholder="% رأس مال"><input x-model="bizCapital.reservePct" type="number" placeholder="% احتياطي"><input x-model="bizCapital.monthlyNeed" inputmode="decimal" placeholder="مصروف شهري أساسي"><input x-model="bizCapital.exceptional" inputmode="decimal" placeholder="سحب استثنائي من رأس المال"></div>
+          <div class="inline" style="margin-top:8px"><button class="btn primary" @click="splitBizCapital()">قسّم التحصيل</button><button class="btn ghost" @click="exceptionalWithdraw()">سحب استثنائي كدين</button></div>
+        </div>
+        <div class="card">
+          <h3>المحافظ والحدود والرسوم</h3>
+          <p class="muted">لصق رسالة التحويل يدويًا بس — مفيش قراءة SMS تلقائية.</p>
+          <div class="grid2"><input x-model="bizWallet.name" placeholder="اسم المحفظة"><input x-model="bizWallet.dailyLimit" inputmode="decimal" placeholder="حد يومي"><input x-model="bizWallet.monthlyLimit" inputmode="decimal" placeholder="حد شهري"><input x-model="bizWallet.feePct" inputmode="decimal" placeholder="رسوم %"></div>
+          <button class="btn" style="margin-top:8px" @click="addBizWallet()">ضيف محفظة</button>
+          <div class="grid2" style="margin-top:10px"><select x-model="bizWalletTx.wallet"><option value="">اختار محفظة</option><template x-for="w in settings.business.wallets" :key="w.id"><option :value="w.name" x-text="w.name"></option></template></select><input x-model="bizWalletTx.amount" inputmode="decimal" placeholder="مبلغ التحويل"><input x-model="bizWalletTx.note" placeholder="ملحوظة"></div>
+          <button class="btn primary" style="margin-top:8px" @click="addBizWalletTx()">سجّل تحويل ورسومه</button>
+          <template x-for="w in settings.business.wallets" :key="w.id">
+            <div class="item">
+              <div class="grow">
+                <b x-text="w.name"></b>
+                <div class="muted" x-text="'النهاردة '+bizMoney(walletUse(w.name).day)+' / '+bizMoney(w.dailyLimit)+' · الشهر '+bizMoney(walletUse(w.name).month)+' / '+bizMoney(w.monthlyLimit)+' · رسوم '+bizMoney(walletUse(w.name).fees)"></div>
+                <div class="walletbar" :class="w.monthlyLimit && walletUse(w.name).month>=w.monthlyLimit ? 'bad' : (w.monthlyLimit && walletUse(w.name).month>=w.monthlyLimit*.8 ? 'warn' : '')" x-show="w.monthlyLimit > 0">
+                  <i :style="'width:'+Math.min(100,Math.round(walletUse(w.name).month/w.monthlyLimit*100))+'%'"></i>
+                </div>
+              </div>
+              <span class="pill warn" x-show="w.monthlyLimit && walletUse(w.name).month>=w.monthlyLimit*.8">قربت من الحد</span>
+            </div>
+          </template>
+        </div>
+        <div class="card">
+          <h3>الخصوصية والنسخ المشفر</h3>
+          <p class="muted">النسخ المشفر موجود في الإعدادات بـPBKDF2 + AES-GCM وتذكير أسبوعي. نسيان كلمة السر = النسخة ضاعت ومفيش استرجاع من سيرفر.</p>
+          <div class="grid2"><input x-model="settings.business.privacy.backupHint" placeholder="تلميح كلمة سر النسخة (اختياري)" @change="bizSave()"></div>
+          <div class="inline" style="margin-top:8px"><button class="btn" @click="toggleHideNumbers()" x-text="settings.business.privacy.hideNumbers?'اظهر الأرقام':'اخفي كل الأرقام'"></button><button class="btn" @click="toggleMoneyLock()" x-text="settings.business.privacy.moneyLock?'اقفل قفل الفلوس':'فعّل قفل الفلوس والشغل'"></button><button class="btn ghost" @click="go('backup')">النسخ المشفر</button></div>
+        </div>
+      </div>
+
+      <!-- تبويب التسعير والحملات والشحن -->
+      <div x-show="workTab==='pricing'" style="display:flex;flex-direction:column;gap:14px">
+        <div class="card">
+          <h3>مختبر التسعير والخصم الآمن</h3>
+          <div class="inline" style="margin-bottom:8px" x-show="settings.business.inventory.length">
+            <select @change="prefillPriceFromInv($event.target.value); $event.target.value=''">
+              <option value="">حمّل تكلفة صنف من المخزون…</option>
+              <template x-for="it in settings.business.inventory" :key="it.id"><option :value="it.id" x-text="it.name+' ('+bizMoney(it.cost)+')'"></option></template>
+            </select>
+          </div>
+          <div class="grid2"><input x-model="bizPrice.cost" inputmode="decimal" placeholder="سعر الجملة"><input x-model="bizPrice.packaging" inputmode="decimal" placeholder="تغليف"><input x-model="bizPrice.inbound" inputmode="decimal" placeholder="شحن وارد"><input x-model="bizPrice.shipping" inputmode="decimal" placeholder="شحن للعميل"><input x-model="bizPrice.ad" inputmode="decimal" placeholder="إعلان/أوردر"><input x-model="bizPrice.commissionPct" type="number" placeholder="عمولة %"><input x-model="bizPrice.price" inputmode="decimal" placeholder="سعر البيع"><input x-model="bizPrice.discountPct" type="number" placeholder="تجربة خصم %"><input x-model="bizPrice.returnPct" type="number" placeholder="مرتجع %"><input x-model="bizPrice.targetPct" type="number" placeholder="هامش مستهدف %"></div>
+          <p class="muted" x-text="'تكلفة متوقعة '+bizMoney(pricing.expectedCost)+' · ربح '+bizMoney(pricing.profit)+' · هامش '+pricing.margin+'% · أقل سعر آمن '+bizMoney(pricing.minPrice)+' · سعر الهامش المستهدف '+bizMoney(pricing.targetPrice)+' · خسارة مرتجع '+bizMoney(pricing.returnLoss)+' · بعد الخصم '+bizMoney(pricing.profitAfterDiscount)+' · أقصى خصم آمن '+pricing.maxSafeDiscountPct+'%'"></p>
+        </div>
+        <div class="card">
+          <h3>الحملات وأداء شركات الشحن</h3>
+          <div class="grid2"><input x-model="bizCampaign.name" placeholder="اسم الحملة"><input x-model="bizCampaign.platform" placeholder="المنصة"><input x-model="bizCampaign.creative" placeholder="الكريتيف/العرض"><input x-model="bizCampaign.spend" inputmode="decimal" placeholder="المصروف (0 للأورجانيك)"></div>
+          <button class="btn primary" style="margin-top:8px" @click="addBizCampaign()">ضيف حملة</button>
+          <template x-for="c in bizSummary.campaigns" :key="c.id"><div class="item"><span class="grow" x-text="c.name+(c.spend===0?' (أورجانيك)':'')+' · طلبات '+c.orders+' · اتسلم '+c.delivered+' · مرتجع '+c.returned+' · إيراد '+bizMoney(c.revenue)+' · ربح تقريبي '+bizMoney(c.realizedProfit)+' · تكلفة أوردر مسلم '+(c.cpa==null?'مش محسوبة':bizMoney(c.cpa))"></span></div></template>
+          <template x-for="c in bizSummary.couriers" :key="c.name">
+            <div class="item">
+              <span class="grow" x-text="'شحن '+c.name+' · '+c.total+' شحنة · نجاح '+(c.total?Math.round(c.delivered/c.total*100):0)+'% · مرتجع/فشل '+c.returned+' · متوسط شحن '+bizMoney(c.total?Math.round(c.shipping/c.total*100)/100:0)+(c.areasSummary?' · '+c.areasSummary:'')"></span>
+              <span class="pill warn" x-show="c.smallSample">عينة صغيرة</span>
+            </div>
+          </template>
+        </div>
+      </div>
       </div></template>
     </section>
 
@@ -4555,12 +4855,73 @@
           </div>
         </div>
         
+        <div class="card" id="lifeWheelCard" aria-label="عجلة الحياة">
+          <div class="card-head">
+            <h2>عجلة الحياة</h2>
+            <span class="pill ok" x-text="'متوسط ' + fmtPlain(lifeWheelAvg) + '/10'"></span>
+          </div>
+          <p class="muted" style="margin:0">قيّم كل جانب من ١ لـ ١٠ عشان تشوف التوازن بين حياتك وشغلك بوضوح، من غير تقييم وهمي أو كوتش آلي.</p>
+          <div class="lifewheel-wrap">
+            <svg class="lifewheel-svg" viewBox="0 0 260 260" role="img" aria-label="رسم عجلة الحياة">
+              <polygon :points="lifeWheelRing(2)" fill="none" stroke="var(--line)" stroke-width="1"/>
+              <polygon :points="lifeWheelRing(4)" fill="none" stroke="var(--line)" stroke-width="1"/>
+              <polygon :points="lifeWheelRing(6)" fill="none" stroke="var(--line)" stroke-width="1"/>
+              <polygon :points="lifeWheelRing(8)" fill="none" stroke="var(--line)" stroke-width="1"/>
+              <polygon :points="lifeWheelRing(10)" fill="none" stroke="var(--line)" stroke-width="1.2"/>
+              <line x1="130" y1="130" :x2="lifeWheelAxes[0].x2" :y2="lifeWheelAxes[0].y2" stroke="var(--line-2)" stroke-width="1"/>
+              <line x1="130" y1="130" :x2="lifeWheelAxes[1].x2" :y2="lifeWheelAxes[1].y2" stroke="var(--line-2)" stroke-width="1"/>
+              <line x1="130" y1="130" :x2="lifeWheelAxes[2].x2" :y2="lifeWheelAxes[2].y2" stroke="var(--line-2)" stroke-width="1"/>
+              <line x1="130" y1="130" :x2="lifeWheelAxes[3].x2" :y2="lifeWheelAxes[3].y2" stroke="var(--line-2)" stroke-width="1"/>
+              <line x1="130" y1="130" :x2="lifeWheelAxes[4].x2" :y2="lifeWheelAxes[4].y2" stroke="var(--line-2)" stroke-width="1"/>
+              <line x1="130" y1="130" :x2="lifeWheelAxes[5].x2" :y2="lifeWheelAxes[5].y2" stroke="var(--line-2)" stroke-width="1"/>
+              <polygon :points="lifeWheelPolygon" fill="var(--gold-soft)" fill-opacity="0.72" stroke="var(--gold)" stroke-width="2.4" stroke-linejoin="round"/>
+              <circle :cx="lifeWheelAxes[0].dx" :cy="lifeWheelAxes[0].dy" r="4.5" fill="var(--gold)" stroke="var(--surface)" stroke-width="1.5"/>
+              <circle :cx="lifeWheelAxes[1].dx" :cy="lifeWheelAxes[1].dy" r="4.5" fill="var(--gold)" stroke="var(--surface)" stroke-width="1.5"/>
+              <circle :cx="lifeWheelAxes[2].dx" :cy="lifeWheelAxes[2].dy" r="4.5" fill="var(--gold)" stroke="var(--surface)" stroke-width="1.5"/>
+              <circle :cx="lifeWheelAxes[3].dx" :cy="lifeWheelAxes[3].dy" r="4.5" fill="var(--gold)" stroke="var(--surface)" stroke-width="1.5"/>
+              <circle :cx="lifeWheelAxes[4].dx" :cy="lifeWheelAxes[4].dy" r="4.5" fill="var(--gold)" stroke="var(--surface)" stroke-width="1.5"/>
+              <circle :cx="lifeWheelAxes[5].dx" :cy="lifeWheelAxes[5].dy" r="4.5" fill="var(--gold)" stroke="var(--surface)" stroke-width="1.5"/>
+              <text :x="lifeWheelAxes[0].lx" :y="lifeWheelAxes[0].ly" text-anchor="middle" dominant-baseline="middle" fill="var(--text-2)" font-size="11" font-weight="700" x-text="lifeWheelAxes[0].label"></text>
+              <text :x="lifeWheelAxes[1].lx" :y="lifeWheelAxes[1].ly" text-anchor="middle" dominant-baseline="middle" fill="var(--text-2)" font-size="11" font-weight="700" x-text="lifeWheelAxes[1].label"></text>
+              <text :x="lifeWheelAxes[2].lx" :y="lifeWheelAxes[2].ly" text-anchor="middle" dominant-baseline="middle" fill="var(--text-2)" font-size="11" font-weight="700" x-text="lifeWheelAxes[2].label"></text>
+              <text :x="lifeWheelAxes[3].lx" :y="lifeWheelAxes[3].ly" text-anchor="middle" dominant-baseline="middle" fill="var(--text-2)" font-size="11" font-weight="700" x-text="lifeWheelAxes[3].label"></text>
+              <text :x="lifeWheelAxes[4].lx" :y="lifeWheelAxes[4].ly" text-anchor="middle" dominant-baseline="middle" fill="var(--text-2)" font-size="11" font-weight="700" x-text="lifeWheelAxes[4].label"></text>
+              <text :x="lifeWheelAxes[5].lx" :y="lifeWheelAxes[5].ly" text-anchor="middle" dominant-baseline="middle" fill="var(--text-2)" font-size="11" font-weight="700" x-text="lifeWheelAxes[5].label"></text>
+            </svg>
+            <div class="lifewheel-sliders">
+              <template x-for="p in lifeWheelPillars" :key="p.key">
+                <div class="lw-row">
+                  <label :for="'lw-'+p.key"><span x-text="p.label"></span><span class="num" x-text="fmtPlain(settings.lifeWheel[p.key])+'/10'"></span></label>
+                  <input :id="'lw-'+p.key" type="range" min="1" max="10" step="1" :value="settings.lifeWheel[p.key]" @input="setLifeWheelScore(p.key, $event.target.value)" @change="savePrefs()">
+                </div>
+              </template>
+            </div>
+          </div>
+        </div>
+
         <div class="card" id="yearPlanCard">
           <div class="card-head"><h2>خطة السنة والطلبات</h2><span class="muted">محلي على جهازك</span></div>
-          <p class="muted">اختار لحد ٣ أهداف للسنة، واكتب Keep / Stop: إيه اللي نفع وتكمله، وإيه اللي استنزفك وتوقفه.</p>
+          <p class="muted">اختار لحد ٣ أهداف للسنة، وحدّد ميعاد نومك وصحيانك، واكتب Keep / Stop.</p>
+          <div class="fields" style="margin-bottom:10px">
+            <div><label for="ypWake">ميعاد الصحيان المعتاد</label><input id="ypWake" type="time" x-model="settings.yearPlan.wakeTime" @change="savePrefs()"></div>
+            <div><label for="ypBed">ميعاد النوم المعتاد</label><input id="ypBed" type="time" x-model="settings.yearPlan.bedtime" @change="savePrefs()"></div>
+          </div>
           <div class="inline"><input x-model="yearGoalText" placeholder="هدف السنة… مثال: أزوّد دخلي" @keydown.enter.prevent="addYearGoal()"><button class="btn primary" @click="addYearGoal()">ضيف هدف</button></div>
-          <template x-for="(g,i) in settings.yearPlan.goals" :key="i"><div class="item"><div class="grow"><p class="title" x-text="(i+1)+'. '+g"></p><div class="ring" :style="'--p:'+goalYearPct(i)"><b x-text="goalYearPct(i)+'%'"></b></div></div><button class="btn sm ghost" @click="removeYearGoal(i)">حذف</button></div></template>
-          <div class="fields"><div><label>Keep — أكمل إيه؟</label><textarea x-model="settings.yearPlan.keep" @change="savePrefs()" placeholder="اللي نفعني السنة دي…"></textarea></div>
+          <template x-for="(g,i) in settings.yearPlan.goals" :key="i">
+            <div class="yeargoalcard">
+              <div class="ring" :style="'--p:'+yearGoalPct(i)"><b x-text="fmtPlain(yearGoalPct(i))+'%'"></b></div>
+              <div class="grow">
+                <p class="title" x-text="fmtPlain(i+1)+'. '+g"></p>
+                <p class="muted" style="margin:2px 0 0;font-size:var(--fs-xs)">اضبط التقدم مباشرة — يظهر فورًا في حلقة «يومك» بالرئيسية.</p>
+              </div>
+              <div class="inline">
+                <button type="button" class="btn sm" @click="bumpYearGoalPct(i,-10)" aria-label="إنقاص التقدم">-10%</button>
+                <button type="button" class="btn sm primary" @click="bumpYearGoalPct(i,10)" aria-label="زيادة التقدم">+10%</button>
+                <button type="button" class="btn sm ghost" @click="removeYearGoal(i)">حذف</button>
+              </div>
+            </div>
+          </template>
+          <div class="grid2" style="margin-top:12px"><div><label>Keep — أكمل إيه؟</label><textarea x-model="settings.yearPlan.keep" @change="savePrefs()" placeholder="اللي نفعني السنة دي…"></textarea></div>
           <div><label>Stop — أوقف إيه؟</label><textarea x-model="settings.yearPlan.stop" @change="savePrefs()" placeholder="اللي استنزفني…"></textarea></div></div>
           <h3>تفريغ سريع</h3><p class="muted">اكتب أو املِ كل اللي في دماغك، ودفتر يقسمه مهام في الوارد من غير AI خارجي.</p>
           <div class="inline"><input x-model="brainText" placeholder="مثال: أكلم العميل، أراجع الفاتورة، أذاكر صيني"><button class="btn" @click="brainDump()">نظّم في الوارد</button></div>
@@ -4613,8 +4974,8 @@
             </div>
           </div>
           <div style="margin-top:6px">
-            <template x-for="h in habits" :key="h.id">
-              <div class="habitrow">
+            <template x-for="(h,hi) in habits" :key="h.id">
+              <div class="habitrow" :style="'--h-color:'+habitAccent(hi)">
                 <div class="grow">
                   <p class="title" style="margin:0;font-weight:600" x-text="h.name"></p>
                   <p class="sub" style="margin:2px 0 0;font-size:var(--fs-xs);color:var(--text-3)"
@@ -5168,6 +5529,10 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h4"/></svg>
       <span>الفلوس</span>
     </button>
+    <button x-show="modeShowsWork()" :class="tab==='work'?'on':''" :aria-current="tab==='work' ? 'page' : null" @click="go('work')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 9l8-4 8 4-8 4-8-4z"/><path d="M4 9v7l8 4 8-4V9"/><path d="M12 13v7"/></svg>
+      <span>الشغل</span>
+    </button>
     <button :class="tab==='tasks'?'on':''" :aria-current="tab==='tasks' ? 'page' : null" @click="go('tasks')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 12.5l4.5 4.5L20 6.5"/></svg>
       <span>المهام</span>
@@ -5678,7 +6043,7 @@ const MAX_ICS_BYTES = 5 * 1024 * 1024;
 const MAX_ICS_EVENTS = 2000;
 const MAX_MINOR = 1000000000000;               /* ١٠ مليار جنيه بالقروش — سقف أي مبلغ */
 
-const APP_VERSION = '2.17.0';
+const APP_VERSION = '2.18.0';
 const APP_BUILD = 'v' + APP_VERSION;
 /* ملف الإصدار على GitHub: الفحص بيقراه بس، وما بيبعتش أي بيانات أو معرّفات */
 const UPDATE_MANIFEST_URL =
@@ -10265,29 +10630,88 @@ const optEventStamp = v => {
 };
 
 
-/* v2.13: طلبات وأسعار وخطة سنة — محلي في prefs، بلا جداول جديدة */
+/* v2.13–v2.18: طلبات وأسعار وخطة سنة وعافية وعجلة حياة — محلي في prefs، بلا جداول جديدة */
 const cleanShoppingItems=v=>{const out=[];if(!Array.isArray(v))return out;for(const x of v.slice(-300)){if(!x||typeof x!=='object')continue;const name=String(x.name||'').trim().slice(0,120);if(!name)continue;out.push({id:String(x.id||name).slice(0,80),name,qty:String(x.qty||'').trim().slice(0,40),done:x.done===true,createdAt:optTimestamp(x.createdAt)?x.createdAt:''});}return out;};
 const cleanPriceMemory=v=>{const out=[];if(!Array.isArray(v))return out;for(const x of v.slice(-1000)){if(!x||typeof x!=='object')continue;const product=String(x.product||'').trim().slice(0,120),place=String(x.place||'').trim().slice(0,120),price=Number(x.price);if(!product||!place||!isFinite(price)||price<=0||price>1000000)continue;out.push({id:String(x.id||product+place).slice(0,100),product,place,price:Math.round(price*100)/100,date:isRealISODate(x.date)?x.date:''});}return out;};
-const cleanWellness=v=>{const o=(v&&typeof v==='object'&&!Array.isArray(v))?v:{};const out={};for(const k of Object.keys(o).slice(-90)){if(!/^\d{4}-\d{2}-\d{2}$/.test(k))continue;const d=o[k]||{};out[k]={water:Math.min(20,Math.max(0,Number(d.water)||0)),move:Math.min(600,Math.max(0,Number(d.move)||0)),sleep:Math.min(24,Math.max(0,Number(d.sleep)||0)),mood:['هادي','تمام','تعبان','مضغوط'].includes(d.mood)?d.mood:''};}return out;};
-const cleanYearPlan=v=>{const o=(v&&typeof v==='object'&&!Array.isArray(v))?v:{};return{year:Math.min(2100,Math.max(2020,Number(o.year)||new Date().getFullYear())),goals:Array.isArray(o.goals)?o.goals.slice(0,3).map(x=>String(x||'').trim().slice(0,160)).filter(Boolean):[],keep:String(o.keep||'').slice(0,1000),stop:String(o.stop||'').slice(0,1000)};};
+const cleanWellness=v=>{const o=(v&&typeof v==='object'&&!Array.isArray(v))?v:{};const out={};for(const k of Object.keys(o).slice(-90)){if(!/^\d{4}-\d{2}-\d{2}$/.test(k))continue;const d=o[k]||{};out[k]={water:Math.min(20,Math.max(0,Number(d.water)||0)),move:Math.min(600,Math.max(0,Number(d.move)||0)),sleep:Math.min(24,Math.max(0,Number(d.sleep)||0)),supplements:d.supplements===true,mood:['هادي','تمام','تعبان','مضغوط'].includes(d.mood)?d.mood:''};}return out;};
+const cleanHHMM=v=>{const s=String(v||'').trim();return /^\d{2}:\d{2}$/.test(s)?s:'';};
+const cleanYearPlan=v=>{const o=(v&&typeof v==='object'&&!Array.isArray(v))?v:{};const goals=Array.isArray(o.goals)?o.goals.slice(0,3).map(x=>String(x||'').trim().slice(0,160)).filter(Boolean):[];const rawP=Array.isArray(o.goalProgress)?o.goalProgress:[];const goalProgress=goals.map((_,i)=>{const n=Number(rawP[i]);return isFinite(n)?Math.min(100,Math.max(0,Math.round(n))):0;});return{year:Math.min(2100,Math.max(2020,Number(o.year)||new Date().getFullYear())),goals,goalProgress,wakeTime:cleanHHMM(o.wakeTime),bedtime:cleanHHMM(o.bedtime),keep:String(o.keep||'').slice(0,1000),stop:String(o.stop||'').slice(0,1000)};};
+const LIFE_WHEEL_PILLARS=[
+  {key:'spirit',label:'روحانيات'},
+  {key:'health',label:'صحة ونوم'},
+  {key:'work',label:'شغل ورزق'},
+  {key:'family',label:'عيلة وعلاقات'},
+  {key:'growth',label:'تعلّم ونمو'},
+  {key:'rest',label:'راحة ومتعة'}
+];
+const cleanLifeWheel=v=>{const o=(v&&typeof v==='object'&&!Array.isArray(v))?v:{};const out={};for(const p of LIFE_WHEEL_PILLARS){const n=Math.round(Number(o[p.key]));out[p.key]=(isFinite(n)&&n>=1&&n<=10)?n:5;}return out;};
+const lifeWheelPoints=(scores,cx=130,cy=130,r=84)=>{
+  const s=cleanLifeWheel(scores);const n=LIFE_WHEEL_PILLARS.length;
+  const pt=(i,val)=>{const a=(-Math.PI/2)+(i*2*Math.PI/n);const rr=(val/10)*r;return[Math.round((cx+Math.cos(a)*rr)*10)/10,Math.round((cy+Math.sin(a)*rr)*10)/10];};
+  const ring=lvl=>LIFE_WHEEL_PILLARS.map((_,i)=>pt(i,lvl).join(',')).join(' ');
+  const axes=LIFE_WHEEL_PILLARS.map((p,i)=>{const e=pt(i,10),l=pt(i,12.2),d=pt(i,s[p.key]);return{key:p.key,label:p.label,x2:e[0],y2:e[1],lx:l[0],ly:l[1],dx:d[0],dy:d[1],val:s[p.key]};});
+  const polygon=axes.map(a=>a.dx+','+a.dy).join(' ');
+  const avg=Math.round((axes.reduce((sum,a)=>sum+a.val,0)/n)*10)/10;
+  return{ring,axes,polygon,avg};
+};
 const parseShoppingText=t=>String(t||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).split(/[,،؛\n]+|\s+و(?=[\u0600-\u06FF0-9])/).map(x=>x.replace(/^(عايز|هات|اشتري|اجيب|جيب|محتاج)\s+/,'').trim()).filter(Boolean).slice(0,50).map(x=>{const m=x.match(/^(\d+(?:\.\d+)?)\s*(كيلو|كجم|جرام|علبة|كيس|زجاجة|لتر)?\s+(.+)$/);return m?{name:m[3].trim(),qty:(m[1]+' '+(m[2]||'')).trim()}:{name:x,qty:''};}).filter(x=>x.name);
 const parseInvoiceLines=t=>String(t||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).split(/\n+/).map(line=>{const m=line.trim().match(/^(.+?)\s+(\d+(?:[.,]\d+)?)\s*(?:جنيه|ج\.م)?$/);return m?{product:m[1].trim(),price:Number(m[2].replace(',','.'))}:null;}).filter(x=>x&&x.product&&x.price>0);
 
-/* v2.14: منظومة شغل محلية — طلبات/COD/مخزون/رأس مال/خصوصية.
+/* v2.14–v2.18: منظومة شغل محلية — طلبات/COD/مخزون/رأس مال/خصوصية/ردود سريعة/أمان مالي.
    كلها في prefs، بلا سيرفر/API، ولا تلمس منطق الفلوس القائم. */
 const BIZ_ORDER_STATES=['new','confirmed','preparing','shipped','delivered','failed','returned','cancelled'];
+const BIZ_STATE_LABELS={new:'جديد',confirmed:'مؤكد',preparing:'تجهيز',shipped:'اتشحن',delivered:'اتسلم',failed:'فشل',returned:'مرتجع',cancelled:'ملغي'};
+const DEFAULT_BIZ_TEMPLATES={
+  confirm:'أهلًا {customer_name}، بنأكد طلبك: {product} بإجمالي {price} جنيه. العنوان: {delivery_area}. تمام كده؟',
+  address:'أهلًا {customer_name}، ممكن تأكد لنا العنوان بالتفصيل وأقرب علامة مميزة لطلب {product}؟',
+  shipped:'أهلًا {customer_name}، طلبك {product} اتشحن مع {courier} {tracking}.',
+  delay:'أهلًا {customer_name}، بنطمنك إن طلبك {product} لسه في الطريق وهنبلغك أول ما يوصل.',
+  return:'أهلًا {customer_name}، بخصوص مرتجع {product} هننسق معاك الاستلام والفحص ونبلغك بالنتيجة.',
+  paid:'أهلًا {customer_name}، تم استلام مبلغ طلب {product} بنجاح. شكرًا لتعاملك معانا.'
+};
 const bizNum=v=>{const n=Number(String(v==null?'':v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/,/g,'.'));return isFinite(n)?Math.round(n*100)/100:0;};
 const bizStr=(v,n)=>String(v||'').trim().slice(0,n||160);
 const bizArr=(v,fn,max)=>Array.isArray(v)?v.slice(-(max||500)).map(fn).filter(Boolean):[];
+const renderQuickReply=(tpl,order)=>{
+  const o=order||{};const total=Math.round((Number(o.price)||0)*(Number(o.qty)||1)*100)/100;
+  return String(tpl||'').replace(/\{customer_name\}/g,o.customer||'').replace(/\{product\}/g,(o.product||'')+(Number(o.qty)>1?' × '+o.qty:'')).replace(/\{price\}/g,String(total)).replace(/\{delivery_area\}/g,o.address||o.governorate||'').replace(/\{courier\}/g,o.courier||'شركة الشحن').replace(/\{tracking\}/g,o.tracking?('رقم التتبع '+o.tracking):'').replace(/\s{2,}/g,' ').trim();
+};
+const waMeUrl=(phone,text)=>{
+  const raw=String(phone||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d]/g,'');
+  let num=raw;if(/^01[0125]\d{8}$/.test(raw))num='2'+raw;else if(/^1[0125]\d{8}$/.test(raw))num='20'+raw;
+  if(!/^201[0125]\d{8}$/.test(num))return '';
+  return 'https://wa.me/'+num+'?text='+encodeURIComponent(String(text||''));
+};
+const safetyPlannerCalc=inp=>{
+  const x=inp||{};
+  const availableMinor=Math.round(Number(x.availableMinor)||0);
+  const obligations30Minor=Math.max(0,Math.round(Number(x.obligations30Minor)||0));
+  const obligations60Minor=Math.max(obligations30Minor,Math.round(Number(x.obligations60Minor)||obligations30Minor));
+  const reservedJarsMinor=Math.max(0,Math.round(Number(x.reservedJarsMinor)||0));
+  const zakatMinor=Math.max(0,Math.round(Number(x.zakatMinor)||0));
+  const expectedMinor=Math.max(0,Math.round(Number(x.expectedMinor)||0));
+  const monthlyNeedMinor=Math.max(0,Math.round(Number(x.monthlyNeedMinor)||0));
+  const lowMonthIncomeMinor=Math.max(0,Math.round(Number(x.lowMonthIncomeMinor)||0));
+  const reserved30Minor=obligations30Minor+reservedJarsMinor+zakatMinor;
+  const reserved60Minor=obligations60Minor+reservedJarsMinor+zakatMinor;
+  const safeAvailableMinor=availableMinor-reserved30Minor;
+  const outlook30Minor=safeAvailableMinor;
+  const outlook60Minor=availableMinor-reserved60Minor;
+  const runwayDays=monthlyNeedMinor>0?Math.max(0,Math.floor((Math.max(0,safeAvailableMinor)/monthlyNeedMinor)*30)):null;
+  const lowMonthGapMinor=lowMonthIncomeMinor>0?(lowMonthIncomeMinor-(monthlyNeedMinor||obligations30Minor)):null;
+  return{safeAvailableMinor,reserved30Minor,reserved60Minor,expectedMinor,outlook30Minor,outlook60Minor,runwayDays,lowMonthGapMinor};
+};
 const cleanBusiness=v=>{
  const o=(v&&typeof v==='object'&&!Array.isArray(v))?v:{};
- const order=x=>{if(!x||typeof x!=='object')return null;const customer=bizStr(x.customer,120),product=bizStr(x.product,160);if(!customer&&!product)return null;return{id:bizStr(x.id,80)||customer+product,customer,phone:bizStr(x.phone,30),address:bizStr(x.address,240),governorate:bizStr(x.governorate,60),product,qty:Math.max(1,Math.min(9999,Number(x.qty)||1)),price:Math.max(0,bizNum(x.price)),deposit:Math.max(0,bizNum(x.deposit)),source:bizStr(x.source,80),campaign:bizStr(x.campaign,100),payment:['cod','prepaid','transfer'].includes(x.payment)?x.payment:'cod',state:BIZ_ORDER_STATES.includes(x.state)?x.state:'new',courier:bizStr(x.courier,80),tracking:bizStr(x.tracking,80),shipping:Math.max(0,bizNum(x.shipping)),createdAt:isRealISODate(x.createdAt)?x.createdAt:'',updatedAt:isRealISODate(x.updatedAt)?x.updatedAt:'',settled:x.settled===true,check:{phone:!!(x.check&&x.check.phone),address:!!(x.check&&x.check.address),product:!!(x.check&&x.check.product),price:!!(x.check&&x.check.price),confirmed:!!(x.check&&x.check.confirmed)}};};
+ const order=x=>{if(!x||typeof x!=='object')return null;const customer=bizStr(x.customer,120),product=bizStr(x.product,160);if(!customer&&!product)return null;return{id:bizStr(x.id,80)||customer+product,customer,phone:bizStr(x.phone,30),address:bizStr(x.address,240),governorate:bizStr(x.governorate,60),product,qty:Math.max(1,Math.min(9999,Number(x.qty)||1)),price:Math.max(0,bizNum(x.price)),deposit:Math.max(0,bizNum(x.deposit)),source:bizStr(x.source,80),campaign:bizStr(x.campaign,100),payment:['cod','prepaid','transfer'].includes(x.payment)?x.payment:'cod',state:BIZ_ORDER_STATES.includes(x.state)?x.state:'new',courier:bizStr(x.courier,80),tracking:bizStr(x.tracking,80),shipping:Math.max(0,bizNum(x.shipping)),createdAt:isRealISODate(x.createdAt)?x.createdAt:'',updatedAt:isRealISODate(x.updatedAt)?x.updatedAt:'',settled:x.settled===true,returnCondition:['resell','damaged','inspect'].includes(x.returnCondition)?x.returnCondition:'',history:bizArr(x.history,h=>h&&typeof h==='object'&&BIZ_ORDER_STATES.includes(h.state)?{date:isRealISODate(h.date)?h.date:'',state:h.state,note:bizStr(h.note,80)}:null,40),check:{phone:!!(x.check&&x.check.phone),address:!!(x.check&&x.check.address),product:!!(x.check&&x.check.product),price:!!(x.check&&x.check.price),confirmed:!!(x.check&&x.check.confirmed)}};};
  const inv=x=>{if(!x||typeof x!=='object')return null;const name=bizStr(x.name,160);if(!name)return null;return{id:bizStr(x.id,80)||name,name,variant:bizStr(x.variant,80),qty:Math.max(0,Number(x.qty)||0),reserved:Math.max(0,Number(x.reserved)||0),damaged:Math.max(0,Number(x.damaged)||0),cost:Math.max(0,bizNum(x.cost)),reorder:Math.max(0,Number(x.reorder)||0),lastSale:isRealISODate(x.lastSale)?x.lastSale:'',moves:bizArr(x.moves,m=>m&&typeof m==='object'?{date:isRealISODate(m.date)?m.date:'',delta:Number(m.delta)||0,reason:bizStr(m.reason,120)}:null,200)};};
  const cap=(o.capital&&typeof o.capital==='object')?o.capital:{};
  const priv=(o.privacy&&typeof o.privacy==='object')?o.privacy:{};
+ const rawTpl=(o.templates&&typeof o.templates==='object')?o.templates:{};
+ const templates={};for(const k of Object.keys(DEFAULT_BIZ_TEMPLATES)){const val=bizStr(rawTpl[k],500);templates[k]=val||DEFAULT_BIZ_TEMPLATES[k];}
  return{
   orders:bizArr(o.orders,order,1000),
-  settlements:bizArr(o.settlements,x=>x&&typeof x==='object'?{id:bizStr(x.id,80),courier:bizStr(x.courier,80),date:isRealISODate(x.date)?x.date:'',expected:Math.max(0,bizNum(x.expected)),received:Math.max(0,bizNum(x.received)),orders:bizStr(x.orders,500),note:bizStr(x.note,240)}:null,500),
+  settlements:bizArr(o.settlements,x=>x&&typeof x==='object'?{id:bizStr(x.id,80),courier:bizStr(x.courier,80),date:isRealISODate(x.date)?x.date:'',expected:Math.max(0,bizNum(x.expected)),received:Math.max(0,bizNum(x.received)),orders:bizStr(x.orders,500),orderIds:bizArr(x.orderIds,id=>bizStr(id,80),200),note:bizStr(x.note,240),postedToMoney:x.postedToMoney===true}:null,500),
   pending:bizArr(o.pending,x=>x&&typeof x==='object'&&bizStr(x.title,160)?{id:bizStr(x.id,80),kind:['cod','deposit','custody','supplier'].includes(x.kind)?x.kind:'cod',title:bizStr(x.title,160),amount:Math.max(0,bizNum(x.amount)),date:isRealISODate(x.date)?x.date:'',done:x.done===true}:null,500),
   inventory:bizArr(o.inventory,inv,1000),
   suppliers:bizArr(o.suppliers,x=>x&&typeof x==='object'&&bizStr(x.name,120)?{id:bizStr(x.id,80),name:bizStr(x.name,120),phone:bizStr(x.phone,30),note:bizStr(x.note,240)}:null,300),
@@ -10295,24 +10719,49 @@ const cleanBusiness=v=>{
   wallets:bizArr(o.wallets,x=>x&&typeof x==='object'&&bizStr(x.name,80)?{id:bizStr(x.id,80),name:bizStr(x.name,80),dailyLimit:Math.max(0,bizNum(x.dailyLimit)),monthlyLimit:Math.max(0,bizNum(x.monthlyLimit)),feePct:Math.min(100,Math.max(0,bizNum(x.feePct)))}:null,50),
   walletTx:bizArr(o.walletTx,x=>x&&typeof x==='object'&&bizStr(x.wallet,80)?{id:bizStr(x.id,80),wallet:bizStr(x.wallet,80),amount:Math.max(0,bizNum(x.amount)),fee:Math.max(0,bizNum(x.fee)),date:isRealISODate(x.date)?x.date:'',note:bizStr(x.note,240)}:null,1000),
   campaigns:bizArr(o.campaigns,x=>x&&typeof x==='object'&&bizStr(x.name,120)?{id:bizStr(x.id,80),name:bizStr(x.name,120),platform:bizStr(x.platform,60),creative:bizStr(x.creative,120),spend:Math.max(0,bizNum(x.spend)),date:isRealISODate(x.date)?x.date:''}:null,300),
-  capital:{capital:Math.max(0,bizNum(cap.capital)),reserve:Math.max(0,bizNum(cap.reserve)),salary:Math.max(0,bizNum(cap.salary)),monthlyNeed:Math.max(0,bizNum(cap.monthlyNeed)),selfDebt:Math.max(0,bizNum(cap.selfDebt)),exceptional:bizArr(cap.exceptional,x=>x&&typeof x==='object'?{date:isRealISODate(x.date)?x.date:'',amount:Math.max(0,bizNum(x.amount)),note:bizStr(x.note,160)}:null,200)},
-  privacy:{hideNumbers:priv.hideNumbers===true,moneyLock:priv.moneyLock===true,backupHint:bizStr(priv.backupHint,120)}
+  capital:{capital:Math.max(0,bizNum(cap.capital)),reserve:Math.max(0,bizNum(cap.reserve)),salary:Math.max(0,bizNum(cap.salary)),monthlyNeed:Math.max(0,bizNum(cap.monthlyNeed)),lowMonthIncome:Math.max(0,bizNum(cap.lowMonthIncome)),selfDebt:Math.max(0,bizNum(cap.selfDebt)),exceptional:bizArr(cap.exceptional,x=>x&&typeof x==='object'?{date:isRealISODate(x.date)?x.date:'',amount:Math.max(0,bizNum(x.amount)),note:bizStr(x.note,160)}:null,200)},
+  privacy:{hideNumbers:priv.hideNumbers===true,moneyLock:priv.moneyLock===true,backupHint:bizStr(priv.backupHint,120)},
+  templates
  };
 };
 const businessSummary=(biz,today)=>{
  const b=cleanBusiness(biz),cap=isRealISODate(today)?today:todayISO();
  const age=d=>d?Math.max(0,Math.round((Date.parse(cap)-Date.parse(d))/86400000)):0;
  const action=b.orders.filter(o=>['new','confirmed','preparing','shipped'].includes(o.state)&&(age(o.updatedAt||o.createdAt)>=2||o.state==='new'));
- const codExpected=b.orders.filter(o=>o.state==='delivered'&&o.payment==='cod'&&!o.settled).reduce((a,o)=>a+Math.max(0,o.price*o.qty-o.deposit-o.shipping),0);
+ const codOrders=b.orders.filter(o=>o.state==='delivered'&&o.payment==='cod'&&!o.settled);
+ const codExpected=codOrders.reduce((a,o)=>a+Math.max(0,o.price*o.qty-o.deposit-o.shipping),0);
+ const overdueCod=codOrders.filter(o=>age(o.updatedAt||o.createdAt)>=7);
  const pendingOpen=b.pending.filter(x=>!x.done);
  const settleDiff=b.settlements.reduce((a,x)=>a+(x.expected-x.received),0);
  const inv=b.inventory.map(x=>({...x,available:Math.max(0,x.qty-x.reserved-x.damaged),staleDays:x.lastSale?age(x.lastSale):999}));
+ const invByName={};for(const x of b.inventory)invByName[x.name]=x;
  const low=inv.filter(x=>x.available<=(x.reorder||2));
  const stale=inv.filter(x=>x.available>0&&x.staleDays>=45);
  const runwayDays=b.capital.monthlyNeed>0?Math.floor((b.capital.reserve+b.capital.salary)/b.capital.monthlyNeed*30):null;
- const couriers={};for(const o of b.orders){if(!o.courier)continue;const c=couriers[o.courier]=couriers[o.courier]||{name:o.courier,total:0,delivered:0,returned:0,shipping:0};c.total++;c.shipping+=o.shipping;if(o.state==='delivered')c.delivered++;if(['returned','failed'].includes(o.state))c.returned++;}
- const campaigns=b.campaigns.map(c=>{const os=b.orders.filter(o=>o.campaign===c.name);const delivered=os.filter(o=>o.state==='delivered');const returned=os.filter(o=>['returned','failed'].includes(o.state));const revenue=delivered.reduce((a,o)=>a+o.price*o.qty,0);return{...c,orders:os.length,delivered:delivered.length,returned:returned.length,revenue,cpa:delivered.length?Math.round(c.spend/delivered.length*100)/100:null};});
- return{action,codExpected,pendingOpen,pendingTotal:pendingOpen.reduce((a,x)=>a+x.amount,0),settleDiff,inv,low,stale,staleValue:stale.reduce((a,x)=>a+x.available*x.cost,0),runwayDays,couriers:Object.values(couriers),campaigns};
+ const couriers={};
+ for(const o of b.orders){
+  if(!o.courier)continue;
+  const c=couriers[o.courier]=couriers[o.courier]||{name:o.courier,total:0,delivered:0,returned:0,shipping:0,areas:{}};
+  c.total++;c.shipping+=o.shipping;
+  if(o.state==='delivered')c.delivered++;
+  if(['returned','failed'].includes(o.state))c.returned++;
+  if(o.governorate)c.areas[o.governorate]=(c.areas[o.governorate]||0)+1;
+ }
+ const courierList=Object.values(couriers).map(c=>{
+  const areasSummary=Object.entries(c.areas).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([g,n])=>g+'('+n+')').join(' · ');
+  return{...c,smallSample:c.total<5,areasSummary};
+ });
+ const campaigns=b.campaigns.map(c=>{
+  const os=b.orders.filter(o=>o.campaign===c.name);
+  const delivered=os.filter(o=>o.state==='delivered');
+  const returned=os.filter(o=>['returned','failed'].includes(o.state));
+  const revenue=delivered.reduce((a,o)=>a+o.price*o.qty,0);
+  const cogs=delivered.reduce((a,o)=>{const it=invByName[o.product];return a+(it?it.cost*o.qty:0)+o.shipping;},0);
+  const returnShip=returned.reduce((a,o)=>a+o.shipping,0);
+  const realizedProfit=Math.round((revenue-cogs-returnShip-c.spend)*100)/100;
+  return{...c,orders:os.length,delivered:delivered.length,returned:returned.length,revenue,realizedProfit,cpa:delivered.length?Math.round(c.spend/delivered.length*100)/100:null};
+ });
+ return{action,codExpected,overdueCod,pendingOpen,pendingTotal:pendingOpen.reduce((a,x)=>a+x.amount,0),settleDiff,inv,low,stale,staleValue:stale.reduce((a,x)=>a+x.available*x.cost,0),runwayDays,couriers:courierList,campaigns};
 };
 const parseWhatsAppOrder=text=>{
  const t=String(text||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
@@ -10324,7 +10773,25 @@ const parseWhatsAppOrder=text=>{
  const pick=re=>{const l=lines.find(x=>re.test(x))||'';return l.replace(re,'').trim();};
  return{customer:pick(/^(الاسم|اسم)\s*[:：]\s*/),phone,governorate,address:pick(/^(العنوان|عنوان)\s*[:：]\s*/),product:pick(/^(المنتج|الطلب|عايز|محتاج)\s*[:：]\s*/),price:amountM?bizNum(amountM[1]):0};
 };
-const pricingCalc=x=>{const o=x||{};const cost=bizNum(o.cost)+bizNum(o.packaging)+bizNum(o.inbound);const ship=bizNum(o.shipping),ad=bizNum(o.ad),price=bizNum(o.price),ret=Math.min(95,Math.max(0,bizNum(o.returnPct)))/100;const expectedCost=cost+ship+ad+(ship*ret);const profit=price-expectedCost;const target=Math.min(95,Math.max(0,bizNum(o.targetPct)))/100;return{cost,expectedCost:Math.round(expectedCost*100)/100,profit:Math.round(profit*100)/100,margin:price?Math.round(profit/price*1000)/10:0,minPrice:Math.round(expectedCost*100)/100,targetPrice:target<1?Math.round(expectedCost/(1-target)*100)/100:0,returnLoss:Math.round((cost+ship*2+ad)*100)/100};};
+const pricingCalc=x=>{
+ const o=x||{};
+ const cost=bizNum(o.cost)+bizNum(o.packaging)+bizNum(o.inbound);
+ const ship=bizNum(o.shipping),ad=bizNum(o.ad),price=bizNum(o.price);
+ const ret=Math.min(95,Math.max(0,bizNum(o.returnPct)))/100;
+ const commPct=Math.min(90,Math.max(0,bizNum(o.commissionPct)))/100;
+ const discPct=Math.min(95,Math.max(0,bizNum(o.discountPct)))/100;
+ const commission=Math.round(price*commPct*100)/100;
+ const expectedCost=cost+ship+ad+(ship*ret)+commission;
+ const profit=price-expectedCost;
+ const target=Math.min(95,Math.max(0,bizNum(o.targetPct)))/100;
+ const discountedPrice=Math.round(price*(1-discPct)*100)/100;
+ const baseNoComm=cost+ship+ad+(ship*ret);
+ const profitAfterDiscount=Math.round((discountedPrice-baseNoComm-discountedPrice*commPct)*100)/100;
+ const netPriceRatio=1-commPct;
+ const minPrice=netPriceRatio>0?Math.round((baseNoComm/netPriceRatio)*100)/100:0;
+ const maxSafeDiscountPct=(price>0&&minPrice<price)?Math.round(((price-minPrice)/price)*1000)/10:0;
+ return{cost,commission,expectedCost:Math.round(expectedCost*100)/100,profit:Math.round(profit*100)/100,margin:price?Math.round(profit/price*1000)/10:0,minPrice,targetPrice:(target+commPct)<1?Math.round(baseNoComm/(1-target-commPct)*100)/100:0,returnLoss:Math.round((cost+ship*2+ad)*100)/100,discountedPrice,profitAfterDiscount,maxSafeDiscountPct};
+};
 const walletUsage=(biz,wallet,today)=>{const b=cleanBusiness(biz);const month=String(today||todayISO()).slice(0,7);const tx=b.walletTx.filter(x=>x.wallet===wallet);return{day:tx.filter(x=>x.date===today).reduce((a,x)=>a+x.amount,0),month:tx.filter(x=>String(x.date).startsWith(month)).reduce((a,x)=>a+x.amount,0),fees:tx.reduce((a,x)=>a+x.fee,0)};};
 const splitCapital=(amount,pcts)=>{const a=Math.max(0,bizNum(amount));const p=pcts||{};let c=Math.min(100,Math.max(0,bizNum(p.capital))),r=Math.min(100-c,Math.max(0,bizNum(p.reserve)));const capital=Math.round(a*c)/100,reserve=Math.round(a*r)/100;return{capital,reserve,salary:Math.round((a-capital-reserve)*100)/100};};
 
@@ -10344,7 +10811,7 @@ const PREFS_KEYS = ['zakatRate', 'lastBackupAt', 'weekReviewAt', 'digits', 'them
   /* v2.4 تحصيل محلي */ 'reminderTemplates', 'reminderLog', 'personTags',
   /* v2.6 */ 'heroMode',
   /* v2.7 */ 'insightDismissals',
-  /* v2.8 */ 'modules', 'commissions', 'catalog', 'auditLog', 'shoppingItems', 'priceMemory', 'yearPlan', 'business', 'wellness'];
+  /* v2.8–v2.18 */ 'modules', 'commissions', 'catalog', 'auditLog', 'shoppingItems', 'priceMemory', 'yearPlan', 'business', 'wellness', 'lifeWheel'];
 const cleanSettingsRows = rows => {
   const out = [];
   for (const r of (rows || [])) {
@@ -10428,6 +10895,7 @@ const cleanSettingsRows = rows => {
       v.yearPlan = cleanYearPlan(v.yearPlan);
       v.business = cleanBusiness(v.business);
       v.wellness = cleanWellness(v.wellness);
+      v.lifeWheel = cleanLifeWheel(v.lifeWheel);
       out.push({ key: 'prefs', value: v });
     } else if (r.key === 'profile' && r.value && typeof r.value === 'object' &&
                typeof r.value.name === 'string') {
@@ -10714,6 +11182,7 @@ const validateBackupData = payload => {
       if ('digits' in v && v.digits !== 'latin' && v.digits !== 'arabic') return bad('settings');
       if ('colorTheme' in v && !['green','blue','violet'].includes(v.colorTheme)) return bad('settings');
       if ('lifeMode' in v && !LIFE_MODES.some(m=>m.key===v.lifeMode)) return bad('settings');
+      if ('lifeWheel' in v && (!v.lifeWheel || typeof v.lifeWheel !== 'object' || Array.isArray(v.lifeWheel))) return bad('settings');
       if ('theme' in v && !['auto', 'auto-time', 'light', 'dark'].includes(v.theme)) return bad('settings');
       for (const k of ['lastBackupAt', 'weekReviewAt', 'dayStartedAt', 'lastZakatAt']) {
         if (k in v && !optTimestamp(v[k])) return bad('settings');
@@ -11010,7 +11479,7 @@ function appData() {
     statementOpen: false, statementMode: 'statement', reportSheetOpen: false,
     appVersion: APP_VERSION, updateInfo: null, updateState: '', updateMsg: '',
     voiceListening: false,
-    bizDraft:{customer:'',phone:'',address:'',governorate:'',product:'',qty:1,price:'',deposit:'',source:'واتساب',campaign:'',payment:'cod',courier:'',tracking:'',shipping:''}, bizInv:{name:'',variant:'',qty:'',reserved:'',damaged:'',cost:'',reorder:'',lastSale:''}, bizPending:{kind:'cod',title:'',amount:'',date:''}, bizSettle:{courier:'',expected:'',received:'',orders:'',note:''}, bizSupplier:{name:'',phone:'',note:''}, bizPurchase:{supplier:'',product:'',qty:'',received:'',cost:'',deposit:'',due:'',expected:'',note:''}, bizWallet:{name:'',dailyLimit:'',monthlyLimit:'',feePct:''}, bizWalletTx:{wallet:'',amount:'',note:''}, bizCampaign:{name:'',platform:'',creative:'',spend:''}, bizCapital:{amount:'',capitalPct:50,reservePct:25,monthlyNeed:'',exceptional:''}, bizPaste:'', bizPastePreview:null, bizPrice:{cost:'',packaging:'',inbound:'',shipping:'',ad:'',price:'',returnPct:15,targetPct:25}, bizTemplate:'confirm', moneyUnlocked:false, moneyPinDraft:'', shopText:'', priceDraft:{product:'',place:'',price:''}, priceMsg:'', invoicePlace:'', invoiceText:'', invoiceImg:'', invoiceRows:[], yearGoalText:'', brainText:'',
+    bizDraft:{customer:'',phone:'',address:'',governorate:'',product:'',qty:1,price:'',deposit:'',source:'واتساب',campaign:'',payment:'cod',courier:'',tracking:'',shipping:''}, bizInv:{name:'',variant:'',qty:'',reserved:'',damaged:'',cost:'',reorder:'',lastSale:''}, bizPending:{kind:'cod',title:'',amount:'',date:''}, bizSettle:{courier:'',expected:'',received:'',orders:'',orderIds:[],note:''}, bizSupplier:{name:'',phone:'',note:''}, bizPurchase:{supplier:'',product:'',qty:'',received:'',cost:'',deposit:'',due:'',expected:'',note:''}, bizWallet:{name:'',dailyLimit:'',monthlyLimit:'',feePct:''}, bizWalletTx:{wallet:'',amount:'',note:''}, bizCampaign:{name:'',platform:'',creative:'',spend:''}, bizCapital:{amount:'',capitalPct:50,reservePct:25,monthlyNeed:'',exceptional:''}, bizPaste:'', bizPastePreview:null, bizPrice:{cost:'',packaging:'',inbound:'',shipping:'',ad:'',commissionPct:'',price:'',discountPct:'',returnPct:15,targetPct:25}, bizTemplate:'confirm', bizOrderFilter:'all', bizReturnCondition:'resell', workTab:'orders', invReconId:'', invReconQty:'', moneyUnlocked:false, moneyPinDraft:'', shopText:'', priceDraft:{product:'',place:'',price:''}, priceMsg:'', invoicePlace:'', invoiceText:'', invoiceImg:'', invoiceRows:[], yearGoalText:'', brainText:'',
     /* v2.3 */
     smsText: '', smsReview: null, smsMsg: '', reconInputs: {},
     backupTestMsg: '', reservoirAmount: '', reservoirSalaryText: '',
@@ -11049,7 +11518,7 @@ function appData() {
       reminderTemplates: cleanReminderTemplates(null), reminderLog: {},
       personTags: {}, heroMode: 'available', insightDismissals: {},
       modules: cleanModules(null), commissions: [], catalog: [],
-      auditLog: [], shoppingItems: [], priceMemory: [], yearPlan: cleanYearPlan(null), business: cleanBusiness(null), wellness: {} },
+      auditLog: [], shoppingItems: [], priceMemory: [], yearPlan: cleanYearPlan(null), business: cleanBusiness(null), wellness: {}, lifeWheel: cleanLifeWheel(null) },
     taskFilter: 'today', allTaskSource: '', moduleMapOpen: false,
     menuFor: '',
     showTaskForm: false,
@@ -11588,11 +12057,21 @@ function appData() {
     },
 
     goalYearPct(i){ const g=(this.goals||[])[i]; if(!g||!Number(g.target)) return 0; return Math.min(100,Math.round((Number(g.current)||0)/Number(g.target)*100)); },
-    get wellnessToday(){ return (this.settings.wellness&&this.settings.wellness[this.today])||{water:0,move:0,sleep:0,mood:''}; },
+    yearGoalPct(i){ const gp=(this.settings.yearPlan&&this.settings.yearPlan.goalProgress)||[]; if(typeof gp[i]==='number'&&isFinite(gp[i])) return Math.min(100,Math.max(0,Math.round(gp[i]))); return this.goalYearPct(i); },
+    async bumpYearGoalPct(i,delta){ if(!this.settings.yearPlan.goalProgress) this.settings.yearPlan.goalProgress=[]; const cur=this.yearGoalPct(i); this.settings.yearPlan.goalProgress[i]=Math.min(100,Math.max(0,cur+delta)); await this.savePrefs(); },
+    get lifeWheelPillars(){ return LIFE_WHEEL_PILLARS; },
+    get lifeWheelData(){ return lifeWheelPoints(this.settings.lifeWheel,130,130,84); },
+    get lifeWheelAxes(){ return this.lifeWheelData.axes; },
+    get lifeWheelPolygon(){ return this.lifeWheelData.polygon; },
+    get lifeWheelAvg(){ return this.lifeWheelData.avg; },
+    lifeWheelRing(lvl){ return this.lifeWheelData.ring(lvl); },
+    setLifeWheelScore(k,v){ this.settings.lifeWheel=cleanLifeWheel({...this.settings.lifeWheel,[k]:Number(v)}); },
+    habitAccent(i){ const colors=['var(--ok)','var(--gold)','var(--blue)','var(--gold-deco)']; return colors[Math.abs(Number(i)||0)%colors.length]; },
+    get wellnessToday(){ return (this.settings.wellness&&this.settings.wellness[this.today])||{water:0,move:0,sleep:0,supplements:false,mood:''}; },
     async setWellness(k,v){ if(!this.settings.wellness)this.settings.wellness={}; const d={...this.wellnessToday}; d[k]=v; this.settings.wellness={...this.settings.wellness,[this.today]:d}; await this.savePrefs(); },
-    async bumpWellness(k,by){ await this.setWellness(k,Math.min(20,(this.wellnessToday[k]||0)+by)); },
-    async addYearGoal(){ const t=this.yearGoalText.trim(); if(!t)return; if(this.settings.yearPlan.goals.length>=3){this.flash('٣ أهداف كفاية للسنة');return;} this.settings.yearPlan.goals.push(t); this.yearGoalText=''; await this.savePrefs(); },
-    async removeYearGoal(i){ this.settings.yearPlan.goals.splice(i,1); await this.savePrefs(); },
+    async bumpWellness(k,by){ await this.setWellness(k,Math.min(20,Math.max(0,(this.wellnessToday[k]||0)+by))); },
+    async addYearGoal(){ const t=this.yearGoalText.trim(); if(!t)return; if(this.settings.yearPlan.goals.length>=3){this.flash('٣ أهداف كفاية للسنة');return;} this.settings.yearPlan.goals.push(t); if(!this.settings.yearPlan.goalProgress)this.settings.yearPlan.goalProgress=[]; this.settings.yearPlan.goalProgress.push(0); this.yearGoalText=''; await this.savePrefs(); },
+    async removeYearGoal(i){ this.settings.yearPlan.goals.splice(i,1); if(Array.isArray(this.settings.yearPlan.goalProgress))this.settings.yearPlan.goalProgress.splice(i,1); await this.savePrefs(); },
     async brainDump(){ const parts=parseShoppingText(this.brainText); if(!parts.length)return; for(const x of parts){ await db.inbox.put({id:uid(),text:x.name,createdAt:new Date().toISOString(),deletedAt:null}); } this.brainText=''; await this.reload(); this.flash('اتقسمت '+parts.length+' حاجة في الوارد'); },
     async addShopping(){ const parts=parseShoppingText(this.shopText); if(!parts.length)return; for(const x of parts){ if(!this.settings.shoppingItems.some(y=>!y.done&&y.name===x.name)) this.settings.shoppingItems.push({id:uid(),name:x.name,qty:x.qty,done:false,createdAt:new Date().toISOString()}); } this.shopText=''; await this.savePrefs(); this.syncWidget(); },
     voiceToShopping(){ this.quickText=this.shopText; this.toggleVoice(); const iv=setInterval(()=>{ if(!this.voiceListening){ clearInterval(iv); if(this.quickText){this.shopText=this.quickText; this.quickText='';} } },400); },
@@ -11605,21 +12084,79 @@ function appData() {
     async loadInvoice(ev){ const f=ev.target.files&&ev.target.files[0]; if(!f)return; this.invoiceImg=URL.createObjectURL(f); this.invoiceRows=[]; try{ if('TextDetector' in window){ const bmp=await createImageBitmap(f); const det=new window.TextDetector(); const blocks=await det.detect(bmp); const text=blocks.map(b=>b.rawValue).join('\n'); if(text.trim()){ this.invoiceText=text; this.previewInvoice(); this.flash('اتقرت محليًا — راجع البنود قبل الحفظ'); return; } } }catch(e){} this.flash('القراءة المحلية مش متاحة هنا — اكتب البنود من الصورة وراجعها'); },
     previewInvoice(){ this.invoiceRows=parseInvoiceLines(this.invoiceText); if(!this.invoiceRows.length)this.flash('مفيش بنود بصيغة الاسم ثم السعر'); },
     async saveInvoice(){ const place=this.invoicePlace.trim(); if(!place){this.flash('اكتب اسم المحل الأول');return;} if(!this.invoiceRows.length)this.previewInvoice(); for(const r of this.invoiceRows) this.settings.priceMemory.push({id:uid(),product:r.product,place,price:r.price,date:this.today}); const n=this.invoiceRows.length; this.invoiceRows=[]; this.invoiceText=''; await this.savePrefs(); this.flash('اتحفظ '+n+' بند في ذاكرة الأسعار'); },
-    syncWidget(){ try{ const cap=window.Capacitor; const plugin=cap&&cap.Plugins&&cap.Plugins.DaftarWidget; if(!plugin||!plugin.setSummary)return; const tasks=(this.tasks||[]).filter(t=>!t.deletedAt&&t.status!=='تم'&&(!t.dueDate||t.dueDate<=this.today)).slice(0,3).map(t=>t.title); const habits=(this.habits||[]).filter(h=>!h.deletedAt).slice(0,4).map(h=>h.name); const shopping=(this.settings.shoppingItems||[]).filter(x=>!x.done).slice(0,4).map(x=>x.name); const follow=(this.tasks||[]).filter(t=>!t.deletedAt&&t.followUpDate).sort((a,b)=>String(a.followUpDate).localeCompare(String(b.followUpDate))).slice(0,2).map(t=>t.title); plugin.setSummary({title:'دفتر — مسار اليوم',tasks:tasks.join('\n'),habits:habits.join('\n'),shopping:shopping.join('\n'),follow:follow.join('\n'),bgColor:this.themePalette().bg,titleColor:this.themePalette().title,bodyColor:this.themePalette().body,accentColor:this.themePalette().accent,progress:String(this.homeStats?this.homeStats.habitsDoneToday+'/'+this.homeStats.habitsTotal:'')}); }catch(e){} },
+    syncWidget(){ try{ const cap=window.Capacitor; const plugin=cap&&cap.Plugins&&cap.Plugins.DaftarWidget; if(!plugin||!plugin.setSummary)return; const pal=this.themePalette(); const tasks=(this.tasks||[]).filter(t=>!t.deletedAt&&t.status!=='تم'&&(!t.dueDate||t.dueDate<=this.today)).slice(0,3).map(t=>t.title); const habits=(this.habits||[]).filter(h=>!h.deletedAt).slice(0,4).map(h=>h.name); const shopping=(this.settings.shoppingItems||[]).filter(x=>!x.done).slice(0,4).map(x=>x.name); const follow=(this.tasks||[]).filter(t=>!t.deletedAt&&t.followUpDate).sort((a,b)=>String(a.followUpDate).localeCompare(String(b.followUpDate))).slice(0,2).map(t=>t.title); plugin.setSummary({title:'دفتر — مسار اليوم',tasks:tasks.join('\n'),habits:habits.join('\n'),shopping:shopping.join('\n'),follow:follow.join('\n'),themeKey:pal.color+'_'+(pal.dark?'dark':'light'),bgColor:pal.bg,titleColor:pal.title,bodyColor:pal.body,accentColor:pal.accent,progress:String(this.homeStats?this.homeStats.habitsDoneToday+'/'+this.homeStats.habitsTotal:'')}); }catch(e){} },
     async bizSave(){ this.settings.business=cleanBusiness(this.settings.business); await this.savePrefs(); },
-    async addBizOrder(){ const d=this.bizDraft; if(!d.customer.trim()&&!d.product.trim()){this.flash('اكتب العميل أو المنتج');return;} this.settings.business.orders.push({id:uid(),...d,qty:Number(d.qty)||1,price:bizNum(d.price),deposit:bizNum(d.deposit),shipping:bizNum(d.shipping),state:'new',createdAt:this.today,updatedAt:this.today,settled:false,check:{}}); const inv=this.settings.business.inventory.find(x=>x.name===d.product); if(inv)inv.reserved+=Number(d.qty)||1; this.bizDraft={customer:'',phone:'',address:'',governorate:'',product:'',qty:1,price:'',deposit:'',source:'واتساب',campaign:'',payment:'cod',courier:'',tracking:'',shipping:''}; await this.bizSave(); this.flash('اتضاف الطلب'); },
-    async setOrderState(o,state){ const prev=o.state; o.state=state; o.updatedAt=this.today; const inv=this.settings.business.inventory.find(x=>x.name===o.product); if(state==='delivered'&&prev!=='delivered'){ if(inv){inv.qty=Math.max(0,inv.qty-o.qty);inv.reserved=Math.max(0,inv.reserved-o.qty);inv.lastSale=this.today;inv.moves.push({date:this.today,delta:-o.qty,reason:'تسليم طلب '+o.customer});} if(o.payment==='cod'&&!o.settled)this.settings.business.pending.push({id:uid(),kind:'cod',title:'تحصيل '+o.customer+' — '+o.product,amount:Math.max(0,o.price*o.qty-o.deposit-o.shipping),date:this.today,done:false}); } if(state==='returned'&&prev!=='returned'&&inv){inv.qty+=o.qty;inv.moves.push({date:this.today,delta:o.qty,reason:'مرتجع '+o.customer});} if(state==='cancelled'&&inv)inv.reserved=Math.max(0,inv.reserved-o.qty); await this.bizSave(); },
+    bizStateLabel(s){ return BIZ_STATE_LABELS[s]||s; },
+    bizAgeDays(d){ return d?Math.max(0,Math.round((Date.parse(this.today)-Date.parse(d))/86400000)):0; },
+    orderAgeDays(o){ return this.bizAgeDays(o&&(o.updatedAt||o.createdAt)); },
+    get safetyPlan(){
+      const ob30=(this.upcomingCommitments||0)+(this.agg&&this.agg.upcomingPayable||0);
+      const h60=this.forecast&&Array.isArray(this.forecast.horizons)?this.forecast.horizons.find(h=>h.days===60):null;
+      const ob60=Math.max(ob30,(h60&&h60.obligationsMinor)||ob30);
+      const exp=(this.totalReceivable||0)+Math.round((this.bizSummary.codExpected||0)*100);
+      const cap=this.settings.business.capital||{};
+      return safetyPlannerCalc({availableMinor:this.totalCash||0,obligations30Minor:ob30,obligations60Minor:ob60,reservedJarsMinor:this.earmarkedMinor||0,zakatMinor:this.sadaqahDue||0,expectedMinor:exp,monthlyNeedMinor:Math.round((cap.monthlyNeed||0)*100),lowMonthIncomeMinor:Math.round((cap.lowMonthIncome||0)*100)});
+    },
+    async setSafetyRule(k,v){ this.settings.business.capital[k]=Math.max(0,bizNum(v)); await this.bizSave(); },
+    get filteredBizOrders(){
+      const all=this.settings.business.orders.slice().reverse();
+      const f=this.bizOrderFilter;
+      if(f==='action') return all.filter(o=>['new','confirmed','preparing','shipped'].includes(o.state));
+      if(f==='overdue') return all.filter(o=>['new','confirmed','preparing','shipped'].includes(o.state)&&this.orderAgeDays(o)>=2);
+      if(f==='shipped') return all.filter(o=>o.state==='shipped');
+      if(f==='delivered') return all.filter(o=>o.state==='delivered');
+      if(f==='closed') return all.filter(o=>['returned','failed','cancelled'].includes(o.state));
+      return all;
+    },
+    get unsettledCodOrders(){ return this.settings.business.orders.filter(o=>o.state==='delivered'&&o.payment==='cod'&&!o.settled); },
+    async addBizOrder(){ const d=this.bizDraft; if(!d.customer.trim()&&!d.product.trim()){this.flash('اكتب العميل أو المنتج');return;} this.settings.business.orders.push({id:uid(),...d,qty:Number(d.qty)||1,price:bizNum(d.price),deposit:bizNum(d.deposit),shipping:bizNum(d.shipping),state:'new',createdAt:this.today,updatedAt:this.today,settled:false,returnCondition:'',history:[{date:this.today,state:'new',note:'إنشاء الطلب'}],check:{}}); const inv=this.settings.business.inventory.find(x=>x.name===d.product); if(inv)inv.reserved+=Number(d.qty)||1; this.bizDraft={customer:'',phone:'',address:'',governorate:'',product:'',qty:1,price:'',deposit:'',source:'واتساب',campaign:'',payment:'cod',courier:'',tracking:'',shipping:''}; await this.bizSave(); this.flash('اتضاف الطلب'); },
+    async setOrderState(o,state){ const prev=o.state; if(prev===state)return; o.state=state; o.updatedAt=this.today; o.history=Array.isArray(o.history)?o.history:[]; const note=state==='returned'?({resell:'صالح للبيع',damaged:'تالف',inspect:'تحت الفحص'}[this.bizReturnCondition]||''):''; o.history.push({date:this.today,state,note}); const inv=this.settings.business.inventory.find(x=>x.name===o.product); if(state==='delivered'&&prev!=='delivered'){ if(inv){inv.qty=Math.max(0,inv.qty-o.qty);inv.reserved=Math.max(0,inv.reserved-o.qty);inv.lastSale=this.today;inv.moves.push({date:this.today,delta:-o.qty,reason:'تسليم طلب '+o.customer});} if(o.payment==='cod'&&!o.settled)this.settings.business.pending.push({id:uid(),kind:'cod',title:'تحصيل '+o.customer+' — '+o.product,amount:Math.max(0,o.price*o.qty-o.deposit-o.shipping),date:this.today,done:false}); } if(state==='returned'&&prev!=='returned'){ o.returnCondition=this.bizReturnCondition; if(inv){ if(this.bizReturnCondition==='damaged'){inv.damaged+=o.qty;inv.moves.push({date:this.today,delta:0,reason:'مرتجع تالف '+o.customer+' ('+o.qty+')'});} else if(this.bizReturnCondition==='resell'){inv.qty+=o.qty;inv.moves.push({date:this.today,delta:o.qty,reason:'مرتجع صالح '+o.customer});} else {inv.moves.push({date:this.today,delta:0,reason:'مرتجع تحت الفحص '+o.customer+' ('+o.qty+')'});} } } if(state==='cancelled'&&inv&&['new','confirmed','preparing','shipped'].includes(prev))inv.reserved=Math.max(0,inv.reserved-o.qty); await this.bizSave(); },
+    async deleteBizOrder(o){ if(!o)return; if(['new','confirmed','preparing','shipped'].includes(o.state)){ const inv=this.settings.business.inventory.find(x=>x.name===o.product); if(inv)inv.reserved=Math.max(0,inv.reserved-o.qty); } this.settings.business.orders=this.settings.business.orders.filter(x=>x.id!==o.id); await this.bizSave(); this.flash('اتحذف الطلب'); },
     async toggleOrderCheck(o,k){ o.check=o.check||{}; o.check[k]=!o.check[k]; await this.bizSave(); },
-    orderTemplate(o){ const total=o.price*o.qty; const map={confirm:`أهلًا ${o.customer}، بنأكد طلبك: ${o.product} × ${o.qty} بإجمالي ${total} جنيه. العنوان: ${o.address||o.governorate}. تمام كده؟`,shipped:`أهلًا ${o.customer}، طلبك ${o.product} اتشحن مع ${o.courier||'شركة الشحن'}${o.tracking?' ورقم التتبع '+o.tracking:''}.`,delay:`أهلًا ${o.customer}، بنطمنك إن طلبك ${o.product} لسه في الطريق وهنبلغك أول ما يوصل.`,return:`أهلًا ${o.customer}، بخصوص مرتجع ${o.product} هننسق معاك الاستلام والفحص ونبلغك بالنتيجة.`}; return map[this.bizTemplate]||map.confirm; },
+    orderTemplate(o){ const tpls=this.settings.business.templates||DEFAULT_BIZ_TEMPLATES; return renderQuickReply(tpls[this.bizTemplate]||DEFAULT_BIZ_TEMPLATES.confirm,o); },
+    waLinkForOrder(o){ return waMeUrl(o&&o.phone,this.orderTemplate(o)); },
     async copyOrderTemplate(o){ const text=this.orderTemplate(o); try{await navigator.clipboard.writeText(text);this.flash('اتنسخت الرسالة — الصقها بنفسك في واتساب');}catch(e){this.flash(text);} },
     async shareOrderTemplate(o){ const text=this.orderTemplate(o); if(navigator.share){try{await navigator.share({text});return;}catch(e){}} await this.copyOrderTemplate(o); },
     previewWhatsApp(){ this.bizPastePreview=parseWhatsAppOrder(this.bizPaste); },
     applyWhatsApp(){ if(!this.bizPastePreview)this.previewWhatsApp(); Object.assign(this.bizDraft,this.bizPastePreview); this.flash('راجع البيانات قبل إضافة الطلب'); },
     async addBizPending(){ const d=this.bizPending; if(!d.title.trim()||!(bizNum(d.amount)>0)){this.flash('اكتب العنوان والمبلغ');return;} this.settings.business.pending.push({id:uid(),kind:d.kind,title:d.title,amount:bizNum(d.amount),date:d.date||this.today,done:false}); this.bizPending={kind:'cod',title:'',amount:'',date:''}; await this.bizSave(); },
     async toggleBizPending(x){ x.done=!x.done; await this.bizSave(); },
-    async addBizSettlement(){ const d=this.bizSettle; this.settings.business.settlements.push({id:uid(),courier:d.courier,date:this.today,expected:bizNum(d.expected),received:bizNum(d.received),orders:d.orders,note:d.note}); this.bizSettle={courier:'',expected:'',received:'',orders:'',note:''}; await this.bizSave(); this.flash('اتسجلت التسوية والفرق باين فوق'); },
+    toggleSettleOrder(o){
+      const ids=this.bizSettle.orderIds||(this.bizSettle.orderIds=[]);
+      const i=ids.indexOf(o.id); if(i>=0) ids.splice(i,1); else ids.push(o.id);
+      const picked=this.settings.business.orders.filter(x=>ids.includes(x.id));
+      const sum=picked.reduce((a,x)=>a+Math.max(0,x.price*x.qty-x.deposit-x.shipping),0);
+      this.bizSettle.expected=sum?String(Math.round(sum*100)/100):'';
+      this.bizSettle.orders=picked.map(x=>x.customer+'('+x.product+')').join('، ');
+      if(!this.bizSettle.courier&&picked[0]&&picked[0].courier) this.bizSettle.courier=picked[0].courier;
+    },
+    async addBizSettlement(){
+      const d=this.bizSettle;
+      const ids=Array.isArray(d.orderIds)?d.orderIds.slice():[];
+      if(!d.courier.trim()&&!(bizNum(d.expected)>0)&&!(bizNum(d.received)>0)){this.flash('اكتب اسم الشركة أو المبالغ');return;}
+      this.settings.business.settlements.push({id:uid(),courier:d.courier||'شركة شحن',date:this.today,expected:bizNum(d.expected),received:bizNum(d.received),orders:d.orders,orderIds:ids,note:d.note,postedToMoney:false});
+      for(const oid of ids){
+        const o=this.settings.business.orders.find(x=>x.id===oid);
+        if(o){ o.settled=true; o.updatedAt=this.today; o.history=Array.isArray(o.history)?o.history:[]; o.history.push({date:this.today,state:o.state,note:'تسوية '+d.courier}); const title='تحصيل '+o.customer+' — '+o.product; const pend=this.settings.business.pending.find(p=>p.kind==='cod'&&!p.done&&p.title===title); if(pend) pend.done=true; }
+      }
+      this.bizSettle={courier:'',expected:'',received:'',orders:'',orderIds:[],note:''};
+      await this.bizSave();
+      this.flash('اتسجلت التسوية'+(ids.length?' واتقفلت '+ids.length+' طلب':''));
+    },
+    async postSettlementToMoney(s){
+      if(!s||s.postedToMoney||!(s.received>0))return;
+      const now=new Date().toISOString();
+      const accId=(this.accounts[0]&&this.accounts[0].id)||'';
+      try{
+        await db.entries.put({id:uid(),kind:'income',status:'paid',amountMinor:Math.round(s.received*100),currency:BASE_CUR,accountId:accId,toAccountId:'',date:this.today,dueDate:'',category:'تحصيل شحن',note:'تسوية '+(s.courier||'شركة شحن')+(s.orders?' — '+s.orders:''),clientId:'',projectId:'',linkId:'',charityType:'زكاة',recurrence:'none',templateId:'',genMonth:'',writeOffMinor:0,direction:'in',personName:s.courier||'',subscription:false,lastUsedAt:'',cancelledAt:'',snoozedUntil:'',jarId:'',jarDir:'',createdAt:now,updatedAt:now,deletedAt:null,deviceId:this.deviceId});
+        s.postedToMoney=true; await this.bizSave(); await this.reload();
+        this.flash('اتسجل الصافي كدخل في الفلوس');
+      }catch(e){this.flash(MSG.saveFailed);}
+    },
     async addBizInventory(){ const d=this.bizInv; if(!d.name.trim())return; this.settings.business.inventory.push({id:uid(),name:d.name,variant:d.variant,qty:Number(d.qty)||0,reserved:Number(d.reserved)||0,damaged:Number(d.damaged)||0,cost:bizNum(d.cost),reorder:Number(d.reorder)||0,lastSale:d.lastSale||'',moves:[{date:this.today,delta:Number(d.qty)||0,reason:'رصيد افتتاحي'}]}); this.bizInv={name:'',variant:'',qty:'',reserved:'',damaged:'',cost:'',reorder:'',lastSale:''}; await this.bizSave(); },
-    async reconcileInventory(x){ if(!x)return; const v=prompt('العدد الفعلي لـ '+x.name,x.qty); if(v==null)return; const actual=Math.max(0,Number(v)||0); const diff=actual-x.qty; x.qty=actual; x.moves.push({date:this.today,delta:diff,reason:'مطابقة سريعة '+(diff<0?'عجز/توالف':'زيادة')}); await this.bizSave(); },
+    startReconcileInventory(x){ if(!x)return; this.invReconId=x.id; this.invReconQty=String(x.qty); },
+    async confirmReconcileInventory(id){ const x=this.settings.business.inventory.find(y=>y.id===id); if(!x)return; const actual=Math.max(0,Math.floor(Number(this.invReconQty)||0)); const diff=actual-x.qty; x.qty=actual; x.moves.push({date:this.today,delta:diff,reason:'مطابقة سريعة '+(diff<0?'عجز/توالف':'زيادة')}); this.invReconId=''; this.invReconQty=''; await this.bizSave(); this.flash('تمت مطابقة '+x.name); },
+    async reconcileInventory(x){ this.startReconcileInventory(x); },
     async addBizSupplier(){ const d=this.bizSupplier; if(!d.name.trim())return; this.settings.business.suppliers.push({id:uid(),...d}); this.bizSupplier={name:'',phone:'',note:''}; await this.bizSave(); },
     async addBizPurchase(){ const d=this.bizPurchase; if(!d.product.trim())return; this.settings.business.purchases.push({id:uid(),...d,qty:Number(d.qty)||0,received:Number(d.received)||0,cost:bizNum(d.cost),deposit:bizNum(d.deposit),due:bizNum(d.due)}); if(Number(d.received)>0){let inv=this.settings.business.inventory.find(x=>x.name===d.product); if(!inv){inv={id:uid(),name:d.product,variant:'',qty:0,reserved:0,damaged:0,cost:bizNum(d.cost),reorder:0,lastSale:'',moves:[]};this.settings.business.inventory.push(inv);} inv.qty+=Number(d.received); inv.cost=bizNum(d.cost)||inv.cost; inv.moves.push({date:this.today,delta:Number(d.received),reason:'استلام من '+(d.supplier||'مورد')});} if(bizNum(d.due)>0)this.settings.business.pending.push({id:uid(),kind:'supplier',title:'آجل '+(d.supplier||'مورد')+' — '+d.product,amount:bizNum(d.due),date:this.today,done:false}); this.bizPurchase={supplier:'',product:'',qty:'',received:'',cost:'',deposit:'',due:'',expected:'',note:''}; await this.bizSave(); },
     async splitBizCapital(){ const parts=splitCapital(this.bizCapital.amount,{capital:this.bizCapital.capitalPct,reserve:this.bizCapital.reservePct}); const c=this.settings.business.capital; c.capital+=parts.capital;c.reserve+=parts.reserve;c.salary+=parts.salary;c.monthlyNeed=bizNum(this.bizCapital.monthlyNeed)||c.monthlyNeed; await this.bizSave(); this.flash('اتقسمت: رأس مال '+parts.capital+' · احتياطي '+parts.reserve+' · راتب '+parts.salary); },
@@ -11628,6 +12165,7 @@ function appData() {
     async addBizWalletTx(){ const d=this.bizWalletTx; const w=this.settings.business.wallets.find(x=>x.name===d.wallet); const amount=bizNum(d.amount); if(!w||!(amount>0)){this.flash('اختار محفظة ومبلغ');return;} const fee=Math.round(amount*(w.feePct||0))/100; this.settings.business.walletTx.push({id:uid(),wallet:d.wallet,amount,fee,date:this.today,note:d.note}); this.bizWalletTx={wallet:d.wallet,amount:'',note:''}; await this.bizSave(); this.flash('اتسجل التحويل ورسومه '+fee); },
     walletUse(name){ return walletUsage(this.settings.business,name,this.today); },
     pasteTransferToWallet(){ const p=parseSms(this.bizPaste,this.today); if(p&&p.amountMinor){this.bizWalletTx.amount=p.amountMinor/100;this.flash('اتقرا المبلغ محليًا — راجع المحفظة قبل الحفظ');}else this.flash('ما لقيناش مبلغ واضح في النص'); },
+    prefillPriceFromInv(id){ const it=this.settings.business.inventory.find(x=>x.id===id); if(it){this.bizPrice.cost=String(it.cost||''); this.flash('اتحملت تكلفة '+it.name);} },
     async addBizCampaign(){ const d=this.bizCampaign; if(!d.name.trim())return; this.settings.business.campaigns.push({id:uid(),...d,spend:bizNum(d.spend),date:this.today}); this.bizCampaign={name:'',platform:'',creative:'',spend:''}; await this.bizSave(); },
     get pricing(){ return pricingCalc(this.bizPrice); },
     async toggleHideNumbers(){ this.settings.business.privacy.hideNumbers=!this.settings.business.privacy.hideNumbers; await this.bizSave(); },
@@ -11720,6 +12258,7 @@ function appData() {
       this.settings.yearPlan = cleanYearPlan(this.settings.yearPlan);
       this.settings.business = cleanBusiness(this.settings.business);
       this.settings.wellness = cleanWellness(this.settings.wellness);
+      this.settings.lifeWheel = cleanLifeWheel(this.settings.lifeWheel);
     },
     prefsValue() {
       const r = parseZakatRate(this.settings.zakatRate);
@@ -11782,6 +12321,7 @@ function appData() {
         priceMemory: cleanPriceMemory(this.settings.priceMemory),
         yearPlan: cleanYearPlan(this.settings.yearPlan),
         wellness: cleanWellness(this.settings.wellness),
+        lifeWheel: cleanLifeWheel(this.settings.lifeWheel),
         business: cleanBusiness(this.settings.business)
       };
     },
@@ -11789,8 +12329,8 @@ function appData() {
       const v = this.prefsValue();
       this.settings.zakatRate = v.zakatRate;
       this._lastValidZakatRate = v.zakatRate;
-      try { await db.settings.put({ key: 'prefs', value: v }); this.syncWidget(); return true; }
-      catch (e) { this.flash(MSG.saveFailed); return false; }
+      try { await db.settings.put({ key: 'prefs', value: plain(v) }); this.syncWidget(); return true; }
+      catch (e) { console.error('[daftar] savePrefs failed:', e); this.flash(MSG.saveFailed); return false; }
     },
     async saveZakatRate() {
       const r = parseZakatRate(this.settings.zakatRate);
@@ -14825,6 +15365,15 @@ function appData() {
           this.go('money');
           this.parseSmsText();
           this.flash('وصلت الرسالة — راجعها قبل ما تتحفظ');
+          return;
+        }
+        /* v2.18: مشاركة شكلها رسالة طلب واتساب (فيها رقم موبايل مصري) تروح مفكك الطلبات للمراجعة */
+        if (/(?:\+?20)?0?1[0125]\d{8}/.test(String(p.combined).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)))) {
+          this.bizPaste = p.combined;
+          this.bizPastePreview = parseWhatsAppOrder(p.combined);
+          this.workTab = 'orders';
+          this.go('work');
+          this.flash('وصل نص طلب — راجعه قبل الحفظ');
           return;
         }
         try {
