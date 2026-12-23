@@ -27,7 +27,7 @@
 }catch(e){document.documentElement.dataset.theme='light';document.documentElement.dataset.color='green';document.documentElement.style.colorScheme='light';}})();
 </script>
 <!--
-  دفتر — v2.15.0
+  دفتر — v2.16.0
   ملف واحد، بدون build، بدون اعتماديات وقت التشغيل.
   المكتبات مضمّنة:
     Dexie 4.0.8      https://unpkg.com/dexie@4.0.8/dist/dexie.min.js
@@ -1394,6 +1394,16 @@
     border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
   .theme-swatch i{width:20px;height:20px;border-radius:50%;display:inline-block;border:2px solid var(--surface);box-shadow:0 0 0 1px var(--line)}
   .theme-swatch[aria-pressed="true"]{border-color:var(--gold);background:var(--gold-soft);color:var(--gold-text)}
+
+  .modegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+  .modecard{text-align:start;border:1.5px solid var(--line);background:var(--surface-2);color:var(--text);border-radius:16px;padding:14px;font:inherit;cursor:pointer;min-height:76px}
+  .modecard b{display:block}.modecard span{color:var(--text-2);font-size:var(--fs-sm)}
+  .modecard[aria-pressed="true"]{border-color:var(--gold);background:var(--gold-soft);color:var(--gold-text)}
+  :root[data-mode="seller"] .tabs button:nth-child(4){order:-3}
+  :root[data-mode="seller"] .tabs button:nth-child(6){order:-2}
+  :root[data-mode="shopping"] .tabs button:nth-child(7){order:-3}
+  :root[data-mode="employee"] .tabs button:nth-child(2){order:-2}
+  :root[data-mode="home"] .tabs button:nth-child(7){order:-2}
 </style>
 </head>
 <body>
@@ -1467,7 +1477,7 @@
       <button role="tab" :aria-selected="tab==='today'" :class="tab==='today'?'on':''" @click="go('today')">النهاردة</button>
       <button role="tab" x-show="moduleOn('agenda')" :aria-selected="tab==='agenda'" :class="tab==='agenda'?'on':''" @click="go('agenda')">الأجندة</button>
       <button role="tab" :aria-selected="tab==='money'" :class="tab==='money'?'on':''" @click="go('money')">الفلوس</button>
-      <button role="tab" :aria-selected="tab==='work'" :class="tab==='work'?'on':''" @click="go('work')">الشغل</button>
+      <button role="tab" x-show="modeShowsWork()" :aria-selected="tab==='work'" :class="tab==='work'?'on':''" @click="go('work')">الشغل</button>
       <button role="tab" :aria-selected="tab==='tasks'" :class="tab==='tasks'?'on':''" @click="go('tasks')">المهام</button>
       <button role="tab" x-show="moduleOn('clients')" :aria-selected="tab==='clients'" :class="tab==='clients'?'on':''" @click="go('clients')">العملاء</button>
       <button role="tab" x-show="moduleOn('growth')" :aria-selected="tab==='growth'" :class="tab==='growth'?'on':''" @click="go('growth')">الأهداف</button>
@@ -1476,6 +1486,7 @@
 
     <div class="topacts">
       <button class="btn sm primary" x-show="updating" x-cloak @click="applyUpdate()">حدّث</button>
+      <label class="sr-only" for="lifeModeSelect">وضع دفتر</label><select id="lifeModeSelect" aria-label="وضع دفتر" :value="settings.lifeMode" @change="setLifeMode($event.target.value)" style="min-height:44px;border-radius:999px;padding:8px 12px"><template x-for="m in lifeModes" :key="m.key"><option :value="m.key" x-text="m.label"></option></template></select>
       <button class="btn sm ghost" @click="openPalette()">بحث <span class="muted ltr">⌘K</span></button>
       <button type="button" class="chip" :class="backupTone" @click="go('backup')"
             x-text="settings.lastBackupAt ? ('نسخة ' + daysAgoLabel(backupDays)) : 'مفيش نسخة'"></button>
@@ -5049,6 +5060,15 @@
           </div>
 
           <div class="notifbox" style="display:block">
+            <b>وضع دفتر</b>
+            <p class="muted">بدّل الوضع في أي وقت من هنا أو من الشريط العلوي. الوضع بيرتب ويظهر الأقسام المناسبة بس، ومش بيحذف بيانات ولا بيجبرك على دور واحد.</p>
+            <div class="modegrid" role="group" aria-label="أوضاع دفتر">
+              <template x-for="m in lifeModes" :key="m.key">
+                <button type="button" class="modecard" :aria-pressed="settings.lifeMode===m.key" @click="setLifeMode(m.key)"><b x-text="m.label"></b><span x-text="m.hint"></span></button>
+              </template>
+            </div>
+          </div>
+          <div class="notifbox" style="display:block">
             <b>وحدات دفتر</b>
             <p class="muted">مش عارف كل حتة فيها إيه؟ افتح الخريطة: كل وحدة جواها إيه وأول خطوة فيها.</p>
             <button type="button" class="btn tall" @click="moduleMapOpen=true">افتح خريطة الوحدات</button>
@@ -5621,7 +5641,7 @@ const MAX_ICS_BYTES = 5 * 1024 * 1024;
 const MAX_ICS_EVENTS = 2000;
 const MAX_MINOR = 1000000000000;               /* ١٠ مليار جنيه بالقروش — سقف أي مبلغ */
 
-const APP_VERSION = '2.15.0';
+const APP_VERSION = '2.16.0';
 const APP_BUILD = 'v' + APP_VERSION;
 /* ملف الإصدار على GitHub: الفحص بيقراه بس، وما بيبعتش أي بيانات أو معرّفات */
 const UPDATE_MANIFEST_URL =
@@ -9960,6 +9980,17 @@ const quickConfirmModel = (parsed, today) => {
 
 /* خريطة الوحدات: الأساس اللي ما بيختفيش + الوحدات القابلة للإخفاء،
    كل واحدة جواها إيه وأول خطوة فيها. moduleKey = مفتاح الإخفاء لو موجود. */
+const LIFE_MODES = [
+  { key:'all', label:'كل حاجة', hint:'كل الأقسام ظاهرة', tab:'today', work:true, modules:{agenda:true,clients:true,growth:true,commissions:true,catalog:true,reservoir:true,tax:true} },
+  { key:'employee', label:'موظف', hint:'أجندة ومهام وفلوس وأهداف', tab:'agenda', work:false, modules:{agenda:true,clients:false,growth:true,commissions:false,catalog:false,reservoir:true,tax:false} },
+  { key:'home', label:'قاعد في البيت', hint:'يوم وطلبات وفلوس وعادات', tab:'today', work:false, modules:{agenda:true,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false} },
+  { key:'seller', label:'شغل / بيع', hint:'طلبات وعملاء ومخزون وتحصيل', tab:'work', work:true, modules:{agenda:true,clients:true,growth:true,commissions:true,catalog:true,reservoir:true,tax:true} },
+  { key:'shopping', label:'طلبات', hint:'طلبات البيت وذاكرة الأسعار', tab:'growth', work:false, modules:{agenda:true,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false} },
+  { key:'freelancer', label:'مستقل', hint:'عملاء ومشاريع وتحصيل', tab:'clients', work:true, modules:{agenda:true,clients:true,growth:true,commissions:true,catalog:true,reservoir:true,tax:true} },
+  { key:'student', label:'طالب', hint:'مذاكرة وأهداف ومصروف', tab:'growth', work:false, modules:{agenda:true,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false} },
+  { key:'teacher', label:'معلّم', hint:'حصص وطلاب واشتراكات', tab:'clients', work:true, modules:{agenda:true,clients:true,growth:true,commissions:true,catalog:true,reservoir:true,tax:false} }
+];
+const cleanLifeMode = v => LIFE_MODES.some(m=>m.key===v) ? v : 'all';
 const MODULE_MAP = [
   { key: 'today', tab: 'today', label: 'النهاردة',
     inside: 'يومك في نظرة واحدة: اكتب بسرعة، أهم مهامك، وفلوسك المتاحة.',
@@ -10261,7 +10292,7 @@ const splitCapital=(amount,pcts)=>{const a=Math.max(0,bizNum(amount));const p=pc
 
 /* تنقية صفوف الإعدادات: مفاتيح معروفة بس، والباقي بيترمي مش بيتراكم.
    prefs بتتفلتر لحقولها المعروفة ونسبة الزكاة بتتطبيع لرقم. */
-const PREFS_KEYS = ['zakatRate', 'lastBackupAt', 'weekReviewAt', 'digits', 'theme', 'colorTheme', 'uiFont',
+const PREFS_KEYS = ['zakatRate', 'lastBackupAt', 'weekReviewAt', 'digits', 'theme', 'colorTheme', 'lifeMode', 'uiFont',
   'dayStartedAt', 'lastZakatAt', 'zakatCoveredUntil', 'notify', 'notified',
   'goldGrams', 'goldPricePerGramMinor', 'hawlStartDate', 'goldKarat', 'starterDone',
   'jars', 'catStyles', 'focusSessions', 'focusState', 'currencyLabel',
@@ -10643,6 +10674,7 @@ const validateBackupData = payload => {
       if ('zakatRate' in v && parseZakatRate(v.zakatRate) == null) return bad('settings');
       if ('digits' in v && v.digits !== 'latin' && v.digits !== 'arabic') return bad('settings');
       if ('colorTheme' in v && !['green','blue','violet'].includes(v.colorTheme)) return bad('settings');
+      if ('lifeMode' in v && !LIFE_MODES.some(m=>m.key===v.lifeMode)) return bad('settings');
       if ('theme' in v && !['auto', 'auto-time', 'light', 'dark'].includes(v.theme)) return bad('settings');
       for (const k of ['lastBackupAt', 'weekReviewAt', 'dayStartedAt', 'lastZakatAt']) {
         if (k in v && !optTimestamp(v[k])) return bad('settings');
@@ -10971,7 +11003,7 @@ function appData() {
     personStatement: null, csvImport: null,
     statementClientId: '', invoiceProjectId: '',
     quickClientChoice: 'create',
-    settings: { zakatRate: 2.5, lastBackupAt: '', weekReviewAt: '', digits: 'latin', theme: 'auto', colorTheme: 'green', uiFont: 15, dayStartedAt: '', lastZakatAt: '', zakatCoveredUntil: '', notify: false, notified: {}, goldGrams: 0, goldPricePerGramMinor: 0, hawlStartDate: '', goldKarat: 24, starterDone: false, jars: [], catStyles: {}, focusSessions: [], focusState: null, currencyLabel: 'ج.م', checklistDismissed: false, updateLastCheckAt: '', updateSnoozeUntil: '', backupRemindSnoozeUntil: '', lastOpenAt: '', returnPending: null, hideOverdueUntil: '', smsRules: {}, dayClose: {}, reservoir: cleanReservoir(null), recon: {},
+    settings: { zakatRate: 2.5, lastBackupAt: '', weekReviewAt: '', digits: 'latin', theme: 'auto', colorTheme: 'green', lifeMode: 'all', uiFont: 15, dayStartedAt: '', lastZakatAt: '', zakatCoveredUntil: '', notify: false, notified: {}, goldGrams: 0, goldPricePerGramMinor: 0, hawlStartDate: '', goldKarat: 24, starterDone: false, jars: [], catStyles: {}, focusSessions: [], focusState: null, currencyLabel: 'ج.م', checklistDismissed: false, updateLastCheckAt: '', updateSnoozeUntil: '', backupRemindSnoozeUntil: '', lastOpenAt: '', returnPending: null, hideOverdueUntil: '', smsRules: {}, dayClose: {}, reservoir: cleanReservoir(null), recon: {},
       zakatMethod: 'pure24', goldPriceSource: '', goldPriceDate: '',
       goldPieces: [], memoryEnabled: false, nuqut: [], documents: [],
       meds: [], coupons: [], taxRateEstimate: 0, reviewDraft: null,
@@ -11565,6 +11597,7 @@ function appData() {
       this._lastValidZakatRate = this.settings.zakatRate;
       if (!['auto', 'auto-time', 'light', 'dark'].includes(this.settings.theme)) this.settings.theme = 'auto';
       if (!['green','blue','violet'].includes(this.settings.colorTheme)) this.settings.colorTheme = 'green';
+      this.settings.lifeMode = cleanLifeMode(this.settings.lifeMode); document.documentElement.dataset.mode = this.settings.lifeMode;
       this.settings.lastZakatAt = this.settings.lastZakatAt || '';
       this.settings.zakatCoveredUntil = this.settings.zakatCoveredUntil || '';
       this.settings.notify = this.settings.notify === true;
@@ -11654,6 +11687,7 @@ function appData() {
         digits: this.settings.digits,
         theme: ['auto', 'auto-time', 'light', 'dark'].includes(this.settings.theme) ? this.settings.theme : 'auto',
         colorTheme: ['green','blue','violet'].includes(this.settings.colorTheme) ? this.settings.colorTheme : 'green',
+        lifeMode: cleanLifeMode(this.settings.lifeMode),
         uiFont: Math.min(20, Math.max(14, Math.round(Number(this.settings.uiFont) || 15))),
         dayStartedAt: this.settings.dayStartedAt || '',
         lastZakatAt: this.settings.lastZakatAt || '',
@@ -13712,6 +13746,19 @@ function appData() {
     /* ================= v2.8: تشغيل هادي ================= */
     get moduleDefs() { return MODULE_DEFS; },
     moduleOn(key) { return moduleOn(this.settings.modules, key); },
+    get lifeModes() { return LIFE_MODES; },
+    get currentLifeMode() { return LIFE_MODES.find(m=>m.key===cleanLifeMode(this.settings.lifeMode)) || LIFE_MODES[0]; },
+    modeShowsWork() { return this.currentLifeMode.work !== false; },
+    async setLifeMode(key) {
+      const mode = LIFE_MODES.find(m=>m.key===key) || LIFE_MODES[0];
+      this.settings.lifeMode = mode.key;
+      this.settings.modules = cleanModules({...this.settings.modules, ...mode.modules});
+      document.documentElement.dataset.mode = mode.key;
+      await this.savePrefs();
+      await this.logAudit('mode', 'بدّلت وضع دفتر إلى «' + mode.label + '»', 'ترتيب وإظهار بس — البيانات زي ما هي');
+      this.go(mode.tab);
+      this.flash('وضع «' + mode.label + '» شغال — تقدر تبدّله في أي وقت');
+    },
     async toggleModule(key, on) {
       const next = cleanModules(this.settings.modules);
       if (!MODULE_DEFS.some(m => m.key === key)) return;
@@ -18632,7 +18679,7 @@ function appData() {
       await this.reload();
       // الإعدادات والمسودات والاسم من القاعدة المستوردة، ومفتاح الجهاز بيفضل بتاعنا
       const prefsAfter = await db.settings.get('prefs');
-      this.settings = Object.assign({ zakatRate: 2.5, lastBackupAt: '', weekReviewAt: '', digits: 'latin', theme: 'auto', colorTheme: 'green', dayStartedAt: '', lastZakatAt: '', zakatCoveredUntil: '', notify: false, notified: {}, goldGrams: 0, goldPricePerGramMinor: 0, hawlStartDate: '', goldKarat: 24, starterDone: false, jars: [], catStyles: {}, focusSessions: [], focusState: null, currencyLabel: 'ج.م', checklistDismissed: false, updateLastCheckAt: '', updateSnoozeUntil: '', backupRemindSnoozeUntil: '', lastOpenAt: '', returnPending: null, hideOverdueUntil: '', smsRules: {}, dayClose: {}, reservoir: cleanReservoir(null), recon: {},
+      this.settings = Object.assign({ zakatRate: 2.5, lastBackupAt: '', weekReviewAt: '', digits: 'latin', theme: 'auto', colorTheme: 'green', lifeMode: 'all', dayStartedAt: '', lastZakatAt: '', zakatCoveredUntil: '', notify: false, notified: {}, goldGrams: 0, goldPricePerGramMinor: 0, hawlStartDate: '', goldKarat: 24, starterDone: false, jars: [], catStyles: {}, focusSessions: [], focusState: null, currencyLabel: 'ج.م', checklistDismissed: false, updateLastCheckAt: '', updateSnoozeUntil: '', backupRemindSnoozeUntil: '', lastOpenAt: '', returnPending: null, hideOverdueUntil: '', smsRules: {}, dayClose: {}, reservoir: cleanReservoir(null), recon: {},
       zakatMethod: 'pure24', goldPriceSource: '', goldPriceDate: '',
       goldPieces: [], memoryEnabled: false, nuqut: [], documents: [],
       meds: [], coupons: [], taxRateEstimate: 0, reviewDraft: null,

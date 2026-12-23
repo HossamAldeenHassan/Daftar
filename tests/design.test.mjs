@@ -12,15 +12,15 @@ const sw = readFileSync(join(here, '..', 'sw.js'), 'utf8');
 let passed = 0;
 const t = (name, fn) => { fn(); passed++; console.log('ok -', name); };
 
-t('version files agree on 2.15.0 and apk stays unpublished', () => {
-  assert.equal(version.version, '2.15.0');
-  assert.equal(pkg.version, '2.15.0');
+t('version files agree on 2.16.0 and apk stays unpublished', () => {
+  assert.equal(version.version, '2.16.0');
+  assert.equal(pkg.version, '2.16.0');
   assert.equal(version.apkReady, false);
-  assert.ok(html.includes("const APP_VERSION = '2.15.0';"));
-  assert.ok(sw.includes("life-os-v2.15.0"));
+  assert.ok(html.includes("const APP_VERSION = '2.16.0';"));
+  assert.ok(sw.includes("life-os-v2.16.0"));
   const lock = JSON.parse(readFileSync(join(here, '..', 'package-lock.json'), 'utf8'));
-  assert.equal(lock.version, '2.15.0');
-  assert.equal(lock.packages[''].version, '2.15.0');
+  assert.equal(lock.version, '2.16.0');
+  assert.equal(lock.packages[''].version, '2.16.0');
 });
 t('v2.10 surfaces use theme tokens, no hard-coded light panels', () => {
   for (const sel of ['.qconfirm{', '.alltask{', '.radar{', '.mapcard{'])
@@ -80,4 +80,8 @@ t('v2.12 daftar icon: notebook mark, warm paper manifest, adaptive android', () 
   assert.ok(!sw.includes('#07111f'));
 });
 
+t('life modes switchable anytime without deleting data', () => {
+  for (const x of ['LIFE_MODES','موظف','قاعد في البيت','شغل / بيع','طلبات','setLifeMode','lifeModeSelect','modeShowsWork','مش بيحذف بيانات'])
+    assert.ok(html.includes(x), x);
+});
 console.log(`\n${passed} design tests passed`);
