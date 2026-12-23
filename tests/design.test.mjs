@@ -12,15 +12,15 @@ const sw = readFileSync(join(here, '..', 'sw.js'), 'utf8');
 let passed = 0;
 const t = (name, fn) => { fn(); passed++; console.log('ok -', name); };
 
-t('version files agree on 2.14.0 and apk stays unpublished', () => {
-  assert.equal(version.version, '2.14.0');
-  assert.equal(pkg.version, '2.14.0');
+t('version files agree on 2.15.0 and apk stays unpublished', () => {
+  assert.equal(version.version, '2.15.0');
+  assert.equal(pkg.version, '2.15.0');
   assert.equal(version.apkReady, false);
-  assert.ok(html.includes("const APP_VERSION = '2.14.0';"));
-  assert.ok(sw.includes("life-os-v2.14.0"));
+  assert.ok(html.includes("const APP_VERSION = '2.15.0';"));
+  assert.ok(sw.includes("life-os-v2.15.0"));
   const lock = JSON.parse(readFileSync(join(here, '..', 'package-lock.json'), 'utf8'));
-  assert.equal(lock.version, '2.14.0');
-  assert.equal(lock.packages[''].version, '2.14.0');
+  assert.equal(lock.version, '2.15.0');
+  assert.equal(lock.packages[''].version, '2.15.0');
 });
 t('v2.10 surfaces use theme tokens, no hard-coded light panels', () => {
   for (const sel of ['.qconfirm{', '.alltask{', '.radar{', '.mapcard{'])
@@ -28,11 +28,11 @@ t('v2.10 surfaces use theme tokens, no hard-coded light panels', () => {
   assert.ok(html.includes('background:var(--gold-soft)'));
   assert.ok(html.includes('background:var(--surface-2)'));
 });
-t('masar light is default, night is explicit saved choice', () => {
-  assert.ok(html.includes("var dark=t==='dark';"));
-  assert.ok(html.includes("const dark = pref === 'dark';"));
-  assert.ok(html.includes('مسار اليوم — فاتح (الافتراضي)'));
-  assert.ok(html.includes('مسار اليوم — ليلي'));
+t('color themes green blue violet with morning evening auto-time', () => {
+  for (const x of ['data-color="blue"','data-color="violet"','أخضر هادئ','أزرق هادئ','بنفسجي هادئ','صباحي — فاتح','مسائي — داكن','تلقائي حسب الوقت','daftar-color-theme','setColorTheme','auto-time'])
+    assert.ok(html.includes(x), x);
+  const patch = readFileSync(join(here, '..', 'scripts', 'patch-android.py'), 'utf8');
+  assert.ok(patch.includes('bgColor') && patch.includes('setBackgroundColor'));
 });
 t('v2.11 sticky section index and tab scroll-top', () => {
   assert.ok(html.includes('class="secindex"'));
