@@ -67,7 +67,7 @@ vm.runInContext(src + `
   cleanAuditLog, appendAuditLog,
   evalMathExpr, cleanCoupons, couponStatus, hasDangerousKeys,
   cleanPriceHistory, appendPriceHistory, subscriptionRadar,
-  quickConfirmModel, MODULE_MAP, ALL_TASK_SOURCES, collectAllTasks, parseShoppingText, parseInvoiceLines, cleanPriceMemory };`, ctx);
+  quickConfirmModel, MODULE_MAP, ALL_TASK_SOURCES, collectAllTasks, parseShoppingText, parseInvoiceLines, cleanPriceMemory, cleanBusiness, businessSummary, parseWhatsAppOrder, pricingCalc, walletUsage, splitCapital };`, ctx);
 const X = ctx.__x;
 
 let passed = 0;
@@ -694,7 +694,7 @@ t('semver parse/compare', () => {
   assert.equal(X.compareSemver('2.2.0', '2.2.0'), 0);
   assert.equal(X.compareSemver('2.2.0', '2.11.0'), -1); /* رقمي مش نصي */
   assert.equal(X.compareSemver('x', '2.2.0'), null);
-  assert.equal(X.APP_VERSION, '2.13.0');
+  assert.equal(X.APP_VERSION, '2.14.0');
 });
 t('cleanUpdateManifest accepts official, rejects tampered', () => {
   const good = { version: '2.3.0', notes: 'جديد',
@@ -1880,7 +1880,7 @@ t('dataHealthCheck: read-only counts, deleted rows ignored', () => {
 });
 t('v2.7 markers present, version bumped, no cloud/serial surface', () => {
   const html = readFileSync(join(here, '..', 'index.html'), 'utf8');
-  assert.equal(X.APP_VERSION, '2.13.0');
+  assert.equal(X.APP_VERSION, '2.14.0');
   assert.ok(html.includes('نظرة هادية'));
   assert.ok(html.includes('quickAction('));
   assert.ok(html.includes('runHealthCheck()'));
@@ -2091,7 +2091,7 @@ t('homeInsights: forgotten 15/30 joins calm card, 7 stays in clients', () => {
 });
 t('v2.8 markers present, manual whatsapp only, no cloud/serial surface', () => {
   const html = readFileSync(join(here, '..', 'index.html'), 'utf8');
-  assert.equal(X.APP_VERSION, '2.13.0');
+  assert.equal(X.APP_VERSION, '2.14.0');
   for (const marker of ['منسي ومحتاج متابعة', 'عرض السعر', 'الربح الحقيقي',
     'محفظة العمولات', 'قائمة أسعارك', 'وحدات دفتر', 'سجل التغييرات',
     'سجل الطلب', 'سجل العميل', 'touchForgotten(', 'setQuoteState(',
@@ -2283,3 +2283,16 @@ t('v2.10 module map: core + hideable modules, every entry has inside + first ste
 console.log(`\n${passed} tests passed`);
 
 t('v2.13 shopping and invoice parsing',()=>{assert.equal(X.parseShoppingText('فينو ولانشون وجبنة و٢ كيلو رز').map(x=>x.name).join(','),'فينو,لانشون,جبنة,رز');assert.equal(X.parseInvoiceLines('رز 32\nجبنة 45').map(x=>x.product+':'+x.price).join(','),'رز:32,جبنة:45');});
+
+t('v2.14 business summary cod inventory runway', () => {
+  const b=X.cleanBusiness({orders:[{id:'1',customer:'أحمد',product:'رز',qty:2,price:100,shipping:20,state:'delivered',payment:'cod',courier:'شحن سريع',campaign:'عيد'}],inventory:[{id:'i1',name:'رز',qty:10,reserved:2,damaged:1,cost:50,reorder:8,lastSale:'2026-01-01'}],capital:{reserve:3000,salary:3000,monthlyNeed:3000},campaigns:[{id:'c1',name:'عيد',spend:200}]});
+  const s=X.businessSummary(b,'2026-12-23');
+  assert.equal(s.codExpected,180); assert.equal(s.inv[0].available,7); assert.equal(s.low.length,1); assert.equal(s.runwayDays,60); assert.equal(s.campaigns[0].cpa,200);
+});
+t('v2.14 whatsapp parse and pricing and capital split', () => {
+  const p=X.parseWhatsAppOrder('الاسم: أحمد\nالموبايل 01012345678\nالعنوان: شارع 1 القاهرة\nالمنتج: رز\nالسعر 250 جنيه');
+  assert.equal(p.customer,'أحمد'); assert.equal(p.phone,'01012345678'); assert.equal(p.governorate,'القاهرة'); assert.equal(p.price,250);
+  const pr=X.pricingCalc({cost:100,packaging:10,shipping:20,ad:10,price:200,returnPct:10,targetPct:25});
+  assert.equal(pr.expectedCost,142); assert.equal(pr.profit,58);
+  const sp=X.splitCapital(1000,{capital:50,reserve:25}); assert.equal(sp.capital,500); assert.equal(sp.reserve,250); assert.equal(sp.salary,250);
+});

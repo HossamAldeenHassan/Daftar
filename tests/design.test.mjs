@@ -12,15 +12,15 @@ const sw = readFileSync(join(here, '..', 'sw.js'), 'utf8');
 let passed = 0;
 const t = (name, fn) => { fn(); passed++; console.log('ok -', name); };
 
-t('version files agree on 2.13.0 and apk stays unpublished', () => {
-  assert.equal(version.version, '2.13.0');
-  assert.equal(pkg.version, '2.13.0');
+t('version files agree on 2.14.0 and apk stays unpublished', () => {
+  assert.equal(version.version, '2.14.0');
+  assert.equal(pkg.version, '2.14.0');
   assert.equal(version.apkReady, false);
-  assert.ok(html.includes("const APP_VERSION = '2.13.0';"));
-  assert.ok(sw.includes("life-os-v2.13.0"));
+  assert.ok(html.includes("const APP_VERSION = '2.14.0';"));
+  assert.ok(sw.includes("life-os-v2.14.0"));
   const lock = JSON.parse(readFileSync(join(here, '..', 'package-lock.json'), 'utf8'));
-  assert.equal(lock.version, '2.13.0');
-  assert.equal(lock.packages[''].version, '2.13.0');
+  assert.equal(lock.version, '2.14.0');
+  assert.equal(lock.packages[''].version, '2.14.0');
 });
 t('v2.10 surfaces use theme tokens, no hard-coded light panels', () => {
   for (const sel of ['.qconfirm{', '.alltask{', '.radar{', '.mapcard{'])
