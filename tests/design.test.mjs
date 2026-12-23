@@ -12,15 +12,15 @@ const sw = readFileSync(join(here, '..', 'sw.js'), 'utf8');
 let passed = 0;
 const t = (name, fn) => { fn(); passed++; console.log('ok -', name); };
 
-t('version files agree on 2.16.0 and apk stays unpublished', () => {
-  assert.equal(version.version, '2.16.0');
-  assert.equal(pkg.version, '2.16.0');
+t('version files agree on 2.17.0 and apk stays unpublished', () => {
+  assert.equal(version.version, '2.17.0');
+  assert.equal(pkg.version, '2.17.0');
   assert.equal(version.apkReady, false);
-  assert.ok(html.includes("const APP_VERSION = '2.16.0';"));
-  assert.ok(sw.includes("life-os-v2.16.0"));
+  assert.ok(html.includes("const APP_VERSION = '2.17.0';"));
+  assert.ok(sw.includes("life-os-v2.17.0"));
   const lock = JSON.parse(readFileSync(join(here, '..', 'package-lock.json'), 'utf8'));
-  assert.equal(lock.version, '2.16.0');
-  assert.equal(lock.packages[''].version, '2.16.0');
+  assert.equal(lock.version, '2.17.0');
+  assert.equal(lock.packages[''].version, '2.17.0');
 });
 t('v2.10 surfaces use theme tokens, no hard-coded light panels', () => {
   for (const sel of ['.qconfirm{', '.alltask{', '.radar{', '.mapcard{'])
@@ -82,6 +82,13 @@ t('v2.12 daftar icon: notebook mark, warm paper manifest, adaptive android', () 
 
 t('life modes switchable anytime without deleting data', () => {
   for (const x of ['LIFE_MODES','موظف','قاعد في البيت','شغل / بيع','طلبات','setLifeMode','lifeModeSelect','modeShowsWork','مش بيحذف بيانات'])
+    assert.ok(html.includes(x), x);
+});
+t('v2.17 widget previews, forced launcher icon, account wrap, day planner', () => {
+  const patch = readFileSync(join(here, '..', 'scripts', 'patch-android.py'), 'utf8');
+  for (const x of ['previewImage','daftar_widget_preview_2x2','daftar_widget_4x3.xml','patch_application_icon','@mipmap/ic_launcher','daftar_widget_desc'])
+    assert.ok(patch.includes(x), x);
+  for (const x of ['dayplanner','wellnessToday','bumpWellness','accountrow','.item{flex-wrap:wrap}'])
     assert.ok(html.includes(x), x);
 });
 console.log(`\n${passed} design tests passed`);

@@ -27,7 +27,7 @@
 }catch(e){document.documentElement.dataset.theme='light';document.documentElement.dataset.color='green';document.documentElement.style.colorScheme='light';}})();
 </script>
 <!--
-  دفتر — v2.16.0
+  دفتر — v2.17.0
   ملف واحد، بدون build، بدون اعتماديات وقت التشغيل.
   المكتبات مضمّنة:
     Dexie 4.0.8      https://unpkg.com/dexie@4.0.8/dist/dexie.min.js
@@ -1404,6 +1404,28 @@
   :root[data-mode="shopping"] .tabs button:nth-child(7){order:-3}
   :root[data-mode="employee"] .tabs button:nth-child(2){order:-2}
   :root[data-mode="home"] .tabs button:nth-child(7){order:-2}
+
+  /* v2.17 إصلاح التفاف النصوص + بطاقة يوم تفاعلية */
+  .item{flex-wrap:wrap}
+  .item .grow{min-width:min(220px,100%)}
+  .item .pill{flex:0 1 auto;min-width:fit-content;white-space:normal;line-height:1.5}
+  .item .money{white-space:nowrap}
+  .accountrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center}
+  .accountrow .acct-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .accountrow .acct-actions input{flex:1 1 150px;min-width:0}
+  .dayplanner{background:var(--cream-2)}
+  .planrings{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:10px;margin-top:12px}
+  .planring{border:1.5px solid var(--line);background:var(--surface-2);color:var(--text);border-radius:18px;padding:12px 8px;font:inherit;cursor:pointer;min-height:118px;display:flex;flex-direction:column;align-items:center;gap:5px;transition:transform .18s ease,border-color .18s ease}
+  .planring:active{transform:scale(.97)}
+  .planring .ring{width:58px;height:58px;transition:--p .5s ease}
+  .planring b{font-size:var(--fs-sm)} .planring span{color:var(--text-2);font-size:var(--fs-xs);text-align:center}
+  .wellgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+  .wellcard{border:1.5px solid var(--line);border-radius:16px;padding:12px;background:var(--surface-2)}
+  .wellcard b{display:block;margin-bottom:8px}
+  .wellbtns{display:flex;flex-wrap:wrap;gap:6px}
+  .wellbtns button{min-height:44px;min-width:44px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--text);font:inherit;cursor:pointer;padding:6px 12px}
+  .wellbtns button[aria-pressed="true"]{border-color:var(--gold);background:var(--gold-soft);color:var(--gold-text);font-weight:700}
+  @media (prefers-reduced-motion:reduce){.planring{transition:none}}
 </style>
 </head>
 <body>
@@ -1621,6 +1643,21 @@
           <details class="more"><summary>اعرف المزيد</summary>
             <p class="muted" style="margin:6px 0 0">الأرقام من حركاتك المسجلة بس: الدخل والمصروف المدفوعين في الشهر (المستحق والمتوقع برّه)، وربح الصفقات من المحصّل المرتبط بعميل/مشروع ناقص تكلفته المرتبطة — الآجل اللي لسه ما وصلش مش ربح. «باقي المرتب» = مرتب الشهر المدفوع (تصنيف مرتب/راتب/معاش) ناقص مصروف الشهر، ولو مفيش مرتب مسجل الشهر ده الرقم الرئيسي بيرجع للمتاح فعليًا وبيقول كده.</p>
           </details>
+        </div>
+
+        <div class="card dayplanner" aria-label="يومك في حلقات">
+          <div class="card-head"><h2>يومك</h2><span class="muted">دوس أي حلقة تفتح مكانها</span></div>
+          <div class="planrings">
+            <button type="button" class="planring" @click="taskFilter='today'; go('tasks')"><span class="ring" :style="'--p:'+circlePct(homeStats.tasksDoneToday,homeStats.tasksDoneToday+homeStats.tasksOpenToday)"><b x-text="fmtPlain(homeStats.tasksDoneToday)+'/'+fmtPlain(homeStats.tasksDoneToday+homeStats.tasksOpenToday)"></b></span><b>مهام</b><span x-text="homeStats.tasksOpenToday?'باقي '+fmtPlain(homeStats.tasksOpenToday):'خلصت مهام النهارده'"></span></button>
+            <button type="button" class="planring" @click="go('growth')"><span class="ring" :style="'--p:'+circlePct(homeStats.habitsDoneToday,homeStats.habitsTotal)"><b x-text="fmtPlain(homeStats.habitsDoneToday)+'/'+fmtPlain(homeStats.habitsTotal)"></b></span><b>عادات</b><span>كامل أو حد أدنى</span></button>
+            <button type="button" class="planring" @click="go('growth')"><span class="ring" :style="'--p:'+(settings.yearPlan.goals.length?goalYearPct(0):0)"><b x-text="settings.yearPlan.goals.length?goalYearPct(0)+'%':'—'"></b></span><b>هدف السنة</b><span x-text="settings.yearPlan.goals[0]||'حط هدفك الأول'"></span></button>
+            <button type="button" class="planring" @click="bumpWellness('water',1)"><span class="ring" :style="'--p:'+circlePct(wellnessToday.water,8)"><b x-text="fmtPlain(wellnessToday.water)+'/٨'"></b></span><b>ماء</b><span>دوس تزود كباية</span></button>
+          </div>
+          <div class="wellgrid">
+            <div class="wellcard"><b>حركة النهارده</b><div class="wellbtns"><template x-for="n in [0,10,20,30]" :key="n"><button type="button" :aria-pressed="wellnessToday.move===n" @click="setWellness('move',n)" x-text="n?fmtPlain(n)+' دقيقة':'لسه'"></button></template></div></div>
+            <div class="wellcard"><b>نوم امبارح</b><div class="wellbtns"><template x-for="n in [5,6,7,8]" :key="n"><button type="button" :aria-pressed="wellnessToday.sleep===n" @click="setWellness('sleep',n)" x-text="fmtPlain(n)+' ساعات'"></button></template></div></div>
+            <div class="wellcard"><b>مزاجك</b><div class="wellbtns"><template x-for="m in ['هادي','تمام','تعبان','مضغوط']" :key="m"><button type="button" :aria-pressed="wellnessToday.mood===m" @click="setWellness('mood',m)" x-text="m"></button></template></div></div>
+          </div>
         </div>
         <!-- v2.7: نظرة هادية — لحد ٣ تنبيهات بس، وبتختفي لو مفيش حاجة -->
         <div class="card" x-show="insights.length" x-cloak aria-label="نظرة هادية">
@@ -3576,20 +3613,20 @@
           </div>
           <div class="list">
             <template x-for="a in accounts" :key="a.id">
-              <div class="item">
+              <div class="item accountrow">
                 <div class="grow"><p class="title" x-text="a.name"></p>
                   <p class="sub" x-text="'افتتاحي ' + money(a.openingMinor||0)"></p></div>
                 <span class="money" x-text="money(acctBalance(a.id))"></span>
                 <span class="pill" :class="reconInfo(a).stale ? 'warn' : 'ok'"
                       x-text="reconInfo(a).state==='never' ? 'لسه ما اتسوّاش' : (reconInfo(a).stale ? ('اتسوّى من ' + fmtPlain(reconInfo(a).days) + ' يوم — الرقم محتاج تأكيد') : ('موثوق ✓ اتسوّى ' + shortDate(reconInfo(a).lastAt)))"></span>
-                <label class="sr-only" :for="'recon-' + a.id" x-text="'رصيدك الفعلي في ' + a.name"></label>
+                <div class="acct-actions"><label class="sr-only" :for="'recon-' + a.id" x-text="'رصيدك الفعلي في ' + a.name"></label>
                 <input :id="'recon-' + a.id" inputmode="decimal" placeholder="رصيدك الفعلي؟"
                        style="max-width:140px" :value="reconInputs[a.id] || ''"
                        @input="setReconInput(a.id, $event.target.value)"
                        @keydown.enter="reconcileAccount(a)">
                 <button class="btn sm tall" @click="reconcileAccount(a)">سوّي</button>
                 <button class="btn sm ghost" @click="editAccount(a)">تعديل</button>
-                <button class="btn sm danger icon rowdel" title="حذف" aria-label="حذف" @click="softDelete('accounts', a)">×</button>
+                <button class="btn sm danger icon rowdel" title="حذف" aria-label="حذف" @click="softDelete('accounts', a)">×</button></div>
               </div>
             </template>
           </div>
@@ -5641,7 +5678,7 @@ const MAX_ICS_BYTES = 5 * 1024 * 1024;
 const MAX_ICS_EVENTS = 2000;
 const MAX_MINOR = 1000000000000;               /* ١٠ مليار جنيه بالقروش — سقف أي مبلغ */
 
-const APP_VERSION = '2.16.0';
+const APP_VERSION = '2.17.0';
 const APP_BUILD = 'v' + APP_VERSION;
 /* ملف الإصدار على GitHub: الفحص بيقراه بس، وما بيبعتش أي بيانات أو معرّفات */
 const UPDATE_MANIFEST_URL =
@@ -10231,6 +10268,7 @@ const optEventStamp = v => {
 /* v2.13: طلبات وأسعار وخطة سنة — محلي في prefs، بلا جداول جديدة */
 const cleanShoppingItems=v=>{const out=[];if(!Array.isArray(v))return out;for(const x of v.slice(-300)){if(!x||typeof x!=='object')continue;const name=String(x.name||'').trim().slice(0,120);if(!name)continue;out.push({id:String(x.id||name).slice(0,80),name,qty:String(x.qty||'').trim().slice(0,40),done:x.done===true,createdAt:optTimestamp(x.createdAt)?x.createdAt:''});}return out;};
 const cleanPriceMemory=v=>{const out=[];if(!Array.isArray(v))return out;for(const x of v.slice(-1000)){if(!x||typeof x!=='object')continue;const product=String(x.product||'').trim().slice(0,120),place=String(x.place||'').trim().slice(0,120),price=Number(x.price);if(!product||!place||!isFinite(price)||price<=0||price>1000000)continue;out.push({id:String(x.id||product+place).slice(0,100),product,place,price:Math.round(price*100)/100,date:isRealISODate(x.date)?x.date:''});}return out;};
+const cleanWellness=v=>{const o=(v&&typeof v==='object'&&!Array.isArray(v))?v:{};const out={};for(const k of Object.keys(o).slice(-90)){if(!/^\d{4}-\d{2}-\d{2}$/.test(k))continue;const d=o[k]||{};out[k]={water:Math.min(20,Math.max(0,Number(d.water)||0)),move:Math.min(600,Math.max(0,Number(d.move)||0)),sleep:Math.min(24,Math.max(0,Number(d.sleep)||0)),mood:['هادي','تمام','تعبان','مضغوط'].includes(d.mood)?d.mood:''};}return out;};
 const cleanYearPlan=v=>{const o=(v&&typeof v==='object'&&!Array.isArray(v))?v:{};return{year:Math.min(2100,Math.max(2020,Number(o.year)||new Date().getFullYear())),goals:Array.isArray(o.goals)?o.goals.slice(0,3).map(x=>String(x||'').trim().slice(0,160)).filter(Boolean):[],keep:String(o.keep||'').slice(0,1000),stop:String(o.stop||'').slice(0,1000)};};
 const parseShoppingText=t=>String(t||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).split(/[,،؛\n]+|\s+و(?=[\u0600-\u06FF0-9])/).map(x=>x.replace(/^(عايز|هات|اشتري|اجيب|جيب|محتاج)\s+/,'').trim()).filter(Boolean).slice(0,50).map(x=>{const m=x.match(/^(\d+(?:\.\d+)?)\s*(كيلو|كجم|جرام|علبة|كيس|زجاجة|لتر)?\s+(.+)$/);return m?{name:m[3].trim(),qty:(m[1]+' '+(m[2]||'')).trim()}:{name:x,qty:''};}).filter(x=>x.name);
 const parseInvoiceLines=t=>String(t||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).split(/\n+/).map(line=>{const m=line.trim().match(/^(.+?)\s+(\d+(?:[.,]\d+)?)\s*(?:جنيه|ج\.م)?$/);return m?{product:m[1].trim(),price:Number(m[2].replace(',','.'))}:null;}).filter(x=>x&&x.product&&x.price>0);
@@ -10306,7 +10344,7 @@ const PREFS_KEYS = ['zakatRate', 'lastBackupAt', 'weekReviewAt', 'digits', 'them
   /* v2.4 تحصيل محلي */ 'reminderTemplates', 'reminderLog', 'personTags',
   /* v2.6 */ 'heroMode',
   /* v2.7 */ 'insightDismissals',
-  /* v2.8 */ 'modules', 'commissions', 'catalog', 'auditLog', 'shoppingItems', 'priceMemory', 'yearPlan', 'business'];
+  /* v2.8 */ 'modules', 'commissions', 'catalog', 'auditLog', 'shoppingItems', 'priceMemory', 'yearPlan', 'business', 'wellness'];
 const cleanSettingsRows = rows => {
   const out = [];
   for (const r of (rows || [])) {
@@ -10389,6 +10427,7 @@ const cleanSettingsRows = rows => {
       v.priceMemory = cleanPriceMemory(v.priceMemory);
       v.yearPlan = cleanYearPlan(v.yearPlan);
       v.business = cleanBusiness(v.business);
+      v.wellness = cleanWellness(v.wellness);
       out.push({ key: 'prefs', value: v });
     } else if (r.key === 'profile' && r.value && typeof r.value === 'object' &&
                typeof r.value.name === 'string') {
@@ -11010,7 +11049,7 @@ function appData() {
       reminderTemplates: cleanReminderTemplates(null), reminderLog: {},
       personTags: {}, heroMode: 'available', insightDismissals: {},
       modules: cleanModules(null), commissions: [], catalog: [],
-      auditLog: [], shoppingItems: [], priceMemory: [], yearPlan: cleanYearPlan(null), business: cleanBusiness(null) },
+      auditLog: [], shoppingItems: [], priceMemory: [], yearPlan: cleanYearPlan(null), business: cleanBusiness(null), wellness: {} },
     taskFilter: 'today', allTaskSource: '', moduleMapOpen: false,
     menuFor: '',
     showTaskForm: false,
@@ -11549,6 +11588,9 @@ function appData() {
     },
 
     goalYearPct(i){ const g=(this.goals||[])[i]; if(!g||!Number(g.target)) return 0; return Math.min(100,Math.round((Number(g.current)||0)/Number(g.target)*100)); },
+    get wellnessToday(){ return (this.settings.wellness&&this.settings.wellness[this.today])||{water:0,move:0,sleep:0,mood:''}; },
+    async setWellness(k,v){ if(!this.settings.wellness)this.settings.wellness={}; const d={...this.wellnessToday}; d[k]=v; this.settings.wellness={...this.settings.wellness,[this.today]:d}; await this.savePrefs(); },
+    async bumpWellness(k,by){ await this.setWellness(k,Math.min(20,(this.wellnessToday[k]||0)+by)); },
     async addYearGoal(){ const t=this.yearGoalText.trim(); if(!t)return; if(this.settings.yearPlan.goals.length>=3){this.flash('٣ أهداف كفاية للسنة');return;} this.settings.yearPlan.goals.push(t); this.yearGoalText=''; await this.savePrefs(); },
     async removeYearGoal(i){ this.settings.yearPlan.goals.splice(i,1); await this.savePrefs(); },
     async brainDump(){ const parts=parseShoppingText(this.brainText); if(!parts.length)return; for(const x of parts){ await db.inbox.put({id:uid(),text:x.name,createdAt:new Date().toISOString(),deletedAt:null}); } this.brainText=''; await this.reload(); this.flash('اتقسمت '+parts.length+' حاجة في الوارد'); },
@@ -11677,6 +11719,7 @@ function appData() {
       this.settings.priceMemory = cleanPriceMemory(this.settings.priceMemory);
       this.settings.yearPlan = cleanYearPlan(this.settings.yearPlan);
       this.settings.business = cleanBusiness(this.settings.business);
+      this.settings.wellness = cleanWellness(this.settings.wellness);
     },
     prefsValue() {
       const r = parseZakatRate(this.settings.zakatRate);
@@ -11738,6 +11781,7 @@ function appData() {
         shoppingItems: cleanShoppingItems(this.settings.shoppingItems),
         priceMemory: cleanPriceMemory(this.settings.priceMemory),
         yearPlan: cleanYearPlan(this.settings.yearPlan),
+        wellness: cleanWellness(this.settings.wellness),
         business: cleanBusiness(this.settings.business)
       };
     },
