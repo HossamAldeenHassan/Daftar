@@ -12,15 +12,15 @@ const sw = readFileSync(join(here, '..', 'sw.js'), 'utf8');
 let passed = 0;
 const t = (name, fn) => { fn(); passed++; console.log('ok -', name); };
 
-t('version files agree on 2.21.0 and apk stays unpublished', () => {
-  assert.equal(version.version, '2.21.0');
-  assert.equal(pkg.version, '2.21.0');
+t('version files agree on 2.22.0 and apk stays unpublished', () => {
+  assert.equal(version.version, '2.22.0');
+  assert.equal(pkg.version, '2.22.0');
   assert.equal(version.apkReady, false);
-  assert.ok(html.includes("const APP_VERSION = '2.21.0';"));
-  assert.ok(sw.includes("life-os-v2.21.0"));
+  assert.ok(html.includes("const APP_VERSION = '2.22.0';"));
+  assert.ok(sw.includes("life-os-v2.22.0"));
   const lock = JSON.parse(readFileSync(join(here, '..', 'package-lock.json'), 'utf8'));
-  assert.equal(lock.version, '2.21.0');
-  assert.equal(lock.packages[''].version, '2.21.0');
+  assert.equal(lock.version, '2.22.0');
+  assert.equal(lock.packages[''].version, '2.22.0');
 });
 t('v2.10 surfaces use theme tokens, no hard-coded light panels', () => {
   for (const sel of ['.qconfirm{', '.alltask{', '.radar{', '.mapcard{'])
@@ -81,7 +81,7 @@ t('v2.12 daftar icon: notebook mark, warm paper manifest, adaptive android', () 
 });
 
 t('life modes switchable anytime without deleting data', () => {
-  for (const x of ['LIFE_MODES','موظف','قاعد في البيت','شغل / بيع','طلبات','setLifeMode','lifeModeSelect','modeShowsWork','مش بيحذف بيانات'])
+  for (const x of ['LIFE_MODES','موظف','البيت','الشغل والبيع','الطلبات','المناسبات','setLifeMode','lifeModeSelect','modeShowsWork','مش بيحذف بيانات'])
     assert.ok(html.includes(x), x);
 });
 t('v2.17 widget previews, forced launcher icon, account wrap, day planner', () => {
@@ -126,9 +126,41 @@ t('v2.18 universal rings, account grid fix, work mobilebar, life wheel, safety p
     'prefillPriceFromInv',
     'supplements'
   ]) assert.ok(html.includes(x), x);
-  const mobileBarStart = html.indexOf('<nav class="mobilebar"');
+  const mobileBarStart = html.indexOf('<nav class="mobilebar dock"');
   const mobileBarEnd = html.indexOf('</nav>', mobileBarStart);
-  assert.ok(html.slice(mobileBarStart, mobileBarEnd).includes('الشغل'), 'mobilebar must include work tab');
+  assert.ok(html.slice(mobileBarStart, mobileBarEnd).includes('activeModeDock'), 'mobilebar must render dynamic mode dock');
+  assert.ok(html.includes("{k:'orders',i:'📦',l:'الطلبات',go:'work'}"), 'work mode dock must route to work tab');
+});
+t('v2.22 ten-mode router, dark tokens, feel engine, voice sheet', () => {
+  for (const x of [
+    '--bg:#0a0c12',
+    '--card:#151821',
+    '--green:#4ade80',
+    '--ink2:#9aa1b2',
+    '--ink3:#6b7280',
+    '--r:24px',
+    'DOCK_SHOW_MODE_BTN',
+    'vbarVisibleFor',
+    'hero-main-num',
+    'bindFeelEngine',
+    'toggleFeel',
+    'wkPointerDown',
+    'wkslide',
+    'id="sh-voice"',
+    'id="sh-switch"',
+    'id="sh-entry"',
+    'id="sh-sos"',
+    'id="sh-buy"',
+    'cleanModeData',
+    'groupShoppingByShop',
+    'sortNeedsByPriority',
+    'medsDueToday',
+    'outingsMonthSummary',
+    'bookFairSummary',
+    'overdueStudyLessons',
+    'legacyTodayTools'
+  ]) assert.ok(html.includes(x), x);
+  assert.ok(!/linear-gradient|radial-gradient/.test(html.slice(0, html.indexOf('</style>'))), 'zero linear/radial gradients in <style>');
 });
 t('v2.19-v2.20 interactive visual redesign: single rising water glass, dotted rings, sleep dial, supps, mode chips, labelled themes, home default', () => {
   for (const x of [
