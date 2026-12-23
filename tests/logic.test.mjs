@@ -67,7 +67,7 @@ vm.runInContext(src + `
   cleanAuditLog, appendAuditLog,
   evalMathExpr, cleanCoupons, couponStatus, hasDangerousKeys,
   cleanPriceHistory, appendPriceHistory, subscriptionRadar,
-  quickConfirmModel, MODULE_MAP, ALL_TASK_SOURCES, collectAllTasks, parseShoppingText, parseInvoiceLines, cleanPriceMemory, cleanBusiness, businessSummary, parseWhatsAppOrder, pricingCalc, walletUsage, splitCapital, cleanLifeWheel, lifeWheelPoints, safetyPlannerCalc, waMeUrl, renderQuickReply, cleanWellness, cleanYearPlan, DEFAULT_BIZ_TEMPLATES, cleanLifeSpace, waterCupAction, weekStripDays, LIFE_MODES };`, ctx);
+  quickConfirmModel, MODULE_MAP, ALL_TASK_SOURCES, collectAllTasks, parseShoppingText, parseInvoiceLines, cleanPriceMemory, cleanBusiness, businessSummary, parseWhatsAppOrder, pricingCalc, walletUsage, splitCapital, cleanLifeWheel, lifeWheelPoints, safetyPlannerCalc, waMeUrl, renderQuickReply, cleanWellness, cleanYearPlan, DEFAULT_BIZ_TEMPLATES, cleanLifeSpace, waterCupAction, weekStripDays, LIFE_MODES, cleanLifeMode, modeModulesFor, modePlaceholder, waterGlassAdd, waterGlassStats, DEFAULT_SUPPLEMENTS, sleepDialArc, dottedRingDash, habitWeekDots };`, ctx);
 const X = ctx.__x;
 
 let passed = 0;
@@ -694,7 +694,7 @@ t('semver parse/compare', () => {
   assert.equal(X.compareSemver('2.2.0', '2.2.0'), 0);
   assert.equal(X.compareSemver('2.2.0', '2.11.0'), -1); /* رقمي مش نصي */
   assert.equal(X.compareSemver('x', '2.2.0'), null);
-  assert.equal(X.APP_VERSION, '2.19.0');
+  assert.equal(X.APP_VERSION, '2.20.0');
 });
 t('cleanUpdateManifest accepts official, rejects tampered', () => {
   const good = { version: '2.3.0', notes: 'جديد',
@@ -1880,7 +1880,7 @@ t('dataHealthCheck: read-only counts, deleted rows ignored', () => {
 });
 t('v2.7 markers present, version bumped, no cloud/serial surface', () => {
   const html = readFileSync(join(here, '..', 'index.html'), 'utf8');
-  assert.equal(X.APP_VERSION, '2.19.0');
+  assert.equal(X.APP_VERSION, '2.20.0');
   assert.ok(html.includes('نظرة هادية'));
   assert.ok(html.includes('quickAction('));
   assert.ok(html.includes('runHealthCheck()'));
@@ -2091,7 +2091,7 @@ t('homeInsights: forgotten 15/30 joins calm card, 7 stays in clients', () => {
 });
 t('v2.8 markers present, manual whatsapp only, no cloud/serial surface', () => {
   const html = readFileSync(join(here, '..', 'index.html'), 'utf8');
-  assert.equal(X.APP_VERSION, '2.19.0');
+  assert.equal(X.APP_VERSION, '2.20.0');
   for (const marker of ['منسي ومحتاج متابعة', 'عرض السعر', 'الربح الحقيقي',
     'محفظة العمولات', 'قائمة أسعارك', 'وحدات دفتر', 'سجل التغييرات',
     'سجل الطلب', 'سجل العميل', 'touchForgotten(', 'setQuoteState(',
@@ -2369,6 +2369,37 @@ t('v2.19 water cups, week strip, life space & separated modes', () => {
   assert.equal(byKey.child.modules.clients, false);
   assert.equal(byKey.seller.work, true);
   assert.equal(byKey.seller.modules.clients, true);
+});
+t('v2.20 rising water glass, sleep dial, dotted rings, habit week dots, supps & home default', () => {
+  assert.equal(X.cleanLifeMode(''), 'home');
+  assert.equal(X.cleanLifeMode(undefined), 'home');
+  assert.equal(X.modeModulesFor('home').clients, false);
+  assert.equal(X.modeModulesFor('child').clients, false);
+  assert.equal(X.modeModulesFor('seller').clients, true);
+  assert.equal(X.waterGlassAdd(0, 1, 8), 1);
+  assert.equal(X.waterGlassAdd(7, 3, 8), 8);
+  assert.equal(X.waterGlassAdd(1, -2, 8), 0);
+  const ws = X.waterGlassStats(3, 8);
+  assert.equal(ws.ml, 750);
+  assert.equal(ws.goalMl, 2000);
+  assert.equal(ws.pct, 38);
+  assert.equal(X.sleepDialArc(0, 4, 10).pct, 0);
+  assert.equal(X.sleepDialArc(4, 4, 10).pct, 0);
+  assert.equal(X.sleepDialArc(10, 4, 10).pct, 100);
+  assert.equal(X.sleepDialArc(7, 4, 10).pct, 50);
+  const dr0 = X.dottedRingDash(0, 32);
+  const dr100 = X.dottedRingDash(100, 32);
+  assert.equal(dr0.dashOffset, dr0.circumference);
+  assert.equal(dr100.dashOffset, 0);
+  const dots = X.habitWeekDots('h1', [{ habitId: 'h1', date: '2026-12-23', kind: 'full' }], '2026-12-23');
+  assert.equal(dots.length, 7);
+  assert.equal(dots.find(d => d.iso === '2026-12-23').state, 'full');
+  const cw = X.cleanWellness({ '2026-12-23': { water: 2, supps: ['vitd', 'invalid', 'mag'] } });
+  assert.deepEqual([...cw['2026-12-23'].supps], ['vitd', 'mag']);
+  assert.equal(cw['2026-12-23'].supplements, true);
+  assert.ok(!X.modePlaceholder('home', 'dump').includes('عميل'));
+  assert.ok(!X.modePlaceholder('child', 'quick').includes('مورد'));
+  assert.ok(X.DEFAULT_SUPPLEMENTS.length === 4);
 });
 
 console.log(`\n${passed} tests passed`);

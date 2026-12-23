@@ -27,7 +27,7 @@
 }catch(e){document.documentElement.dataset.theme='light';document.documentElement.dataset.color='green';document.documentElement.style.colorScheme='light';}})();
 </script>
 <!--
-  دفتر — v2.19.0
+  دفتر — v2.20.0
   ملف واحد، بدون build، بدون اعتماديات وقت التشغيل.
   المكتبات مضمّنة:
     Dexie 4.0.8      https://unpkg.com/dexie@4.0.8/dist/dexie.min.js
@@ -1405,6 +1405,143 @@
   :root[data-mode="employee"] .tabs button:nth-child(2){order:-2}
   :root[data-mode="home"] .tabs button:nth-child(7){order:-2}
 
+  /* v2.20 إعادة تصميم بصرية تفاعلية بالكامل: هيدر مدمج + زجاجة ماء ترتفع + حلقات منقطة + قرص نوم + مكملات + أوضاع بصرية */
+  /* رفع التباين عبر كل السمات الست */
+  :root[data-theme="light"]{--text-2:#334139;--text-3:#49594f}
+  :root[data-color="blue"][data-theme="light"]{--text-2:#2c4152;--text-3:#42596c}
+  :root[data-color="violet"][data-theme="light"]{--text-2:#3e3250;--text-3:#56476b}
+  :root[data-theme="dark"]{--text-2:#dbe6df;--text-3:#b9cabf}
+  :root[data-color="blue"][data-theme="dark"]{--text-2:#d9e8f4;--text-3:#b4cbe0}
+  :root[data-color="violet"][data-theme="dark"]{--text-2:#e7dcf5;--text-3:#c9b8df}
+
+  /* إخفاء العمود الجانبي الضخم على الموبايل عشان لوحة اليوم تظهر فورًا أول الشاشة */
+  @media (max-width:980px){
+    .rail{display:none!important}
+    .topbar{padding:8px 10px!important;margin-bottom:10px!important;border-radius:20px!important;gap:6px!important;flex-wrap:wrap}
+    .topbar .who{gap:8px}
+    .topbar .avatar{width:34px;height:34px;font-size:14px}
+    .topbar .hello{display:none}
+    .topbar .name{font-size:14px}
+    .topbar .tabs{display:none!important}
+    .topbar .topacts{width:auto!important;gap:6px!important;justify-content:flex-end}
+    .topbar .topacts .btn.ghost.search-btn-top,.topbar .topacts .chip.backup-top{display:none!important}
+  }
+  .verbadge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:.02em;background:var(--gold-soft);color:var(--gold-text);border:1px solid var(--gold-2);font-variant-numeric:tabular-nums;line-height:1.2}
+  .modepill{min-height:40px;border-radius:999px;border:1.5px solid var(--gold);background:var(--gold-soft);color:var(--gold-text);font:inherit;font-size:12.5px;font-weight:800;padding:6px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+  .modepill:active{transform:scale(.96)}
+
+  /* شريط أوضاع بصري قابل للضغط */
+  .modechips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 4px;-webkit-overflow-scrolling:touch}
+  .modechips::-webkit-scrollbar{display:none}
+  .modechip{flex:0 0 auto;min-height:44px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:13px;font-weight:700;padding:6px 13px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;transition:transform .16s ease,background .18s ease,border-color .18s ease}
+  .modechip:active{transform:scale(.96)}
+  .modechip[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:var(--on-gold)}
+  .modechip .mcdot{width:9px;height:9px;border-radius:50%;background:var(--mc,var(--gold));flex:0 0 9px}
+  .modechip[aria-pressed="true"] .mcdot{background:var(--on-gold)}
+
+  /* شريط سمات ملصق وواضح بالكلام — صف واحد مرتب حتى على 320px */
+  .themebar,.themebar.themequick{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;align-items:center;gap:5px;padding:5px;border-radius:18px!important;background:var(--surface)!important;border:1.5px solid var(--line)!important;width:100%!important;white-space:normal!important;box-sizing:border-box}
+  .themepill{min-width:0;min-height:44px;border-radius:13px;border:1.5px solid var(--line-2);background:var(--surface-2);color:var(--text);font:inherit;font-size:11.5px;font-weight:700;padding:4px 3px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;transition:transform .15s ease,border-color .15s ease,background .15s ease}
+  .themepill:active{transform:scale(.96)}
+  .themepill i{width:10px;height:10px;border-radius:50%;flex:0 0 10px;display:inline-block;border:1.5px solid var(--surface);box-shadow:0 0 0 1px var(--line)}
+  .themepill[aria-pressed="true"]{border-color:var(--gold);background:var(--gold-soft);color:var(--gold-text)}
+  .themepill.tm-dark{background:var(--hero);color:var(--hero-ink);border-color:var(--hero)}
+  .themepill.tm-light{background:var(--surface-2);color:var(--text);border-color:var(--gold)}
+
+  /* ترتيب صريح للرئيسية عشان يومك + الـ4 حلقات المنقطة يبانوا فوق الطي */
+  .main > section[aria-label="النهاردة"] > .modechips{order:1!important}
+  .main > section[aria-label="النهاردة"] > .themebar{order:2!important}
+  .main > section[aria-label="النهاردة"] > .card.dayplanner{order:3!important}
+  .main > section[aria-label="النهاردة"] > .waterglass-card{order:4!important}
+  .main > section[aria-label="النهاردة"] > .ritualgrid{order:5!important}
+  .main > section[aria-label="النهاردة"] > .braindumpcard{order:6!important}
+  .main > section[aria-label="النهاردة"] > .card.wellcard{order:7!important}
+  .main > section[aria-label="النهاردة"] > .card.homestats{order:8!important}
+  .main > section[aria-label="النهاردة"] > .card[aria-label="نظرة هادية"]{order:9!important}
+  .main > section[aria-label="النهاردة"] > .card.qcap{order:10!important}
+  .main > section[aria-label="النهاردة"] > .two{order:11!important}
+  .main > section[aria-label="النهاردة"] > .card:not(.dayplanner):not(.wellcard):not(.homestats):not(.qcap):not([aria-label="نظرة هادية"]){order:12!important}
+  .main > section[aria-label="النهاردة"] > .sections{order:13!important}
+  .theme-preview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:8px}
+  .theme-prev{border:2px solid var(--line);border-radius:18px;padding:12px;cursor:pointer;font:inherit;text-align:start;background:var(--tp-bg,#f4ecdb);color:var(--tp-fg,#1d2b38);display:flex;flex-direction:column;gap:8px;min-height:86px;transition:transform .16s ease,border-color .16s ease}
+  .theme-prev:active{transform:scale(.97)}
+  .theme-prev[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold-2)}
+  .theme-prev .tp-sw{display:flex;gap:5px}
+  .theme-prev .tp-sw i{width:18px;height:18px;border-radius:50%;display:block}
+  .theme-prev b{font-size:13.5px}
+
+  /* 4 مربعات حلقات منقطة كبيرة */
+  .drings-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:10px}
+  @media (max-width:640px){.drings-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+  .dring-card{border:1.5px solid var(--line);border-radius:22px;padding:12px 8px 10px;background:var(--dr-bg,var(--surface));color:var(--text);cursor:pointer;font:inherit;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:142px;transition:transform .16s ease,border-color .18s ease}
+  .dring-card:hover{border-color:var(--dr-fg,var(--gold));transform:translateY(-2px)}
+  .dring-card:active{transform:scale(.96)}
+  .dring-card .dr-svgwrap{position:relative;width:82px;height:82px;display:grid;place-items:center}
+  .dring-card svg{width:82px;height:82px;display:block;transform:rotate(-90deg)}
+  .dring-card .dr-prog{transition:stroke-dashoffset .55s cubic-bezier(.22,1,.36,1)}
+  .dring-card .dr-val{position:absolute;inset:0;display:grid;place-items:center;font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--text)}
+  .dring-card b{font-size:13.5px;line-height:1.2}
+  .dring-card span{font-size:11.5px;color:var(--text-2);font-weight:600;text-align:center}
+  .dring-card.dr-tasks{--dr-bg:var(--surface);--dr-fg:var(--gold)}
+  .dring-card.dr-habits{--dr-bg:var(--ok-soft);--dr-fg:var(--ok)}
+  .dring-card.dr-goal{--dr-bg:var(--gold-soft);--dr-fg:var(--gold-deco)}
+  .dring-card.dr-mode{--dr-bg:var(--blue-soft);--dr-fg:var(--blue)}
+
+  /* كوباية ماء واحدة كبيرة ترتفع تدريجيًا (+250ml لكل ضغطة) */
+  .waterglass-card{border:1.5px solid var(--line);border-radius:24px;padding:14px;background:var(--surface);display:grid;grid-template-columns:minmax(0,136px) minmax(0,1fr);gap:12px;align-items:center}
+  @media (max-width:360px){
+    .waterglass-card{grid-template-columns:104px minmax(0,1fr);gap:10px;padding:12px}
+    .wglass-btn{width:102px!important;height:132px!important}
+    .wglass-btn svg{width:100px!important;height:128px!important}
+    .wglass-ml{font-size:21px!important}
+  }
+  .wglass-btn{border:0;background:transparent;padding:0;cursor:pointer;display:grid;place-items:center;width:136px;height:168px;transition:transform .16s ease}
+  .wglass-btn:active{transform:scale(.95)}
+  .wglass-btn svg{width:132px;height:164px;display:block}
+  .wglass-liquid{transition:y .55s cubic-bezier(.22,1,.36,1),height .55s cubic-bezier(.22,1,.36,1)}
+  .wglass-wave{animation:wgWave 2.8s ease-in-out infinite}
+  @keyframes wgWave{0%,100%{transform:translateX(0)}50%{transform:translateX(-10px)}}
+  .wglass-info{display:flex;flex-direction:column;gap:8px;min-width:0}
+  .wglass-info h2{margin:0;font-size:var(--fs-lg)}
+  .wglass-ml{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--blue-text);line-height:1.1}
+  .wglass-ml small{font-size:14px;font-weight:700;color:var(--text-2)}
+  .wglass-acts{display:flex;flex-wrap:wrap;gap:8px}
+  @media (max-width:360px){.wglass-acts{justify-content:center}}
+
+  /* قرص النوم ومربعات المكملات */
+  .ritualgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  @media (max-width:600px){.ritualgrid{grid-template-columns:1fr}}
+  .sleepdial-card,.supps-card{border:1.5px solid var(--line);border-radius:22px;padding:14px;background:var(--surface)}
+  .sleepdial-wrap{position:relative;width:190px;height:112px;margin:4px auto 6px;display:grid;place-items:end center}
+  .sleepdial-wrap svg{width:190px;height:112px;display:block}
+  .sleepdial-arc{transition:stroke-dashoffset .45s cubic-bezier(.22,1,.36,1)}
+  .sleepdial-num{position:absolute;bottom:8px;inset-inline:0;text-align:center;line-height:1.1}
+  .sleepdial-num b{font-size:28px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--blue-text)}
+  .sleepdial-num span{display:block;font-size:11.5px;color:var(--text-2);font-weight:700}
+  .supps-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+  .supptile{border:1.5px solid var(--line);background:var(--surface-2);color:var(--text);border-radius:16px;padding:11px 10px;cursor:pointer;font:inherit;display:flex;align-items:center;gap:8px;min-height:54px;text-align:start;transition:transform .15s ease,background .18s ease,border-color .18s ease}
+  .supptile:active{transform:scale(.96)}
+  .supptile .spdot{width:30px;height:30px;border-radius:10px;background:var(--surface);color:var(--sc,var(--gold));border:1.5px solid var(--line);display:grid;place-items:center;flex:0 0 30px;font-weight:900}
+  .supptile[aria-pressed="true"]{border-color:var(--sc,var(--gold));background:var(--gold-soft)}
+  .supptile[aria-pressed="true"] .spdot{background:var(--sc,var(--gold));color:#fff;border-color:var(--sc,var(--gold))}
+  .supptile b{font-size:13px;line-height:1.2}
+
+  /* نقاط الأيام السبعة جوه العادات الصغيرة */
+  .hwdots{display:inline-flex;align-items:center;gap:4px;margin-top:5px}
+  .hwdot{width:20px;height:20px;border-radius:50%;font-size:9.5px;font-weight:800;display:grid;place-items:center;border:1.5px solid var(--line);background:var(--surface-2);color:var(--text-3)}
+  .hwdot.full{background:var(--ok);border-color:var(--ok);color:#fff}
+  .hwdot.minimal{background:var(--gold-soft);border-color:var(--gold);color:var(--gold-text)}
+
+  /* إخفاء الأجندة في الشريط السفلي على الشاشات الضيقة <=375 لأن شريط الأسبوع ظاهر في الرئيسية */
+  @media (max-width:480px){
+    .mobilebar button span{line-height:1.35;padding-bottom:1px;text-overflow:clip!important}
+  }
+  @media (max-width:375px){
+    .mobilebar button.mb-agenda-hide{display:none!important}
+    .mobilebar{overflow-x:visible!important;justify-content:space-between!important;inset-inline:8px!important;padding:6px 4px!important}
+    .mobilebar button{flex:1 1 0!important;min-width:0!important;padding:6px 2px!important;font-size:10.5px!important}
+  }
+  @media (prefers-reduced-motion:reduce){.wglass-liquid,.wglass-wave,.dring-card .dr-prog,.sleepdial-arc,.supptile,.modechip,.themepill,.theme-prev{transition:none;animation:none}}
   /* v2.19 تجربة بصرية تفاعلية: كوبايات ماء + تفريغ سريع + شريط أسبوع + مساحتي + أوضاع مفصولة */
   .themequick{display:inline-flex;align-items:center;gap:5px;padding:3px 6px;border-radius:999px;background:var(--surface-2);border:1.5px solid var(--line);flex:0 0 auto;white-space:nowrap}
   .themedot{width:28px;height:28px;min-width:28px;min-height:28px;border-radius:50%;border:2px solid var(--surface);padding:0;cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 1px var(--line);transition:transform .16s ease,box-shadow .16s ease}
@@ -1640,7 +1777,10 @@
       <div class="avatar" x-text="userInitial"></div>
       <div>
         <div class="hello" x-text="greeting || 'أهلاً'"></div>
-        <div class="name" x-text="userName"></div>
+        <div class="name" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <span x-text="userName"></span>
+          <span class="verbadge" dir="ltr">v2.20.0</span>
+        </div>
       </div>
     </div>
 
@@ -1658,16 +1798,10 @@
 
     <div class="topacts">
       <button class="btn sm primary" x-show="updating" x-cloak @click="applyUpdate()">حدّث</button>
-      <div class="themequick" role="group" aria-label="تبديل السمة والمظهر بسرعة">
-        <button type="button" class="themedot" style="background:#5c7a45" :aria-pressed="settings.colorTheme==='green'" aria-label="سمة أخضر هادئ" title="أخضر هادئ" @click="setColorTheme('green')"></button>
-        <button type="button" class="themedot" style="background:#4f7f9b" :aria-pressed="settings.colorTheme==='blue'" aria-label="سمة أزرق هادئ" title="أزرق هادئ" @click="setColorTheme('blue')"></button>
-        <button type="button" class="themedot" style="background:#7d639b" :aria-pressed="settings.colorTheme==='violet'" aria-label="سمة بنفسجي هادئ" title="بنفسجي هادئ" @click="setColorTheme('violet')"></button>
-        <button type="button" class="modetoggle" :aria-label="themePalette().dark ? 'تحويل للوضع الصباحي الفاتح' : 'تحويل للوضع المسائي الداكن'" :title="themePalette().dark ? 'صباحي فاتح' : 'مسائي داكن'" @click="toggleLightDark()">
-          <svg x-show="themePalette().dark" x-cloak width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-          <svg x-show="!themePalette().dark" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-        </button>
-      </div>
-      <label class="sr-only" for="lifeModeSelect">وضع دفتر</label><select id="lifeModeSelect" aria-label="وضع دفتر" :value="settings.lifeMode" @change="setLifeMode($event.target.value)" style="min-height:44px;border-radius:999px;padding:8px 12px"><template x-for="m in lifeModes" :key="m.key"><option :value="m.key" x-text="m.label"></option></template></select>
+      <button type="button" class="modepill" @click="modePickerOpen=true" :aria-label="'تغيير الوضع الحالي: ' + currentLifeMode.label">
+        <span style="width:8px;height:8px;border-radius:50%;display:inline-block" :style="'background:'+currentLifeMode.color"></span>
+        <span x-text="currentLifeMode.label"></span>
+      </button>
       <button type="button" class="btn sm ghost privacyeye" :aria-pressed="settings.business.privacy.hideNumbers"
               :aria-label="settings.business.privacy.hideNumbers ? 'إظهار الأرقام المالية' : 'إخفاء الأرقام المالية بسرعة'"
               :title="settings.business.privacy.hideNumbers ? 'إظهار الأرقام' : 'إخفاء الأرقام'"
@@ -1675,8 +1809,8 @@
         <svg x-show="!settings.business.privacy.hideNumbers" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
         <svg x-show="settings.business.privacy.hideNumbers" x-cloak width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 3l18 18"/><path d="M10.6 10.6A2.5 2.5 0 0 0 13.4 13.4"/><path d="M6.4 6.6C3.8 8.3 2 12 2 12s3.6 6.5 10 6.5c1.9 0 3.6-.5 5-1.3"/><path d="M9.9 5.7A10 10 0 0 1 12 5.5C18.4 5.5 22 12 22 12a16 16 0 0 1-2.8 3.6"/></svg>
       </button>
-      <button class="btn sm ghost" @click="openPalette()">بحث <span class="muted ltr">⌘K</span></button>
-      <button type="button" class="chip" :class="backupTone" @click="go('backup')"
+      <button class="btn sm ghost search-btn-top" @click="openPalette()">بحث <span class="muted ltr">⌘K</span></button>
+      <button type="button" class="chip backup-top" :class="backupTone" @click="go('backup')"
             x-text="settings.lastBackupAt ? ('نسخة ' + daysAgoLabel(backupDays)) : 'مفيش نسخة'"></button>
       <button type="button" class="btn sm ghost settings-btn" @click="go('backup')" aria-label="الإعدادات">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>
@@ -1748,19 +1882,287 @@
 
       <!-- ============ النهاردة ============ -->
       <section role="tabpanel" aria-label="النهاردة" x-show="tab==='today'" style="display:flex;flex-direction:column;gap:14px">
-        <div class="modebanner" aria-label="الوضع الحالي">
-          <div class="mb-left">
-            <div class="mb-ico" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+        <!-- شريط الأوضاع البصري القابل للضغط -->
+        <div class="modechips" role="group" aria-label="اختيار وضع دفتر">
+          <template x-for="m in lifeModes" :key="'mc-'+m.key">
+            <button type="button" class="modechip" :style="'--mc:'+m.color" :aria-pressed="settings.lifeMode===m.key" @click="setLifeMode(m.key)">
+              <span class="mcdot" aria-hidden="true"></span>
+              <span x-text="m.label"></span>
+            </button>
+          </template>
+        </div>
+
+        <!-- شريط السمات الملصق بوضوح بالكلام -->
+        <div class="themebar themequick" role="group" aria-label="تبديل السمة والمظهر بسرعة">
+          <button type="button" class="themepill" :aria-pressed="settings.colorTheme==='green'" @click="setColorTheme('green')"><i style="background:#5c7a45"></i><span>أخضر</span></button>
+          <button type="button" class="themepill" :aria-pressed="settings.colorTheme==='blue'" @click="setColorTheme('blue')"><i style="background:#4f7f9b"></i><span>أزرق</span></button>
+          <button type="button" class="themepill" :aria-pressed="settings.colorTheme==='violet'" @click="setColorTheme('violet')"><i style="background:#7d639b"></i><span>بنفسجي</span></button>
+          <button type="button" class="themepill" :class="themePalette().dark?'tm-light':'tm-dark'" :aria-label="themePalette().dark ? 'تحويل للوضع الصباحي الفاتح' : 'تحويل للوضع المسائي الداكن'" @click="toggleLightDark()">
+            <svg x-show="themePalette().dark" x-cloak width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2"/></svg>
+            <svg x-show="!themePalette().dark" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+            <span x-text="themePalette().dark ? 'صباحي' : 'مسائي'"></span>
+          </button>
+        </div>
+
+        <div class="card dayplanner" aria-label="يومك في حلقات">
+          <div class="card-head">
+            <h2 x-text="'يومك · ' + currentLifeMode.label"></h2>
+            <button type="button" class="btn sm ghost" x-show="modeShowsLife()" @click="go('life')" x-text="'افتح ' + lifeTabLabel"></button>
+          </div>
+          <div class="weekstrip" role="group" aria-label="أيام الأسبوع">
+            <template x-for="d in weekDays" :key="d.iso">
+              <button type="button" class="wday" :class="d.isToday?'today':''" @click="selectedDay=d.iso; if(moduleOn('agenda')) go('agenda')">
+                <span x-text="d.label"></span>
+                <b x-text="fmtPlain(d.dayNum)"></b>
+                <i :class="d.hasDot?'has':''"></i>
+              </button>
+            </template>
+          </div>
+
+          <!-- 4 حلقات منقطة كبيرة تتعبى من صفر -->
+          <div class="drings-grid">
+            <button type="button" class="dring-card dr-tasks" @click="taskFilter='today'; go('tasks')">
+              <span class="dr-svgwrap">
+                <svg viewBox="0 0 82 82" aria-hidden="true">
+                  <circle cx="41" cy="41" r="32" fill="none" stroke="var(--line)" stroke-width="7" stroke-dasharray="4 6" stroke-linecap="round"/>
+                  <circle class="dr-prog" cx="41" cy="41" r="32" fill="none" stroke="var(--dr-fg)" stroke-width="7" stroke-linecap="round"
+                          :stroke-dasharray="dRing(circlePct(homeStats.tasksDoneToday,homeStats.tasksDoneToday+homeStats.tasksOpenToday)).circumference"
+                          :stroke-dashoffset="dRing(circlePct(homeStats.tasksDoneToday,homeStats.tasksDoneToday+homeStats.tasksOpenToday)).dashOffset"/>
+                </svg>
+                <span class="dr-val" dir="ltr" x-text="fmtPlain(homeStats.tasksDoneToday)+'/'+fmtPlain(homeStats.tasksDoneToday+homeStats.tasksOpenToday)"></span>
+              </span>
+              <b>مهام اليوم</b>
+              <span x-text="homeStats.tasksOpenToday ? ('باقي ' + fmtPlain(homeStats.tasksOpenToday)) : 'مفيش باقي'"></span>
+            </button>
+
+            <button type="button" class="dring-card dr-habits" @click="go('growth')">
+              <span class="dr-svgwrap">
+                <svg viewBox="0 0 82 82" aria-hidden="true">
+                  <circle cx="41" cy="41" r="32" fill="none" stroke="var(--line)" stroke-width="7" stroke-dasharray="4 6" stroke-linecap="round"/>
+                  <circle class="dr-prog" cx="41" cy="41" r="32" fill="none" stroke="var(--dr-fg)" stroke-width="7" stroke-linecap="round"
+                          :stroke-dasharray="dRing(circlePct(homeStats.habitsDoneToday,homeStats.habitsTotal)).circumference"
+                          :stroke-dashoffset="dRing(circlePct(homeStats.habitsDoneToday,homeStats.habitsTotal)).dashOffset"/>
+                </svg>
+                <span class="dr-val" dir="ltr" x-text="fmtPlain(homeStats.habitsDoneToday)+'/'+fmtPlain(homeStats.habitsTotal)"></span>
+              </span>
+              <b>عادات اليوم</b>
+              <span>كامل أو خفيف</span>
+            </button>
+
+            <button type="button" class="dring-card dr-goal" @click="go('growth')">
+              <span class="dr-svgwrap">
+                <svg viewBox="0 0 82 82" aria-hidden="true">
+                  <circle cx="41" cy="41" r="32" fill="none" stroke="var(--line)" stroke-width="7" stroke-dasharray="4 6" stroke-linecap="round"/>
+                  <circle class="dr-prog" cx="41" cy="41" r="32" fill="none" stroke="var(--dr-fg)" stroke-width="7" stroke-linecap="round"
+                          :stroke-dasharray="dRing(settings.yearPlan.goals.length?yearGoalPct(0):0).circumference"
+                          :stroke-dashoffset="dRing(settings.yearPlan.goals.length?yearGoalPct(0):0).dashOffset"/>
+                </svg>
+                <span class="dr-val" dir="ltr" x-text="settings.yearPlan.goals.length ? (fmtPlain(yearGoalPct(0))+'%') : '0%'"></span>
+              </span>
+              <b>هدف السنة</b>
+              <span x-text="settings.yearPlan.goals[0] || 'حط هدفك'"></span>
+            </button>
+
+            <button type="button" class="dring-card dr-mode" x-show="['home','shopping'].includes(settings.lifeMode)" @click="lifeSub='home'; go('life')">
+              <span class="dr-svgwrap">
+                <svg viewBox="0 0 82 82" aria-hidden="true">
+                  <circle cx="41" cy="41" r="32" fill="none" stroke="var(--line)" stroke-width="7" stroke-dasharray="4 6" stroke-linecap="round"/>
+                  <circle class="dr-prog" cx="41" cy="41" r="32" fill="none" stroke="var(--dr-fg)" stroke-width="7" stroke-linecap="round"
+                          :stroke-dasharray="dRing(circlePct(shoppingDoneCount,shoppingTotalCount)).circumference"
+                          :stroke-dashoffset="dRing(circlePct(shoppingDoneCount,shoppingTotalCount)).dashOffset"/>
+                </svg>
+                <span class="dr-val" dir="ltr" x-text="fmtPlain(shoppingDoneCount)+'/'+fmtPlain(shoppingTotalCount)"></span>
+              </span>
+              <b>طلبات البيت</b>
+              <span>اضغط تفتح</span>
+            </button>
+
+            <button type="button" class="dring-card dr-mode" x-show="settings.lifeMode==='outings'" @click="lifeSub='outings'; go('life')">
+              <span class="dr-svgwrap">
+                <svg viewBox="0 0 82 82" aria-hidden="true">
+                  <circle cx="41" cy="41" r="32" fill="none" stroke="var(--line)" stroke-width="7" stroke-dasharray="4 6" stroke-linecap="round"/>
+                  <circle class="dr-prog" cx="41" cy="41" r="32" fill="none" stroke="var(--dr-fg)" stroke-width="7" stroke-linecap="round"
+                          :stroke-dasharray="dRing(circlePct(outingsDoneCount,outingsTotalCount)).circumference"
+                          :stroke-dashoffset="dRing(circlePct(outingsDoneCount,outingsTotalCount)).dashOffset"/>
+                </svg>
+                <span class="dr-val" dir="ltr" x-text="fmtPlain(outingsDoneCount)+'/'+fmtPlain(outingsTotalCount)"></span>
+              </span>
+              <b>الخروجات</b>
+              <span>فسح وتجهيز</span>
+            </button>
+
+            <button type="button" class="dring-card dr-mode" x-show="settings.lifeMode==='child'" @click="lifeSub='child'; go('life')">
+              <span class="dr-svgwrap">
+                <svg viewBox="0 0 82 82" aria-hidden="true">
+                  <circle cx="41" cy="41" r="32" fill="none" stroke="var(--line)" stroke-width="7" stroke-dasharray="4 6" stroke-linecap="round"/>
+                  <circle class="dr-prog" cx="41" cy="41" r="32" fill="none" stroke="var(--dr-fg)" stroke-width="7" stroke-linecap="round"
+                          :stroke-dasharray="dRing(childSavePct).circumference"
+                          :stroke-dashoffset="dRing(childSavePct).dashOffset"/>
+                </svg>
+                <span class="dr-val" dir="ltr" x-text="fmtPlain(childSavePct)+'%'"></span>
+              </span>
+              <b>لبس رمضان</b>
+              <span>تحويشتي</span>
+            </button>
+
+            <button type="button" class="dring-card dr-mode" x-show="['seller','freelancer'].includes(settings.lifeMode)" @click="go('work')">
+              <span class="dr-svgwrap">
+                <svg viewBox="0 0 82 82" aria-hidden="true">
+                  <circle cx="41" cy="41" r="32" fill="none" stroke="var(--line)" stroke-width="7" stroke-dasharray="4 6" stroke-linecap="round"/>
+                  <circle class="dr-prog" cx="41" cy="41" r="32" fill="none" stroke="var(--dr-fg)" stroke-width="7" stroke-linecap="round"
+                          :stroke-dasharray="dRing(circlePct(ordersDoneCount,ordersTotalCount)).circumference"
+                          :stroke-dashoffset="dRing(circlePct(ordersDoneCount,ordersTotalCount)).dashOffset"/>
+                </svg>
+                <span class="dr-val" dir="ltr" x-text="fmtPlain(ordersDoneCount)+'/'+fmtPlain(ordersTotalCount)"></span>
+              </span>
+              <b>طلبات الشغل</b>
+              <span>مكتب الشغل</span>
+            </button>
+
+            <button type="button" class="dring-card dr-mode" x-show="['employee','student','teacher','all'].includes(settings.lifeMode)" @click="go('growth')">
+              <span class="dr-svgwrap">
+                <svg viewBox="0 0 82 82" aria-hidden="true">
+                  <circle cx="41" cy="41" r="32" fill="none" stroke="var(--line)" stroke-width="7" stroke-dasharray="4 6" stroke-linecap="round"/>
+                  <circle class="dr-prog" cx="41" cy="41" r="32" fill="none" stroke="var(--dr-fg)" stroke-width="7" stroke-linecap="round"
+                          :stroke-dasharray="dRing(Math.round(lifeWheelAvg*10)).circumference"
+                          :stroke-dashoffset="dRing(Math.round(lifeWheelAvg*10)).dashOffset"/>
+                </svg>
+                <span class="dr-val" dir="ltr" x-text="fmtPlain(lifeWheelAvg)"></span>
+              </span>
+              <b>عجلة الحياة</b>
+              <span>متوسط التوازن</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- كوباية ماء واحدة كبيرة ترتفع تدريجيًا بالضغط (+250 مل) -->
+        <div class="waterglass-card" aria-label="كوباية الماء اليومية">
+          <button type="button" class="wglass-btn" @click="drinkWater250(1)"
+                  :aria-label="'اضغط الكوباية لإضافة 250 مل ماء. الحالي ' + waterGlass.ml + ' من ' + waterGlass.goalMl + ' مل'">
+            <svg viewBox="0 0 150 190" aria-hidden="true">
+              <defs>
+                <clipPath id="bigWaterGlassClip">
+                  <path d="M24 22 H126 L114 162 Q112 170 104 170 H46 Q38 170 36 162 Z"/>
+                </clipPath>
+                <linearGradient id="waterGradFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#60a5fa"/>
+                  <stop offset="100%" stop-color="#2563eb"/>
+                </linearGradient>
+              </defs>
+              <!-- ظل الكوباية الداخلي -->
+              <path d="M24 22 H126 L114 162 Q112 170 104 170 H46 Q38 170 36 162 Z" fill="var(--surface-2)"/>
+              <!-- الماء اللي بيرتفع تدريجيًا -->
+              <g clip-path="url(#bigWaterGlassClip)">
+                <rect class="wglass-liquid" x="10"
+                      :y="170 - (waterGlass.pct / 100) * 144"
+                      width="130"
+                      :height="(waterGlass.pct / 100) * 144 + 8"
+                      fill="url(#waterGradFill)"/>
+                <g x-show="waterGlass.pct > 0" :transform="'translate(0 ' + (170 - (waterGlass.pct / 100) * 144) + ')'">
+                  <path class="wglass-wave" d="M-20 0 Q15 -8 50 0 T120 0 T190 0 L190 14 L-20 14 Z" fill="#93c5fd" fill-opacity="0.72"/>
+                </g>
+                <!-- علامات الملي داخل الزجاج -->
+                <g stroke="var(--text-3)" stroke-opacity="0.32" stroke-width="1.5" stroke-linecap="round">
+                  <line x1="94" y1="134" x2="112" y2="134"/>
+                  <line x1="94" y1="98" x2="114" y2="98"/>
+                  <line x1="94" y1="62" x2="116" y2="62"/>
+                  <line x1="94" y1="26" x2="118" y2="26"/>
+                </g>
+              </g>
+              <!-- حافة الكوباية الزجاجية ولمعتها -->
+              <path d="M24 22 H126 L114 162 Q112 170 104 170 H46 Q38 170 36 162 Z" fill="none" stroke="var(--blue)" stroke-width="3.5" stroke-linejoin="round"/>
+              <path d="M35 34 L43 150" stroke="#ffffff" stroke-opacity="0.45" stroke-width="4" stroke-linecap="round"/>
+              <ellipse cx="75" cy="22" rx="51" ry="6" fill="none" stroke="var(--blue)" stroke-width="2.5"/>
+            </svg>
+          </button>
+          <div class="wglass-info">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <h2>الماء</h2>
+              <span class="pill ok" dir="ltr" x-text="waterGlass.pct + '%'"></span>
             </div>
-            <div>
-              <b x-text="'وضع: ' + currentLifeMode.label"></b>
-              <span x-text="currentLifeMode.hint"></span>
+            <div class="wglass-ml" dir="ltr">
+              <span x-text="fmtPlain(waterGlass.ml)"></span>
+              <small>/ <span x-text="fmtPlain(waterGlass.goalMl)"></span> ml</small>
+            </div>
+            <div class="wglass-acts">
+              <button type="button" class="btn primary" @click="drinkWater250(1)" :disabled="waterGlass.cups>=8">+ 250 مل</button>
+              <button type="button" class="btn ghost sm" @click="drinkWater250(-1)" x-show="waterGlass.cups>0">- 250</button>
+            </div>
+            <span class="muted" style="font-size:12px" x-text="waterGlass.cups>=8 ? 'وصلت هدف اليوم' : 'اضغط الكوباية أو الزر'"></span>
+          </div>
+        </div>
+
+        <!-- قرص النوم + مربعات المكملات -->
+        <div class="ritualgrid">
+          <div class="sleepdial-card" aria-label="قرص ساعات النوم">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <b style="font-size:var(--fs-md)">قرص النوم</b>
+              <span class="pill" style="background:var(--blue-soft);color:var(--blue-text)" x-text="(settings.yearPlan.bedtime||'23:00') + ' · ' + (settings.yearPlan.wakeTime||'07:00')"></span>
+            </div>
+            <div class="sleepdial-wrap">
+              <svg viewBox="0 0 190 112" aria-hidden="true">
+                <path d="M 21 92 A 74 74 0 0 1 169 92" fill="none" stroke="var(--line)" stroke-width="14" stroke-linecap="round" stroke-dasharray="6 9"/>
+                <path class="sleepdial-arc" d="M 21 92 A 74 74 0 0 1 169 92" fill="none" stroke="var(--blue)" stroke-width="14" stroke-linecap="round"
+                      :stroke-dasharray="sleepDial.arcLen"
+                      :stroke-dashoffset="sleepDial.dashOffset"/>
+              </svg>
+              <div class="sleepdial-num">
+                <b x-text="wellnessToday.sleep ? fmtPlain(wellnessToday.sleep) : '0'"></b>
+                <span>ساعات نوم</span>
+              </div>
+            </div>
+            <div class="wellbtns" style="justify-content:center">
+              <button type="button" @click="bumpSleep(-1)" aria-label="نقص ساعة نوم">−</button>
+              <button type="button" :aria-pressed="wellnessToday.sleep===6" @click="setWellness('sleep',6)">6 س</button>
+              <button type="button" :aria-pressed="wellnessToday.sleep===7" @click="setWellness('sleep',7)">7 س</button>
+              <button type="button" :aria-pressed="wellnessToday.sleep===8" @click="setWellness('sleep',8)">8 س</button>
+              <button type="button" @click="bumpSleep(1)" aria-label="زود ساعة نوم">+</button>
             </div>
           </div>
-          <div class="modebanner-acts">
-            <button type="button" class="btn sm primary" @click="modePickerOpen=true">تغيير الوضع</button>
-            <button type="button" class="btn sm" x-show="modeShowsLife()" @click="go('life')" x-text="'افتح ' + lifeTabLabel"></button>
+
+          <div class="supps-card" aria-label="مربعات المكملات">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <b style="font-size:var(--fs-md)">مكملاتي</b>
+              <span class="pill ok" dir="ltr" x-text="(Array.isArray(wellnessToday.supps)?wellnessToday.supps.length:0) + ' / ' + defaultSupps.length"></span>
+            </div>
+            <div class="supps-grid">
+              <template x-for="s in defaultSupps" :key="s.key">
+                <button type="button" class="supptile" :style="'--sc:'+s.color" :aria-pressed="hasSupp(s.key)" @click="toggleSupp(s.key)">
+                  <span class="spdot" aria-hidden="true" x-text="hasSupp(s.key) ? '✓' : '•'"></span>
+                  <b x-text="s.label"></b>
+                </button>
+              </template>
+            </div>
+            <div class="wellbtns" style="margin-top:10px">
+              <template x-for="n in [0,10,20,30]" :key="'mv-'+n"><button type="button" :aria-pressed="wellnessToday.move===n" @click="setWellness('move',n)" x-text="n?fmtPlain(n)+' د':'لسه'"></button></template>
+            </div>
+          </div>
+        </div>
+
+        <!-- تفريغ سريع واضح في الرئيسية -->
+        <div class="braindumpcard" aria-label="تفريغ سريع للأفكار">
+          <div class="bd-head">
+            <span class="bd-ico" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.7.6 1 1.4 1 2.3h6c0-.9.3-1.7 1-2.3A7 7 0 0 0 12 2z"/></svg>
+            </span>
+            <div>
+              <h2>تفريغ سريع</h2>
+              <p>فضّي دماغك وهنفرزه محليًا</p>
+            </div>
+          </div>
+          <label class="sr-only" for="homeBrainDump">تفريغ سريع</label>
+          <textarea id="homeBrainDump" x-model="brainText" rows="2" :placeholder="modeHintPh('dump')"></textarea>
+          <div class="inline" style="margin-top:8px">
+            <button type="button" class="btn primary" @click="brainDump()">فرّغ للمهام</button>
+            <button type="button" class="btn" x-show="['home','shopping','all','outings'].includes(settings.lifeMode)" @click="brainDumpToShopping()">فرّغ للطلبات</button>
+          </div>
+        </div>
+
+        <!-- ملخص المزاج السريع -->
+        <div class="card wellcard wc-mood" style="padding:12px 14px">
+          <div class="wchead" style="margin-bottom:6px"><span class="wcico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l2.2 6.8H21l-5.5 4 2.1 6.7-5.6-4.1-5.6 4.1 2.1-6.7-5.5-4h6.8z"/></svg></span><b>مزاجك النهاردة</b></div>
+          <div class="wellbtns">
+            <template x-for="m in ['هادي','تمام','تعبان','مضغوط']" :key="m"><button type="button" :aria-pressed="wellnessToday.mood===m" @click="setWellness('mood',m)" x-text="m"></button></template>
           </div>
         </div>
 
@@ -1827,105 +2229,6 @@
           </details>
         </div>
 
-        <div class="card dayplanner" aria-label="يومك في حلقات">
-          <div class="card-head">
-            <h2>يومك</h2>
-            <span class="muted" x-text="(settings.yearPlan.bedtime || settings.yearPlan.wakeTime) ? ('صحيان ' + (settings.yearPlan.wakeTime||'—') + ' · نوم ' + (settings.yearPlan.bedtime||'—')) : 'دوس أي مربع تفتح مكانه'"></span>
-          </div>
-          <div class="weekstrip" role="group" aria-label="أيام الأسبوع">
-            <template x-for="d in weekDays" :key="d.iso">
-              <button type="button" class="wday" :class="d.isToday?'today':''" @click="selectedDay=d.iso; if(moduleOn('agenda')) go('agenda')">
-                <span x-text="d.label"></span>
-                <b x-text="fmtPlain(d.dayNum)"></b>
-                <i :class="d.hasDot?'has':''"></i>
-              </button>
-            </template>
-          </div>
-          <div class="planrings">
-            <button type="button" class="planring pr-tasks" @click="taskFilter='today'; go('tasks')"><span class="ring" :style="'--p:'+circlePct(homeStats.tasksDoneToday,homeStats.tasksDoneToday+homeStats.tasksOpenToday)"><b x-text="fmtPlain(homeStats.tasksDoneToday)+'/'+fmtPlain(homeStats.tasksDoneToday+homeStats.tasksOpenToday)"></b></span><b>مهام اليوم</b><span x-text="homeStats.tasksOpenToday?'باقي '+fmtPlain(homeStats.tasksOpenToday):'تمام النهارده'"></span></button>
-            <button type="button" class="planring pr-habits" @click="go('growth')"><span class="ring" :style="'--p:'+circlePct(homeStats.habitsDoneToday,homeStats.habitsTotal)"><b x-text="fmtPlain(homeStats.habitsDoneToday)+'/'+fmtPlain(homeStats.habitsTotal)"></b></span><b>عادات اليوم</b><span>كامل أو حد أدنى</span></button>
-            <button type="button" class="planring pr-goal" @click="go('growth')"><span class="ring" :style="'--p:'+(settings.yearPlan.goals.length?yearGoalPct(0):0)"><b x-text="settings.yearPlan.goals.length?fmtPlain(yearGoalPct(0))+'%':'—'"></b></span><b>هدف السنة</b><span x-text="settings.yearPlan.goals[0]||'حط هدفك'"></span></button>
-            <button type="button" class="planring pr-water" x-show="['home','shopping'].includes(settings.lifeMode)" @click="lifeSub='home'; go('life')"><span class="ring" :style="'--p:'+circlePct(shoppingDoneCount,shoppingTotalCount)"><b x-text="fmtPlain(shoppingDoneCount)+'/'+fmtPlain(shoppingTotalCount)"></b></span><b>طلبات البيت</b><span>اضغط تفتح</span></button>
-            <button type="button" class="planring pr-water" x-show="settings.lifeMode==='outings'" @click="lifeSub='outings'; go('life')"><span class="ring" :style="'--p:'+circlePct(outingsDoneCount,outingsTotalCount)"><b x-text="fmtPlain(outingsDoneCount)+'/'+fmtPlain(outingsTotalCount)"></b></span><b>الخروجات</b><span>خطط وفسح</span></button>
-            <button type="button" class="planring pr-goal" x-show="settings.lifeMode==='child'" @click="lifeSub='child'; go('life')"><span class="ring" :style="'--p:'+childSavePct"><b x-text="fmtPlain(childSavePct)+'%'"></b></span><b>لبس رمضان</b><span>تحويشتي</span></button>
-            <button type="button" class="planring pr-water" x-show="['seller','freelancer'].includes(settings.lifeMode)" @click="go('work')"><span class="ring" :style="'--p:'+circlePct(ordersDoneCount,ordersTotalCount)"><b x-text="fmtPlain(ordersDoneCount)+'/'+fmtPlain(ordersTotalCount)"></b></span><b>طلبات الشغل</b><span>مكتب الشغل</span></button>
-            <button type="button" class="planring pr-water" x-show="['employee','student','teacher','all'].includes(settings.lifeMode)" @click="go('growth')"><span class="ring" :style="'--p:'+Math.round(lifeWheelAvg*10)"><b x-text="fmtPlain(lifeWheelAvg)"></b></span><b>عجلة الحياة</b><span>متوسط التوازن</span></button>
-          </div>
-
-          <!-- كوبايات الماء التفاعلية -->
-          <div class="watercard" aria-label="كوبايات الماء">
-            <div class="watercard-head">
-              <div class="watercard-title">
-                <span class="wico" aria-hidden="true">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5C12 2.5 5 10.2 5 14.8a7 7 0 0 0 14 0C19 10.2 12 2.5 12 2.5z"/></svg>
-                </span>
-                <span>كوبايات الماء</span>
-              </div>
-              <div class="inline">
-                <span class="pill ok" dir="ltr" x-text="fmtPlain(wellnessToday.water)+' / 8'"></span>
-                <button type="button" class="btn sm primary" @click="bumpWellness('water',1)" x-show="wellnessToday.water<8">+ كباية</button>
-              </div>
-            </div>
-            <div class="watercups" role="group" aria-label="اضغط أي كباية لملئها بالماء">
-              <template x-for="n in [1,2,3,4,5,6,7,8]" :key="'cup-'+n">
-                <button type="button" class="wcup" :class="wellnessToday.water>=n?'filled':''"
-                        :aria-pressed="wellnessToday.water>=n"
-                        :aria-label="'كباية ماء رقم ' + n + (wellnessToday.water>=n?' ممتلئة':' فارغة')"
-                        @click="tapWaterCup(n)">
-                  <svg viewBox="0 0 36 44" aria-hidden="true">
-                    <defs>
-                      <clipPath :id="'wclip-'+n"><path d="M6 6h24l-2.5 32a3 3 0 0 1-3 2.8H11.5a3 3 0 0 1-3-2.8L6 6z"/></clipPath>
-                    </defs>
-                    <g :clip-path="'url(#wclip-'+n+')'">
-                      <rect x="4" y="4" width="28" height="40" fill="var(--surface)"/>
-                      <rect class="wfill" x="4" :y="wellnessToday.water>=n ? 12 : 42" width="28" :height="wellnessToday.water>=n ? 32 : 0" fill="var(--blue)" fill-opacity="0.82"/>
-                      <path x-show="wellnessToday.water>=n" d="M4 13 Q11 10 18 13 T32 13" fill="none" stroke="var(--surface)" stroke-opacity="0.65" stroke-width="1.8"/>
-                    </g>
-                    <path d="M6 6h24l-2.5 32a3 3 0 0 1-3 2.8H11.5a3 3 0 0 1-3-2.8L6 6z" fill="none" :stroke="wellnessToday.water>=n?'var(--blue)':'var(--line)'" stroke-width="2" stroke-linejoin="round"/>
-                  </svg>
-                  <span x-text="fmtPlain(n)"></span>
-                </button>
-              </template>
-            </div>
-          </div>
-
-          <div class="wellgrid">
-            <div class="wellcard wc-move">
-              <div class="wchead"><span class="wcico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 12h-4l-3 7-4-14-3 7H2"/></svg></span><b>حركة النهارده</b></div>
-              <div class="wellbtns"><template x-for="n in [0,10,20,30]" :key="n"><button type="button" :aria-pressed="wellnessToday.move===n" @click="setWellness('move',n)" x-text="n?fmtPlain(n)+' د':'لسه'"></button></template></div>
-            </div>
-            <div class="wellcard wc-sleep">
-              <div class="wchead"><span class="wcico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span><b>نوم امبارح</b></div>
-              <div class="wellbtns"><template x-for="n in [5,6,7,8]" :key="n"><button type="button" :aria-pressed="wellnessToday.sleep===n" @click="setWellness('sleep',n)" x-text="fmtPlain(n)+' س'"></button></template></div>
-            </div>
-            <div class="wellcard wc-mood">
-              <div class="wchead"><span class="wcico" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l2.2 6.8H21l-5.5 4 2.1 6.7-5.6-4.1-5.6 4.1 2.1-6.7-5.5-4h6.8z"/></svg></span><b>مكملات ومزاج</b></div>
-              <div class="wellbtns">
-                <button type="button" :aria-pressed="wellnessToday.supplements===true" @click="setWellness('supplements',!wellnessToday.supplements)" x-text="wellnessToday.supplements?'مكملات ✓':'مكملات'"></button>
-                <template x-for="m in ['هادي','تمام','تعبان','مضغوط']" :key="m"><button type="button" :aria-pressed="wellnessToday.mood===m" @click="setWellness('mood',m)" x-text="m"></button></template>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- تفريغ سريع واضح في الرئيسية -->
-        <div class="braindumpcard" aria-label="تفريغ سريع للأفكار">
-          <div class="bd-head">
-            <span class="bd-ico" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.7.6 1 1.4 1 2.3h6c0-.9.3-1.7 1-2.3A7 7 0 0 0 12 2z"/></svg>
-            </span>
-            <div>
-              <h2>تفريغ سريع — فضّي دماغك</h2>
-              <p>اكتب كل اللي في بالك دفعة واحدة وهنفرزه محليًا من غير AI خارجي.</p>
-            </div>
-          </div>
-          <label class="sr-only" for="homeBrainDump">تفريغ سريع</label>
-          <textarea id="homeBrainDump" x-model="brainText" rows="2" placeholder="مثال: أجيب فينو ولبن، أصلح حنفية المطبخ، أذاكر ساعة…"></textarea>
-          <div class="inline" style="margin-top:8px">
-            <button type="button" class="btn primary" @click="brainDump()">فرّغ للمهام</button>
-            <button type="button" class="btn" @click="brainDumpToShopping()">فرّغ لطلبات البيت</button>
-          </div>
-        </div>
         <!-- v2.7: نظرة هادية — لحد ٣ تنبيهات بس، وبتختفي لو مفيش حاجة -->
         <div class="card" x-show="insights.length" x-cloak aria-label="نظرة هادية">
           <div class="card-head"><h2>نظرة هادية</h2>
@@ -1950,10 +2253,10 @@
 
         <div class="card qcap">
           <div class="card-head"><h2>اكتب بسرعة</h2>
-            <span class="muted">مهمة، مصروف، دخل، مستحق… بكلامك العادي</span></div>
+            <span class="muted">مهمة، مصروف، دخل</span></div>
           <label class="sr-only" for="quickInput">اكتب بسرعة</label>
           <div class="inline">
-            <input id="quickInput" placeholder="اكتب بسرعة… مثال: صرفت ٢٠٠ مواصلات" x-model="quickText"
+            <input id="quickInput" :placeholder="modeHintPh('quick')" x-model="quickText"
                    :aria-invalid="!!errs.capture" aria-describedby="captureErr"
                    @input="clearErr('capture'); quickClientChoice='create'"
                    @keydown.enter.prevent="quickEnter()">
@@ -2301,6 +2604,11 @@
                   <p class="title" style="margin:0;font-weight:600" x-text="h.name"></p>
                   <p class="sub" style="margin:2px 0 0;font-size:var(--fs-xs);color:var(--text-3)"
                      x-text="[h.anchor ? ('بعد ' + h.anchor) : '', h.minimalLabel ? ('الحد الأدنى: ' + h.minimalLabel) : '', habitStreakLabel(h), h.goalId ? goalName(h.goalId) : ''].filter(Boolean).join(' · ')"></p>
+                  <div class="hwdots" role="img" :aria-label="'آخر 7 أيام لعادة ' + h.name">
+                    <template x-for="hd in habitDots(h)" :key="h.id+'-'+hd.iso">
+                      <span class="hwdot" :class="hd.state" :title="hd.iso" x-text="hd.label.slice(0,1)"></span>
+                    </template>
+                  </div>
                 </div>
                 <button class="btn sm" :aria-pressed="habitTodayState(h)==='full'"
                         :aria-label="'عادة ' + h.name + ' كاملة النهاردة'"
@@ -5427,6 +5735,11 @@
                   <p class="title" style="margin:0;font-weight:600" x-text="h.name"></p>
                   <p class="sub" style="margin:2px 0 0;font-size:var(--fs-xs);color:var(--text-3)"
                      x-text="[habitFrozen(h) ? ('مجمّدة لحد ' + shortDate(h.freezeUntil) + ' — السلسلة محفوظة') : habitStreakLabel(h), 'حضرت ' + fmtPlain(habitMonthCount(h)) + ' يوم الشهر ده', h.anchor ? ('بعد ' + h.anchor) : '', h.minimalLabel ? ('الحد الأدنى: ' + h.minimalLabel) : '', h.goalId ? goalName(h.goalId) : ''].filter(Boolean).join(' · ')"></p>
+                  <div class="hwdots" role="img" :aria-label="'آخر 7 أيام لعادة ' + h.name">
+                    <template x-for="hd in habitDots(h)" :key="'g-'+h.id+'-'+hd.iso">
+                      <span class="hwdot" :class="hd.state" :title="hd.iso" x-text="hd.label.slice(0,1)"></span>
+                    </template>
+                  </div>
                 </div>
                 <button class="btn sm" :aria-pressed="habitTodayState(h)==='full'" @click="toggleHabit(h, 'full')">كامل</button>
                 <button class="btn sm" :aria-pressed="habitTodayState(h)==='minimal'" @click="toggleHabit(h, 'minimal')">حد أدنى</button>
@@ -5755,11 +6068,37 @@
                 <option value="latin">1,234 لاتينية</option>
                 <option value="arabic">١٬٢٣٤ عربية</option>
               </select></div>
-            <div><label>سمة اللون</label>
-              <div class="theme-swatches" role="group" aria-label="سمة اللون">
-                <button type="button" class="theme-swatch" :aria-pressed="settings.colorTheme==='green'" @click="setColorTheme('green')"><i style="background:#5c7a45"></i>أخضر هادئ</button>
-                <button type="button" class="theme-swatch" :aria-pressed="settings.colorTheme==='blue'" @click="setColorTheme('blue')"><i style="background:#4f7f9b"></i>أزرق هادئ</button>
-                <button type="button" class="theme-swatch" :aria-pressed="settings.colorTheme==='violet'" @click="setColorTheme('violet')"><i style="background:#7d639b"></i>بنفسجي هادئ</button>
+            <div class="full"><label for="lifeModeSelect">وضع دفتر</label>
+              <div class="inline" style="gap:8px;flex-wrap:wrap;margin-top:4px">
+                <select id="lifeModeSelect" aria-label="وضع دفتر" x-model="settings.lifeMode" @change="setLifeMode($event.target.value)" style="min-height:44px;flex:1 1 180px">
+                  <option value="home">البيت</option>
+                  <option value="seller">شغل / بيع</option>
+                  <option value="outings">خروجات</option>
+                  <option value="child">ركن الطفل</option>
+                  <option value="employee">موظف</option>
+                  <option value="student">طالب</option>
+                  <option value="teacher">معلّم</option>
+                  <option value="freelancer">مستقل</option>
+                  <option value="shopping">طلبات</option>
+                  <option value="all">كل حاجة</option>
+                </select>
+                <button type="button" class="btn primary" @click="modePickerOpen=true">اختار من الكروت</button>
+              </div>
+              <p class="muted" style="margin:4px 0 0">تغيير الوضع مش بيحذف بياناتك — بيبدّل الأقسام الظاهرة بس.</p></div>
+            <div class="full"><label>سمة اللون</label>
+              <div class="theme-swatches theme-preview-grid" role="group" aria-label="سمة اللون">
+                <button type="button" class="theme-swatch theme-prev" style="--tp-bg:#f4ecdb;--tp-fg:#1d2b38" :aria-pressed="settings.colorTheme==='green'" @click="setColorTheme('green')">
+                  <span class="tp-sw"><i style="background:#5c7a45"></i><i style="background:#c97b1e"></i><i style="background:#efe4ce"></i></span>
+                  <b>أخضر هادئ</b>
+                </button>
+                <button type="button" class="theme-swatch theme-prev" style="--tp-bg:#edf3f8;--tp-fg:#172b3a" :aria-pressed="settings.colorTheme==='blue'" @click="setColorTheme('blue')">
+                  <span class="tp-sw"><i style="background:#4f7f9b"></i><i style="background:#2f5e7a"></i><i style="background:#dce8f1"></i></span>
+                  <b>أزرق هادئ</b>
+                </button>
+                <button type="button" class="theme-swatch theme-prev" style="--tp-bg:#f3eef7;--tp-fg:#271c36" :aria-pressed="settings.colorTheme==='violet'" @click="setColorTheme('violet')">
+                  <span class="tp-sw"><i style="background:#7d639b"></i><i style="background:#5d467a"></i><i style="background:#e5dbf0"></i></span>
+                  <b>بنفسجي هادئ</b>
+                </button>
               </div>
               <p class="muted" style="margin:4px 0 0">كل سمة تشتغل صباحي ومسائي، واختيارك بيتحفظ على الجهاز وبيوصل للـwidgets.</p></div>
             <div><label for="themeSelect">المظهر</label>
@@ -5972,7 +6311,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
       <span x-text="lifeTabLabel"></span>
     </button>
-    <button x-show="moduleOn('agenda')" :class="tab==='agenda'?'on':''" :aria-current="tab==='agenda' ? 'page' : null" @click="go('agenda')">
+    <button class="mb-agenda-hide" x-show="moduleOn('agenda')" :class="tab==='agenda'?'on':''" :aria-current="tab==='agenda' ? 'page' : null" @click="go('agenda')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
       <span>الأجندة</span>
     </button>
@@ -6532,7 +6871,7 @@ const MAX_ICS_BYTES = 5 * 1024 * 1024;
 const MAX_ICS_EVENTS = 2000;
 const MAX_MINOR = 1000000000000;               /* ١٠ مليار جنيه بالقروش — سقف أي مبلغ */
 
-const APP_VERSION = '2.19.0';
+const APP_VERSION = '2.20.0';
 const APP_BUILD = 'v' + APP_VERSION;
 /* ملف الإصدار على GitHub: الفحص بيقراه بس، وما بيبعتش أي بيانات أو معرّفات */
 const UPDATE_MANIFEST_URL =
@@ -10884,6 +11223,65 @@ const LIFE_MODES = [
   { key:'all', label:'كل حاجة', hint:'كل الأقسام ظاهرة (شغل وبيت وحياة)', tab:'today', work:true, lifeTab:'حياتي', lifeView:'home', color:'var(--text)', modules:{agenda:true,clients:true,growth:true,commissions:true,catalog:true,reservoir:true,tax:true} }
 ];
 const cleanLifeMode = v => LIFE_MODES.some(m=>m.key===v) ? v : 'home';
+const modeModulesFor = key => {
+  const m = LIFE_MODES.find(x => x.key === cleanLifeMode(key)) || LIFE_MODES[0];
+  return cleanModules(m.modules);
+};
+const modePlaceholder = (mode, kind) => {
+  const m = cleanLifeMode(mode);
+  if (kind === 'dump') {
+    if (m === 'home' || m === 'shopping') return 'اكتب اللي في بالك: فينو، تصليح، لبس…';
+    if (m === 'child') return 'اكتب ألعابك أو حاجات نفسك فيها…';
+    if (m === 'outings') return 'اكتب أماكن أو حاجات تاخدها معاك…';
+    return 'اكتب كل اللي في بالك بسرعة…';
+  }
+  if (m === 'home' || m === 'shopping') return 'صرفت 200 خضار…';
+  if (m === 'child') return 'حوشت 20 أو لعبة…';
+  if (m === 'outings') return 'خروجة أو 150 كافيه…';
+  if (m === 'student') return 'أذاكر أو 30 مواصلات…';
+  return 'صرفت 150 أو مهمة…';
+};
+const WATER_STEP_ML = 250;
+const WATER_GOAL_ML = 2000;
+const waterGlassAdd = (currentCups, deltaCups = 1, maxCups = 8) => {
+  const g = Math.max(1, Math.min(20, Math.round(Number(maxCups) || 8)));
+  const c = Math.max(0, Math.min(g, Math.round(Number(currentCups) || 0)));
+  return Math.max(0, Math.min(g, c + (Number(deltaCups) || 0)));
+};
+const waterGlassStats = (cups, goalCups = 8) => {
+  const g = Math.max(1, Math.min(20, Math.round(Number(goalCups) || 8)));
+  const c = Math.max(0, Math.min(g, Math.round(Number(cups) || 0)));
+  return { cups: c, ml: c * WATER_STEP_ML, goalMl: g * WATER_STEP_ML, pct: Math.round((c / g) * 100) };
+};
+const DEFAULT_SUPPLEMENTS = [
+  { key: 'vitd', label: 'فيتامين د', color: '#c97b1e' },
+  { key: 'omega', label: 'أوميجا 3', color: '#4f7f9b' },
+  { key: 'mag', label: 'ماغنيسيوم', color: '#5c7a45' },
+  { key: 'vitc', label: 'فيتامين سي', color: '#7d639b' }
+];
+const sleepDialArc = (hours, minH = 4, maxH = 10) => {
+  const h = Math.max(minH, Math.min(maxH, Math.round(Number(hours) || 0)));
+  const raw = Number(hours) > 0 ? h : 0;
+  const pct = raw > 0 ? Math.round(((raw - minH) / (maxH - minH)) * 100) : 0;
+  const clamped = Math.max(0, Math.min(100, pct));
+  const arcLen = 232.5; // Math.PI * 74
+  return { hours: raw, pct: clamped, arcLen, dashOffset: Math.round((arcLen * (1 - clamped / 100)) * 10) / 10 };
+};
+const dottedRingDash = (pct, radius = 32) => {
+  const p = Math.max(0, Math.min(100, Number(pct) || 0));
+  const circumference = Math.round(2 * Math.PI * radius * 10) / 10;
+  const dashOffset = Math.round(circumference * (1 - p / 100) * 10) / 10;
+  return { circumference, dashOffset, pct: Math.round(p) };
+};
+const habitWeekDots = (habitId, habitLogs, today) => {
+  const days = weekStripDays(today);
+  const logs = Array.isArray(habitLogs) ? habitLogs : [];
+  return days.map(d => {
+    const log = logs.find(l => l && !l.deletedAt && l.habitId === habitId && l.date === d.iso);
+    const state = log ? (log.kind === 'minimal' ? 'minimal' : 'full') : '';
+    return { iso: d.iso, label: d.label, isToday: d.isToday, state };
+  });
+};
 const MODULE_MAP = [
   { key: 'today', tab: 'today', label: 'النهاردة',
     inside: 'يومك في نظرة واحدة: اكتب بسرعة، أهم مهامك، وفلوسك المتاحة.',
@@ -11167,7 +11565,8 @@ const cleanLifeSpace=v=>{
 /* v2.13–v2.19: طلبات وأسعار وخطة سنة وعافية وعجلة حياة — محلي في prefs، بلا جداول جديدة */
 const cleanShoppingItems=v=>{const out=[];if(!Array.isArray(v))return out;for(const x of v.slice(-300)){if(!x||typeof x!=='object')continue;const name=String(x.name||'').trim().slice(0,120);if(!name)continue;out.push({id:String(x.id||name).slice(0,80),name,qty:String(x.qty||'').trim().slice(0,40),done:x.done===true,createdAt:optTimestamp(x.createdAt)?x.createdAt:''});}return out;};
 const cleanPriceMemory=v=>{const out=[];if(!Array.isArray(v))return out;for(const x of v.slice(-1000)){if(!x||typeof x!=='object')continue;const product=String(x.product||'').trim().slice(0,120),place=String(x.place||'').trim().slice(0,120),price=Number(x.price);if(!product||!place||!isFinite(price)||price<=0||price>1000000)continue;out.push({id:String(x.id||product+place).slice(0,100),product,place,price:Math.round(price*100)/100,date:isRealISODate(x.date)?x.date:''});}return out;};
-const cleanWellness=v=>{const o=(v&&typeof v==='object'&&!Array.isArray(v))?v:{};const out={};for(const k of Object.keys(o).slice(-90)){if(!/^\d{4}-\d{2}-\d{2}$/.test(k))continue;const d=o[k]||{};out[k]={water:Math.min(20,Math.max(0,Number(d.water)||0)),move:Math.min(600,Math.max(0,Number(d.move)||0)),sleep:Math.min(24,Math.max(0,Number(d.sleep)||0)),supplements:d.supplements===true,mood:['هادي','تمام','تعبان','مضغوط'].includes(d.mood)?d.mood:''};}return out;};
+const SUPP_KEYS = DEFAULT_SUPPLEMENTS.map(s=>s.key);
+const cleanWellness=v=>{const o=(v&&typeof v==='object'&&!Array.isArray(v))?v:{};const out={};for(const k of Object.keys(o).slice(-90)){if(!/^\d{4}-\d{2}-\d{2}$/.test(k))continue;const d=o[k]||{};const supps=Array.isArray(d.supps)?[...new Set(d.supps.filter(s=>SUPP_KEYS.includes(s)))].slice(0,8):[];out[k]={water:Math.min(20,Math.max(0,Number(d.water)||0)),move:Math.min(600,Math.max(0,Number(d.move)||0)),sleep:Math.min(24,Math.max(0,Number(d.sleep)||0)),supps,supplements:d.supplements===true||supps.length>0,mood:['هادي','تمام','تعبان','مضغوط'].includes(d.mood)?d.mood:''};}return out;};
 const cleanHHMM=v=>{const s=String(v||'').trim();return /^\d{2}:\d{2}$/.test(s)?s:'';};
 const cleanYearPlan=v=>{const o=(v&&typeof v==='object'&&!Array.isArray(v))?v:{};const goals=Array.isArray(o.goals)?o.goals.slice(0,3).map(x=>String(x||'').trim().slice(0,160)).filter(Boolean):[];const rawP=Array.isArray(o.goalProgress)?o.goalProgress:[];const goalProgress=goals.map((_,i)=>{const n=Number(rawP[i]);return isFinite(n)?Math.min(100,Math.max(0,Math.round(n))):0;});return{year:Math.min(2100,Math.max(2020,Number(o.year)||new Date().getFullYear())),goals,goalProgress,wakeTime:cleanHHMM(o.wakeTime),bedtime:cleanHHMM(o.bedtime),keep:String(o.keep||'').slice(0,1000),stop:String(o.stop||'').slice(0,1000)};};
 const LIFE_WHEEL_PILLARS=[
@@ -12047,13 +12446,13 @@ function appData() {
     personStatement: null, csvImport: null,
     statementClientId: '', invoiceProjectId: '',
     quickClientChoice: 'create',
-    settings: { zakatRate: 2.5, lastBackupAt: '', weekReviewAt: '', digits: 'latin', theme: 'auto', colorTheme: 'green', lifeMode: 'all', uiFont: 15, dayStartedAt: '', lastZakatAt: '', zakatCoveredUntil: '', notify: false, notified: {}, goldGrams: 0, goldPricePerGramMinor: 0, hawlStartDate: '', goldKarat: 24, starterDone: false, jars: [], catStyles: {}, focusSessions: [], focusState: null, currencyLabel: 'ج.م', checklistDismissed: false, updateLastCheckAt: '', updateSnoozeUntil: '', backupRemindSnoozeUntil: '', lastOpenAt: '', returnPending: null, hideOverdueUntil: '', smsRules: {}, dayClose: {}, reservoir: cleanReservoir(null), recon: {},
+    settings: { zakatRate: 2.5, lastBackupAt: '', weekReviewAt: '', digits: 'latin', theme: 'auto', colorTheme: 'green', lifeMode: 'home', uiFont: 15, dayStartedAt: '', lastZakatAt: '', zakatCoveredUntil: '', notify: false, notified: {}, goldGrams: 0, goldPricePerGramMinor: 0, hawlStartDate: '', goldKarat: 24, starterDone: false, jars: [], catStyles: {}, focusSessions: [], focusState: null, currencyLabel: 'ج.م', checklistDismissed: false, updateLastCheckAt: '', updateSnoozeUntil: '', backupRemindSnoozeUntil: '', lastOpenAt: '', returnPending: null, hideOverdueUntil: '', smsRules: {}, dayClose: {}, reservoir: cleanReservoir(null), recon: {},
       zakatMethod: 'pure24', goldPriceSource: '', goldPriceDate: '',
       goldPieces: [], memoryEnabled: false, nuqut: [], documents: [],
       meds: [], coupons: [], taxRateEstimate: 0, reviewDraft: null,
       reminderTemplates: cleanReminderTemplates(null), reminderLog: {},
       personTags: {}, heroMode: 'available', insightDismissals: {},
-      modules: cleanModules(null), commissions: [], catalog: [],
+      modules: modeModulesFor('home'), commissions: [], catalog: [],
       auditLog: [], shoppingItems: [], priceMemory: [], yearPlan: cleanYearPlan(null), business: cleanBusiness(null), wellness: {}, lifeWheel: cleanLifeWheel(null), lifeSpace: cleanLifeSpace(null) },
     modePickerOpen: false, lifeSub: 'home',
     repairDraft: { title: '', area: '', urgent: false },
@@ -12618,6 +13017,23 @@ function appData() {
     async addYearGoal(){ const t=this.yearGoalText.trim(); if(!t)return; if(this.settings.yearPlan.goals.length>=3){this.flash('٣ أهداف كفاية للسنة');return;} this.settings.yearPlan.goals.push(t); if(!this.settings.yearPlan.goalProgress)this.settings.yearPlan.goalProgress=[]; this.settings.yearPlan.goalProgress.push(0); this.yearGoalText=''; await this.savePrefs(); },
     async removeYearGoal(i){ this.settings.yearPlan.goals.splice(i,1); if(Array.isArray(this.settings.yearPlan.goalProgress))this.settings.yearPlan.goalProgress.splice(i,1); await this.savePrefs(); },
     async toggleLightDark(){ const p=this.themePalette(); this.settings.theme=p.dark?'light':'dark'; await this.saveTheme(); },
+    async drinkWater250(deltaCups){ const next=waterGlassAdd(this.wellnessToday.water,deltaCups,8); await this.setWellness('water',next); },
+    get waterGlass(){ return waterGlassStats(this.wellnessToday.water,8); },
+    get defaultSupps(){ return DEFAULT_SUPPLEMENTS; },
+    hasSupp(k){ const arr=Array.isArray(this.wellnessToday.supps)?this.wellnessToday.supps:[]; return arr.includes(k); },
+    async toggleSupp(k){
+      const cur=Array.isArray(this.wellnessToday.supps)?this.wellnessToday.supps.slice():[];
+      const i=cur.indexOf(k); if(i>=0) cur.splice(i,1); else cur.push(k);
+      if(!this.settings.wellness) this.settings.wellness={};
+      const d={...this.wellnessToday,supps:cur,supplements:cur.length>0};
+      this.settings.wellness={...this.settings.wellness,[this.today]:d};
+      await this.savePrefs();
+    },
+    get sleepDial(){ return sleepDialArc(this.wellnessToday.sleep,4,10); },
+    async bumpSleep(delta){ const cur=Number(this.wellnessToday.sleep)||7; await this.setWellness('sleep',Math.max(4,Math.min(10,cur+delta))); },
+    dRing(pct){ return dottedRingDash(pct,32); },
+    habitDots(h){ return habitWeekDots(h&&h.id,this.habitLogs,this.today); },
+    modeHintPh(kind){ return modePlaceholder(this.settings.lifeMode,kind); },
     async tapWaterCup(n){ const next=waterCupAction(this.wellnessToday.water,n,8); await this.setWellness('water',next); },
     get weekDays(){
       const days=weekStripDays(this.today);
@@ -12765,7 +13181,14 @@ function appData() {
       this._lastValidZakatRate = this.settings.zakatRate;
       if (!['auto', 'auto-time', 'light', 'dark'].includes(this.settings.theme)) this.settings.theme = 'auto';
       if (!['green','blue','violet'].includes(this.settings.colorTheme)) this.settings.colorTheme = 'green';
-      this.settings.lifeMode = cleanLifeMode(this.settings.lifeMode); document.documentElement.dataset.mode = this.settings.lifeMode;
+      const rawMode = this.settings.lifeMode;
+      this.settings.lifeMode = cleanLifeMode(rawMode);
+      if (!rawMode && !(this.clients && this.clients.length) && !(this.settings.business && this.settings.business.orders && this.settings.business.orders.length)) {
+        this.settings.modules = modeModulesFor(this.settings.lifeMode);
+      }
+      const modeDef = LIFE_MODES.find(m => m.key === this.settings.lifeMode);
+      if (modeDef && modeDef.lifeView && !this.lifeSub) this.lifeSub = modeDef.lifeView;
+      document.documentElement.dataset.mode = this.settings.lifeMode;
       this.settings.lastZakatAt = this.settings.lastZakatAt || '';
       this.settings.zakatCoveredUntil = this.settings.zakatCoveredUntil || '';
       this.settings.notify = this.settings.notify === true;
@@ -19869,7 +20292,7 @@ function appData() {
       await this.reload();
       // الإعدادات والمسودات والاسم من القاعدة المستوردة، ومفتاح الجهاز بيفضل بتاعنا
       const prefsAfter = await db.settings.get('prefs');
-      this.settings = Object.assign({ zakatRate: 2.5, lastBackupAt: '', weekReviewAt: '', digits: 'latin', theme: 'auto', colorTheme: 'green', lifeMode: 'all', dayStartedAt: '', lastZakatAt: '', zakatCoveredUntil: '', notify: false, notified: {}, goldGrams: 0, goldPricePerGramMinor: 0, hawlStartDate: '', goldKarat: 24, starterDone: false, jars: [], catStyles: {}, focusSessions: [], focusState: null, currencyLabel: 'ج.م', checklistDismissed: false, updateLastCheckAt: '', updateSnoozeUntil: '', backupRemindSnoozeUntil: '', lastOpenAt: '', returnPending: null, hideOverdueUntil: '', smsRules: {}, dayClose: {}, reservoir: cleanReservoir(null), recon: {},
+      this.settings = Object.assign({ zakatRate: 2.5, lastBackupAt: '', weekReviewAt: '', digits: 'latin', theme: 'auto', colorTheme: 'green', lifeMode: 'home', dayStartedAt: '', lastZakatAt: '', zakatCoveredUntil: '', notify: false, notified: {}, goldGrams: 0, goldPricePerGramMinor: 0, hawlStartDate: '', goldKarat: 24, starterDone: false, jars: [], catStyles: {}, focusSessions: [], focusState: null, currencyLabel: 'ج.م', checklistDismissed: false, updateLastCheckAt: '', updateSnoozeUntil: '', backupRemindSnoozeUntil: '', lastOpenAt: '', returnPending: null, hideOverdueUntil: '', smsRules: {}, dayClose: {}, reservoir: cleanReservoir(null), recon: {},
       zakatMethod: 'pure24', goldPriceSource: '', goldPriceDate: '',
       goldPieces: [], memoryEnabled: false, nuqut: [], documents: [],
       meds: [], coupons: [], taxRateEstimate: 0, reviewDraft: null,
