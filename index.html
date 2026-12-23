@@ -23,7 +23,7 @@
 }catch(e){document.documentElement.dataset.theme='light';document.documentElement.style.colorScheme='light';}})();
 </script>
 <!--
-  دفتر — v2.12.0
+  دفتر — v2.13.0
   ملف واحد، بدون build، بدون اعتماديات وقت التشغيل.
   المكتبات مضمّنة:
     Dexie 4.0.8      https://unpkg.com/dexie@4.0.8/dist/dexie.min.js
@@ -1931,7 +1931,7 @@
                 <div class="grow">
                   <p class="title" style="margin:0;font-weight:600" x-text="h.name"></p>
                   <p class="sub" style="margin:2px 0 0;font-size:var(--fs-xs);color:var(--text-3)"
-                     x-text="[h.minimalLabel ? ('الحد الأدنى: ' + h.minimalLabel) : '', habitStreakLabel(h), h.goalId ? goalName(h.goalId) : ''].filter(Boolean).join(' · ')"></p>
+                     x-text="[h.anchor ? ('بعد ' + h.anchor) : '', h.minimalLabel ? ('الحد الأدنى: ' + h.minimalLabel) : '', habitStreakLabel(h), h.goalId ? goalName(h.goalId) : ''].filter(Boolean).join(' · ')"></p>
                 </div>
                 <button class="btn sm" :aria-pressed="habitTodayState(h)==='full'"
                         :aria-label="'عادة ' + h.name + ' كاملة النهاردة'"
@@ -4394,7 +4394,33 @@
             </div>
           </div>
         </div>
-        <div class="card" id="habitsCard">
+        
+        <div class="card" id="yearPlanCard">
+          <div class="card-head"><h2>خطة السنة والطلبات</h2><span class="muted">محلي على جهازك</span></div>
+          <p class="muted">اختار لحد ٣ أهداف للسنة، واكتب Keep / Stop: إيه اللي نفع وتكمله، وإيه اللي استنزفك وتوقفه.</p>
+          <div class="inline"><input x-model="yearGoalText" placeholder="هدف السنة… مثال: أزوّد دخلي" @keydown.enter.prevent="addYearGoal()"><button class="btn primary" @click="addYearGoal()">ضيف هدف</button></div>
+          <template x-for="(g,i) in settings.yearPlan.goals" :key="i"><div class="item"><div class="grow"><p class="title" x-text="(i+1)+'. '+g"></p><div class="ring" :style="'--p:'+goalYearPct(i)"><b x-text="goalYearPct(i)+'%'"></b></div></div><button class="btn sm ghost" @click="removeYearGoal(i)">حذف</button></div></template>
+          <div class="fields"><div><label>Keep — أكمل إيه؟</label><textarea x-model="settings.yearPlan.keep" @change="savePrefs()" placeholder="اللي نفعني السنة دي…"></textarea></div>
+          <div><label>Stop — أوقف إيه؟</label><textarea x-model="settings.yearPlan.stop" @change="savePrefs()" placeholder="اللي استنزفني…"></textarea></div></div>
+          <h3>تفريغ سريع</h3><p class="muted">اكتب أو املِ كل اللي في دماغك، ودفتر يقسمه مهام في الوارد من غير AI خارجي.</p>
+          <div class="inline"><input x-model="brainText" placeholder="مثال: أكلم العميل، أراجع الفاتورة، أذاكر صيني"><button class="btn" @click="brainDump()">نظّم في الوارد</button></div>
+          <h3>قائمة طلبات البيت</h3>
+          <div class="inline"><input x-model="shopText" placeholder="فينو ولانشون وجبنة و٢ كيلو رز" @keydown.enter.prevent="addShopping()"><button type="button" class="btn" x-show="voiceSupported" @click="voiceToShopping()">صوت</button><button class="btn primary" @click="addShopping()">ضيف الطلبات</button></div>
+          <p class="muted">الصوت في الويب بيتحول لنص بخدمة المتصفح؛ في APK استخدم ميكروفون الكيبورد. القائمة نفسها محلية.</p>
+          <template x-for="it in settings.shoppingItems" :key="it.id"><div class="item"><label class="grow"><input type="checkbox" :checked="it.done" @change="toggleShopping(it)"> <span :style="it.done?'text-decoration:line-through':''" x-text="it.name+(it.qty?' — '+it.qty:'')"></span></label><span class="muted" x-text="priceHint(it.name)"></span><button class="btn sm ghost" @click="removeShopping(it)">حذف</button></div></template>
+          <button class="btn sm" x-show="settings.shoppingItems.some(x=>x.done)" @click="clearBought()">امسح اللي اشتريته</button>
+          <h3>ذاكرة الأسعار</h3>
+          <div class="fields"><div><label>المنتج</label><input x-model="priceDraft.product" placeholder="رز"></div><div><label>المكان</label><input x-model="priceDraft.place" placeholder="سوبر ماركت…"></div><div><label>السعر</label><input inputmode="decimal" x-model="priceDraft.price" placeholder="32"></div></div>
+          <button class="btn primary" @click="savePrice()">احفظ السعر</button> <span class="muted" x-text="priceMsg"></span>
+          <template x-for="r in priceSummary()" :key="r.product"><div class="item"><div class="grow"><p class="title" x-text="r.product"></p><p class="sub" x-text="'أرخص: '+r.cheapest.place+' بـ'+r.cheapest.price+' · آخر مرة: '+r.latest.place+' بـ'+r.latest.price+' ('+r.latest.date+')'"></p></div></div></template>
+          <h3>فاتورة</h3><p class="muted">صوّر أو اختر صورة فاتورة. الصورة ما بتتبعتش لأي خدمة؛ لو المتصفح عنده قراءة نص محلية هنحاول، وغير كده اكتب البنود من الصورة سطرًا سطرًا: الاسم ثم السعر. راجع قبل الحفظ.</p>
+          <div class="inline"><input x-model="invoicePlace" placeholder="اسم المحل"><label class="btn">صورة الفاتورة<input type="file" accept="image/*" capture="environment" style="display:none" @change="loadInvoice($event)"></label></div>
+          <img x-show="invoiceImg" :src="invoiceImg" alt="صورة الفاتورة" style="max-width:100%;border-radius:12px;margin:10px 0">
+          <textarea x-model="invoiceText" rows="5" placeholder="رز 32&#10;جبنة 45&#10;فينو 20" style="width:100%"></textarea>
+          <div class="inline"><button class="btn" @click="previewInvoice()">معاينة البنود</button><button class="btn primary" x-show="invoiceRows.length" @click="saveInvoice()">احفظ في ذاكرة الأسعار</button></div>
+          <template x-for="(r,i) in invoiceRows" :key="i"><div class="item"><span class="grow" x-text="r.product"></span><b x-text="r.price"></b></div></template>
+        </div>
+<div class="card" id="habitsCard">
           <div class="card-head"><h2>العادات</h2>
             <button class="btn sm" @click="showHabitForm=!showHabitForm" x-text="showHabitForm ? 'إلغاء' : '+ عادة جديدة'"></button></div>
           <details class="more"><summary>اعرف المزيد</summary><p class="muted" style="margin:0 0 10px">يوم يفوت ما بيهدّش السلسلة لو اللي بعده اتعمل، والحد الأدنى بيتحسب زي الكامل. الهدف الأسبوعي بيظهر «كام من كام» بدل السلسلة. وتقدر تجمّد أي عادة أسبوع (سفر/تعب) من غير ما سلسلتها تتكسر.</p></details>
@@ -4406,7 +4432,7 @@
               <p class="ferr" id="habitErr" x-show="errs.habit" x-text="errs.habit"></p></div>
             <div><label for="habitMinimal">الحد الأدنى</label>
               <input id="habitMinimal" x-model="habitDraft.minimalLabel" placeholder="صفحة واحدة"></div>
-            <div><label for="habitWeekly">التكرار</label>
+            <div><label for="habitAnchor">بعد إيه؟ (مرساة)</label><input id="habitAnchor" x-model="habitDraft.anchor" placeholder="بعد الفطار، بعد الشغل…"></div><div><label for="habitWeekly">التكرار</label>
               <select id="habitWeekly" x-model="habitDraft.weeklyTarget">
                 <option value="">كل يوم</option>
                 <option value="1">يوم في الأسبوع</option>
@@ -4432,7 +4458,7 @@
                 <div class="grow">
                   <p class="title" style="margin:0;font-weight:600" x-text="h.name"></p>
                   <p class="sub" style="margin:2px 0 0;font-size:var(--fs-xs);color:var(--text-3)"
-                     x-text="[habitFrozen(h) ? ('مجمّدة لحد ' + shortDate(h.freezeUntil) + ' — السلسلة محفوظة') : habitStreakLabel(h), 'حضرت ' + fmtPlain(habitMonthCount(h)) + ' يوم الشهر ده', h.minimalLabel ? ('الحد الأدنى: ' + h.minimalLabel) : '', h.goalId ? goalName(h.goalId) : ''].filter(Boolean).join(' · ')"></p>
+                     x-text="[habitFrozen(h) ? ('مجمّدة لحد ' + shortDate(h.freezeUntil) + ' — السلسلة محفوظة') : habitStreakLabel(h), 'حضرت ' + fmtPlain(habitMonthCount(h)) + ' يوم الشهر ده', h.anchor ? ('بعد ' + h.anchor) : '', h.minimalLabel ? ('الحد الأدنى: ' + h.minimalLabel) : '', h.goalId ? goalName(h.goalId) : ''].filter(Boolean).join(' · ')"></p>
                 </div>
                 <button class="btn sm" :aria-pressed="habitTodayState(h)==='full'" @click="toggleHabit(h, 'full')">كامل</button>
                 <button class="btn sm" :aria-pressed="habitTodayState(h)==='minimal'" @click="toggleHabit(h, 'minimal')">حد أدنى</button>
@@ -5475,7 +5501,7 @@ const MAX_ICS_BYTES = 5 * 1024 * 1024;
 const MAX_ICS_EVENTS = 2000;
 const MAX_MINOR = 1000000000000;               /* ١٠ مليار جنيه بالقروش — سقف أي مبلغ */
 
-const APP_VERSION = '2.12.0';
+const APP_VERSION = '2.13.0';
 const APP_BUILD = 'v' + APP_VERSION;
 /* ملف الإصدار على GitHub: الفحص بيقراه بس، وما بيبعتش أي بيانات أو معرّفات */
 const UPDATE_MANIFEST_URL =
@@ -10049,6 +10075,14 @@ const optEventStamp = v => {
   return true;
 };
 
+
+/* v2.13: طلبات وأسعار وخطة سنة — محلي في prefs، بلا جداول جديدة */
+const cleanShoppingItems=v=>{const out=[];if(!Array.isArray(v))return out;for(const x of v.slice(-300)){if(!x||typeof x!=='object')continue;const name=String(x.name||'').trim().slice(0,120);if(!name)continue;out.push({id:String(x.id||name).slice(0,80),name,qty:String(x.qty||'').trim().slice(0,40),done:x.done===true,createdAt:optTimestamp(x.createdAt)?x.createdAt:''});}return out;};
+const cleanPriceMemory=v=>{const out=[];if(!Array.isArray(v))return out;for(const x of v.slice(-1000)){if(!x||typeof x!=='object')continue;const product=String(x.product||'').trim().slice(0,120),place=String(x.place||'').trim().slice(0,120),price=Number(x.price);if(!product||!place||!isFinite(price)||price<=0||price>1000000)continue;out.push({id:String(x.id||product+place).slice(0,100),product,place,price:Math.round(price*100)/100,date:isRealISODate(x.date)?x.date:''});}return out;};
+const cleanYearPlan=v=>{const o=(v&&typeof v==='object'&&!Array.isArray(v))?v:{};return{year:Math.min(2100,Math.max(2020,Number(o.year)||new Date().getFullYear())),goals:Array.isArray(o.goals)?o.goals.slice(0,3).map(x=>String(x||'').trim().slice(0,160)).filter(Boolean):[],keep:String(o.keep||'').slice(0,1000),stop:String(o.stop||'').slice(0,1000)};};
+const parseShoppingText=t=>String(t||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).split(/[,،؛\n]+|\s+و(?=[\u0600-\u06FF0-9])/).map(x=>x.replace(/^(عايز|هات|اشتري|اجيب|جيب|محتاج)\s+/,'').trim()).filter(Boolean).slice(0,50).map(x=>{const m=x.match(/^(\d+(?:\.\d+)?)\s*(كيلو|كجم|جرام|علبة|كيس|زجاجة|لتر)?\s+(.+)$/);return m?{name:m[3].trim(),qty:(m[1]+' '+(m[2]||'')).trim()}:{name:x,qty:''};}).filter(x=>x.name);
+const parseInvoiceLines=t=>String(t||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).split(/\n+/).map(line=>{const m=line.trim().match(/^(.+?)\s+(\d+(?:[.,]\d+)?)\s*(?:جنيه|ج\.م)?$/);return m?{product:m[1].trim(),price:Number(m[2].replace(',','.'))}:null;}).filter(x=>x&&x.product&&x.price>0);
+
 /* تنقية صفوف الإعدادات: مفاتيح معروفة بس، والباقي بيترمي مش بيتراكم.
    prefs بتتفلتر لحقولها المعروفة ونسبة الزكاة بتتطبيع لرقم. */
 const PREFS_KEYS = ['zakatRate', 'lastBackupAt', 'weekReviewAt', 'digits', 'theme', 'uiFont',
@@ -10065,7 +10099,7 @@ const PREFS_KEYS = ['zakatRate', 'lastBackupAt', 'weekReviewAt', 'digits', 'them
   /* v2.4 تحصيل محلي */ 'reminderTemplates', 'reminderLog', 'personTags',
   /* v2.6 */ 'heroMode',
   /* v2.7 */ 'insightDismissals',
-  /* v2.8 */ 'modules', 'commissions', 'catalog', 'auditLog'];
+  /* v2.8 */ 'modules', 'commissions', 'catalog', 'auditLog', 'shoppingItems', 'priceMemory', 'yearPlan'];
 const cleanSettingsRows = rows => {
   const out = [];
   for (const r of (rows || [])) {
@@ -10144,6 +10178,9 @@ const cleanSettingsRows = rows => {
       v.commissions = cleanCommissions(v.commissions);
       v.catalog = cleanCatalog(v.catalog);
       v.auditLog = cleanAuditLog(v.auditLog);
+      v.shoppingItems = cleanShoppingItems(v.shoppingItems);
+      v.priceMemory = cleanPriceMemory(v.priceMemory);
+      v.yearPlan = cleanYearPlan(v.yearPlan);
       out.push({ key: 'prefs', value: v });
     } else if (r.key === 'profile' && r.value && typeof r.value === 'object' &&
                typeof r.value.name === 'string') {
@@ -10701,7 +10738,7 @@ function appData() {
     archivedClients: [], archivedProjects: [], fileMode: false,
     goals: [], learning: [], reviews: [], dailyNotes: [], errs: {}, narrow: false, entriesLimit: 100,
     habits: [], habitLogs: [], showHabitForm: false, editHabitId: '',
-    habitDraft: { name: '', minimalLabel: '', weeklyTarget: '', goalId: '' },
+    habitDraft: { name: '', minimalLabel: '', weeklyTarget: '', goalId: '', anchor: '' },
     budgets: [], gam3eyas: [], reportMonth: '',
     budgetDraft: { category: '', limitText: '' }, editBudgetId: '',
     showGam3eyaForm: false, editGam3eyaId: '',
@@ -10724,6 +10761,7 @@ function appData() {
     statementOpen: false, statementMode: 'statement', reportSheetOpen: false,
     appVersion: APP_VERSION, updateInfo: null, updateState: '', updateMsg: '',
     voiceListening: false,
+    shopText:'', priceDraft:{product:'',place:'',price:''}, priceMsg:'', invoicePlace:'', invoiceText:'', invoiceImg:'', invoiceRows:[], yearGoalText:'', brainText:'',
     /* v2.3 */
     smsText: '', smsReview: null, smsMsg: '', reconInputs: {},
     backupTestMsg: '', reservoirAmount: '', reservoirSalaryText: '',
@@ -10762,7 +10800,7 @@ function appData() {
       reminderTemplates: cleanReminderTemplates(null), reminderLog: {},
       personTags: {}, heroMode: 'available', insightDismissals: {},
       modules: cleanModules(null), commissions: [], catalog: [],
-      auditLog: [] },
+      auditLog: [], shoppingItems: [], priceMemory: [], yearPlan: cleanYearPlan(null) },
     taskFilter: 'today', allTaskSource: '', moduleMapOpen: false,
     menuFor: '',
     showTaskForm: false,
@@ -11292,6 +11330,23 @@ function appData() {
       const btn = wrap && wrap.querySelector ? wrap.querySelector('.iconbtn') : null;
       if (btn) btn.focus();
     },
+
+    goalYearPct(i){ const g=(this.goals||[])[i]; if(!g||!Number(g.target)) return 0; return Math.min(100,Math.round((Number(g.current)||0)/Number(g.target)*100)); },
+    async addYearGoal(){ const t=this.yearGoalText.trim(); if(!t)return; if(this.settings.yearPlan.goals.length>=3){this.flash('٣ أهداف كفاية للسنة');return;} this.settings.yearPlan.goals.push(t); this.yearGoalText=''; await this.savePrefs(); },
+    async removeYearGoal(i){ this.settings.yearPlan.goals.splice(i,1); await this.savePrefs(); },
+    async brainDump(){ const parts=parseShoppingText(this.brainText); if(!parts.length)return; for(const x of parts){ await db.inbox.put({id:uid(),text:x.name,createdAt:new Date().toISOString(),deletedAt:null}); } this.brainText=''; await this.reload(); this.flash('اتقسمت '+parts.length+' حاجة في الوارد'); },
+    async addShopping(){ const parts=parseShoppingText(this.shopText); if(!parts.length)return; for(const x of parts){ if(!this.settings.shoppingItems.some(y=>!y.done&&y.name===x.name)) this.settings.shoppingItems.push({id:uid(),name:x.name,qty:x.qty,done:false,createdAt:new Date().toISOString()}); } this.shopText=''; await this.savePrefs(); this.syncWidget(); },
+    voiceToShopping(){ this.quickText=this.shopText; this.toggleVoice(); const iv=setInterval(()=>{ if(!this.voiceListening){ clearInterval(iv); if(this.quickText){this.shopText=this.quickText; this.quickText='';} } },400); },
+    async toggleShopping(it){ it.done=!it.done; await this.savePrefs(); this.syncWidget(); },
+    async removeShopping(it){ this.settings.shoppingItems=this.settings.shoppingItems.filter(x=>x.id!==it.id); await this.savePrefs(); },
+    async clearBought(){ this.settings.shoppingItems=this.settings.shoppingItems.filter(x=>!x.done); await this.savePrefs(); },
+    priceHint(name){ const rows=this.settings.priceMemory.filter(x=>x.product===name); if(!rows.length)return ''; const cheap=[...rows].sort((a,b)=>a.price-b.price)[0]; const latest=[...rows].sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0]; return 'أرخص '+cheap.price+' عند '+cheap.place+' · آخر '+latest.price; },
+    priceSummary(){ const map={}; for(const r of this.settings.priceMemory){ (map[r.product]=map[r.product]||[]).push(r); } return Object.keys(map).sort().map(product=>{const rows=map[product];return{product,cheapest:[...rows].sort((a,b)=>a.price-b.price)[0],latest:[...rows].sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0]};}); },
+    async savePrice(){ const product=this.priceDraft.product.trim(),place=this.priceDraft.place.trim(),price=Number(String(this.priceDraft.price).replace(',','.')); if(!product||!place||!(price>0)){this.priceMsg='اكتب المنتج والمكان وسعر صحيح';return;} const old=this.settings.priceMemory.filter(x=>x.product===product); const cheap=old.length?Math.min(...old.map(x=>x.price)):null; const latest=old.length?[...old].sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0]:null; this.settings.priceMemory.push({id:uid(),product,place,price,date:this.today}); this.priceMsg=(cheap!=null&&price>cheap)?('خلي بالك: أرخص سعر معروف '+cheap+(latest?' وآخر مرة '+latest.price+' عند '+latest.place:'')):'اتحفظ السعر'; this.priceDraft={product:'',place,price:''}; await this.savePrefs(); },
+    async loadInvoice(ev){ const f=ev.target.files&&ev.target.files[0]; if(!f)return; this.invoiceImg=URL.createObjectURL(f); this.invoiceRows=[]; try{ if('TextDetector' in window){ const bmp=await createImageBitmap(f); const det=new window.TextDetector(); const blocks=await det.detect(bmp); const text=blocks.map(b=>b.rawValue).join('\n'); if(text.trim()){ this.invoiceText=text; this.previewInvoice(); this.flash('اتقرت محليًا — راجع البنود قبل الحفظ'); return; } } }catch(e){} this.flash('القراءة المحلية مش متاحة هنا — اكتب البنود من الصورة وراجعها'); },
+    previewInvoice(){ this.invoiceRows=parseInvoiceLines(this.invoiceText); if(!this.invoiceRows.length)this.flash('مفيش بنود بصيغة الاسم ثم السعر'); },
+    async saveInvoice(){ const place=this.invoicePlace.trim(); if(!place){this.flash('اكتب اسم المحل الأول');return;} if(!this.invoiceRows.length)this.previewInvoice(); for(const r of this.invoiceRows) this.settings.priceMemory.push({id:uid(),product:r.product,place,price:r.price,date:this.today}); const n=this.invoiceRows.length; this.invoiceRows=[]; this.invoiceText=''; await this.savePrefs(); this.flash('اتحفظ '+n+' بند في ذاكرة الأسعار'); },
+    syncWidget(){ try{ const cap=window.Capacitor; const plugin=cap&&cap.Plugins&&cap.Plugins.DaftarWidget; if(!plugin||!plugin.setSummary)return; const tasks=(this.tasks||[]).filter(t=>!t.deletedAt&&t.status!=='تم'&&(!t.dueDate||t.dueDate<=this.today)).slice(0,3).map(t=>t.title); const habits=(this.habits||[]).filter(h=>!h.deletedAt).slice(0,4).map(h=>h.name); const shopping=(this.settings.shoppingItems||[]).filter(x=>!x.done).slice(0,4).map(x=>x.name); const follow=(this.tasks||[]).filter(t=>!t.deletedAt&&t.followUpDate).sort((a,b)=>String(a.followUpDate).localeCompare(String(b.followUpDate))).slice(0,2).map(t=>t.title); plugin.setSummary({title:'دفتر — مسار اليوم',tasks:tasks.join('\n'),habits:habits.join('\n'),shopping:shopping.join('\n'),follow:follow.join('\n'),progress:String(this.homeStats?this.homeStats.habitsDoneToday+'/'+this.homeStats.habitsTotal:'')}); }catch(e){} },
     normalizeSettings() {
       const r = parseZakatRate(this.settings.zakatRate);
       this.settings.zakatRate = (r == null ? 2.5 : r);
@@ -11372,6 +11427,9 @@ function appData() {
       this.settings.commissions = cleanCommissions(this.settings.commissions);
       this.settings.catalog = cleanCatalog(this.settings.catalog);
       this.settings.auditLog = cleanAuditLog(this.settings.auditLog);
+      this.settings.shoppingItems = cleanShoppingItems(this.settings.shoppingItems);
+      this.settings.priceMemory = cleanPriceMemory(this.settings.priceMemory);
+      this.settings.yearPlan = cleanYearPlan(this.settings.yearPlan);
     },
     prefsValue() {
       const r = parseZakatRate(this.settings.zakatRate);
@@ -11427,14 +11485,17 @@ function appData() {
         modules: cleanModules(this.settings.modules),
         commissions: cleanCommissions(this.settings.commissions),
         catalog: cleanCatalog(this.settings.catalog),
-        auditLog: cleanAuditLog(this.settings.auditLog)
+        auditLog: cleanAuditLog(this.settings.auditLog),
+        shoppingItems: cleanShoppingItems(this.settings.shoppingItems),
+        priceMemory: cleanPriceMemory(this.settings.priceMemory),
+        yearPlan: cleanYearPlan(this.settings.yearPlan)
       };
     },
     async savePrefs() {
       const v = this.prefsValue();
       this.settings.zakatRate = v.zakatRate;
       this._lastValidZakatRate = v.zakatRate;
-      try { await db.settings.put({ key: 'prefs', value: v }); return true; }
+      try { await db.settings.put({ key: 'prefs', value: v }); this.syncWidget(); return true; }
       catch (e) { this.flash(MSG.saveFailed); return false; }
     },
     async saveZakatRate() {
@@ -12486,7 +12547,7 @@ function appData() {
           if (row) {
             await db.habits.put(Object.assign({}, plain(row), {
               name, minimalLabel: (this.habitDraft.minimalLabel || '').trim(),
-              weeklyTarget: weekly, goalId: this.habitDraft.goalId || '', updatedAt: now
+              weeklyTarget: weekly, goalId: this.habitDraft.goalId || '', anchor:(this.habitDraft.anchor||'').trim(), updatedAt: now
             }));
           }
           this.cancelHabitEdit();
@@ -12496,7 +12557,7 @@ function appData() {
         }
         await db.habits.put({
           id: uid(), name, minimalLabel: (this.habitDraft.minimalLabel || '').trim(),
-          weeklyTarget: weekly, goalId: this.habitDraft.goalId || '',
+          weeklyTarget: weekly, goalId: this.habitDraft.goalId || '', anchor:(this.habitDraft.anchor||'').trim(),
           createdAt: now, updatedAt: now, deletedAt: null, deviceId: this.deviceId
         });
       } catch (e) { this.flash(MSG.saveFailed); return; }

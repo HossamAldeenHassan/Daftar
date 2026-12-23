@@ -313,6 +313,57 @@ def patch_launcher_icon(res_dir):
           f"(adaptive vector + {ICON_BG} background + monochrome)")
 
 
+# --- Widgets دفتر v2.13.0: مهام/عادات/طلبات/متابعات فقط — ممنوع أي رقم مالي ---
+def patch_widgets(manifest_path, res_dir):
+    root = manifest_path.parent
+    java_dir = root / "java/com/hossam/daftar"
+    java_dir.mkdir(parents=True, exist_ok=True)
+    (java_dir / "DaftarWidgetProvider.java").write_text("""package com.hossam.daftar;
+import android.app.PendingIntent; import android.appwidget.AppWidgetManager; import android.appwidget.AppWidgetProvider;
+import android.content.Context; import android.content.Intent; import android.content.SharedPreferences; import android.widget.RemoteViews;
+public class DaftarWidgetProvider extends AppWidgetProvider {
+  public static void updateAll(Context c){ AppWidgetManager m=AppWidgetManager.getInstance(c); int[] ids=m.getAppWidgetIds(new android.content.ComponentName(c,DaftarWidgetProvider.class)); for(int id:ids) update(c,m,id); }
+  static void update(Context c,AppWidgetManager m,int id){ SharedPreferences p=c.getSharedPreferences("daftar_widget",Context.MODE_PRIVATE); RemoteViews v=new RemoteViews(c.getPackageName(),R.layout.daftar_widget); v.setTextViewText(R.id.widget_title,p.getString("title","دفتر — مسار اليوم")); v.setTextViewText(R.id.widget_body,"مهام:\\n"+p.getString("tasks","افتح دفتر")+"\\n\\nعادات: "+p.getString("habits","")+"\\nطلبات: "+p.getString("shopping","")+"\\nمتابعات: "+p.getString("follow","")); Intent i=new Intent(c,MainActivity.class); PendingIntent pi=PendingIntent.getActivity(c,0,i,PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE); v.setOnClickPendingIntent(R.id.widget_root,pi); m.updateAppWidget(id,v); }
+  public void onUpdate(Context c,AppWidgetManager m,int[] ids){ for(int id:ids) update(c,m,id); }
+}
+""", encoding="utf-8")
+    (java_dir / "DaftarWidgetPlugin.java").write_text("""package com.hossam.daftar;
+import android.content.Context; import android.content.SharedPreferences;
+import com.getcapacitor.Plugin; import com.getcapacitor.PluginCall; import com.getcapacitor.annotation.CapacitorPlugin; import com.getcapacitor.PluginMethod;
+@CapacitorPlugin(name="DaftarWidget") public class DaftarWidgetPlugin extends Plugin {
+  @PluginMethod public void setSummary(PluginCall call){ SharedPreferences.Editor e=getContext().getSharedPreferences("daftar_widget",Context.MODE_PRIVATE).edit(); e.putString("title",call.getString("title","دفتر")); e.putString("tasks",call.getString("tasks","")); e.putString("habits",call.getString("habits","")); e.putString("shopping",call.getString("shopping","")); e.putString("follow",call.getString("follow","")); e.apply(); DaftarWidgetProvider.updateAll(getContext()); call.resolve(); }
+}
+""", encoding="utf-8")
+    layout=res_dir/"layout"; layout.mkdir(parents=True,exist_ok=True)
+    (layout/"daftar_widget.xml").write_text("""<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="14dp" android:background="#F4ECDB">
+<TextView android:id="@+id/widget_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="دفتر — مسار اليوم" android:textColor="#1D2B38" android:textSize="17sp" android:textStyle="bold"/>
+<TextView android:id="@+id/widget_body" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="افتح دفتر" android:textColor="#47603A" android:textSize="14sp"/>
+</LinearLayout>
+""",encoding="utf-8")
+    xml=res_dir/"xml"; xml.mkdir(parents=True,exist_ok=True)
+    for name,w,h in [("daftar_widget_2x2",110,110),("daftar_widget_4x2",250,110),("daftar_widget_4x3",250,180)]:
+        (xml/f"{name}.xml").write_text(f"""<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" android:minWidth="{w}dp" android:minHeight="{h}dp" android:targetCellWidth="{2 if w==110 else 4}" android:targetCellHeight="{2 if h==110 else 3}" android:updatePeriodMillis="1800000" android:initialLayout="@layout/daftar_widget" android:resizeMode="horizontal|vertical" android:widgetCategory="home_screen"/>
+""",encoding="utf-8")
+    mtext=manifest_path.read_text(encoding="utf-8")
+    if "DaftarWidgetProvider" not in mtext:
+        receivers="".join([f'<receiver android:name=".DaftarWidgetProvider" android:exported="true" android:label="دفتر {label}"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/{name}"/></receiver>' for name,label in [("daftar_widget_2x2","2×2"),("daftar_widget_4x2","4×2"),("daftar_widget_4x3","4×3")]])
+        # Android requires unique receiver class per provider; use subclasses generated below instead
+        receivers=""
+        for cls,name,label in [("DaftarWidget2x2","daftar_widget_2x2","2×2"),("DaftarWidget4x2","daftar_widget_4x2","4×2"),("DaftarWidget4x3","daftar_widget_4x3","4×3")]:
+            (java_dir/f"{cls}.java").write_text(f"package com.hossam.daftar;\npublic class {cls} extends DaftarWidgetProvider {{}}\n",encoding="utf-8")
+            receivers+=f'<receiver android:name=".{cls}" android:exported="true" android:label="دفتر {label}"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/{name}"/></receiver>'
+        mtext=mtext.replace("</application>",receivers+"</application>")
+        manifest_path.write_text(mtext,encoding="utf-8")
+    main=java_dir/"MainActivity.java"
+    if main.is_file():
+        mt=main.read_text(encoding="utf-8")
+        if "DaftarWidgetPlugin" not in mt:
+            mt=mt.replace("super.onCreate(savedInstanceState);","registerPlugin(DaftarWidgetPlugin.class);\n        super.onCreate(savedInstanceState);")
+            main.write_text(mt,encoding="utf-8")
+    print("patch-android: Daftar widgets 2x2/4x2/4x3 installed (no money data)")
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--version-code", required=True, type=int)
@@ -363,6 +414,7 @@ def main():
     res_dir = (Path(args.res) if args.res
                else Path(args.manifest).parent / "res")
     patch_launcher_icon(res_dir)
+    patch_widgets(Path(args.manifest), res_dir)
     print(f"patch-android: {path} patched "
           f"(versionCode={args.version_code}, versionName={args.version_name}, "
           f"signing={'release' if args.signing else 'none/debug'})")
