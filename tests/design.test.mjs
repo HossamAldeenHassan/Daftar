@@ -12,15 +12,15 @@ const sw = readFileSync(join(here, '..', 'sw.js'), 'utf8');
 let passed = 0;
 const t = (name, fn) => { fn(); passed++; console.log('ok -', name); };
 
-t('version files agree on 2.18.0 and apk stays unpublished', () => {
-  assert.equal(version.version, '2.18.0');
-  assert.equal(pkg.version, '2.18.0');
+t('version files agree on 2.19.0 and apk stays unpublished', () => {
+  assert.equal(version.version, '2.19.0');
+  assert.equal(pkg.version, '2.19.0');
   assert.equal(version.apkReady, false);
-  assert.ok(html.includes("const APP_VERSION = '2.18.0';"));
-  assert.ok(sw.includes("life-os-v2.18.0"));
+  assert.ok(html.includes("const APP_VERSION = '2.19.0';"));
+  assert.ok(sw.includes("life-os-v2.19.0"));
   const lock = JSON.parse(readFileSync(join(here, '..', 'package-lock.json'), 'utf8'));
-  assert.equal(lock.version, '2.18.0');
-  assert.equal(lock.packages[''].version, '2.18.0');
+  assert.equal(lock.version, '2.19.0');
+  assert.equal(lock.packages[''].version, '2.19.0');
 });
 t('v2.10 surfaces use theme tokens, no hard-coded light panels', () => {
   for (const sel of ['.qconfirm{', '.alltask{', '.radar{', '.mapcard{'])
@@ -129,5 +129,26 @@ t('v2.18 universal rings, account grid fix, work mobilebar, life wheel, safety p
   const mobileBarStart = html.indexOf('<nav class="mobilebar"');
   const mobileBarEnd = html.indexOf('</nav>', mobileBarStart);
   assert.ok(html.slice(mobileBarStart, mobileBarEnd).includes('الشغل'), 'mobilebar must include work tab');
+});
+t('v2.19 interactive water cups, visible themequick, brain dump, week strip, separated life modes', () => {
+  for (const x of [
+    'themequick',
+    'toggleLightDark',
+    'watercups',
+    'tapWaterCup',
+    'braindumpcard',
+    'brainDumpToShopping',
+    'weekstrip',
+    'modePickerOpen',
+    'sec-life',
+    'تصليحات وصيانة البيت',
+    'احتياجات الأولاد والأهل',
+    'ملابس محتاجين نشتريها',
+    'أماكن وخروجات',
+    'تجهيزات الخروجة',
+    'تحويشة لبس رمضان والعيد',
+    'ألعابي وهواياتي النهارده',
+    'x-show="moduleOn(\'clients\')"'
+  ]) assert.ok(html.includes(x), x);
 });
 console.log(`\n${passed} design tests passed`);

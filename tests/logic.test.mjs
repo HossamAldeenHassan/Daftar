@@ -67,7 +67,7 @@ vm.runInContext(src + `
   cleanAuditLog, appendAuditLog,
   evalMathExpr, cleanCoupons, couponStatus, hasDangerousKeys,
   cleanPriceHistory, appendPriceHistory, subscriptionRadar,
-  quickConfirmModel, MODULE_MAP, ALL_TASK_SOURCES, collectAllTasks, parseShoppingText, parseInvoiceLines, cleanPriceMemory, cleanBusiness, businessSummary, parseWhatsAppOrder, pricingCalc, walletUsage, splitCapital, cleanLifeWheel, lifeWheelPoints, safetyPlannerCalc, waMeUrl, renderQuickReply, cleanWellness, cleanYearPlan, DEFAULT_BIZ_TEMPLATES };`, ctx);
+  quickConfirmModel, MODULE_MAP, ALL_TASK_SOURCES, collectAllTasks, parseShoppingText, parseInvoiceLines, cleanPriceMemory, cleanBusiness, businessSummary, parseWhatsAppOrder, pricingCalc, walletUsage, splitCapital, cleanLifeWheel, lifeWheelPoints, safetyPlannerCalc, waMeUrl, renderQuickReply, cleanWellness, cleanYearPlan, DEFAULT_BIZ_TEMPLATES, cleanLifeSpace, waterCupAction, weekStripDays, LIFE_MODES };`, ctx);
 const X = ctx.__x;
 
 let passed = 0;
@@ -694,7 +694,7 @@ t('semver parse/compare', () => {
   assert.equal(X.compareSemver('2.2.0', '2.2.0'), 0);
   assert.equal(X.compareSemver('2.2.0', '2.11.0'), -1); /* رقمي مش نصي */
   assert.equal(X.compareSemver('x', '2.2.0'), null);
-  assert.equal(X.APP_VERSION, '2.18.0');
+  assert.equal(X.APP_VERSION, '2.19.0');
 });
 t('cleanUpdateManifest accepts official, rejects tampered', () => {
   const good = { version: '2.3.0', notes: 'جديد',
@@ -1880,7 +1880,7 @@ t('dataHealthCheck: read-only counts, deleted rows ignored', () => {
 });
 t('v2.7 markers present, version bumped, no cloud/serial surface', () => {
   const html = readFileSync(join(here, '..', 'index.html'), 'utf8');
-  assert.equal(X.APP_VERSION, '2.18.0');
+  assert.equal(X.APP_VERSION, '2.19.0');
   assert.ok(html.includes('نظرة هادية'));
   assert.ok(html.includes('quickAction('));
   assert.ok(html.includes('runHealthCheck()'));
@@ -2091,7 +2091,7 @@ t('homeInsights: forgotten 15/30 joins calm card, 7 stays in clients', () => {
 });
 t('v2.8 markers present, manual whatsapp only, no cloud/serial surface', () => {
   const html = readFileSync(join(here, '..', 'index.html'), 'utf8');
-  assert.equal(X.APP_VERSION, '2.18.0');
+  assert.equal(X.APP_VERSION, '2.19.0');
   for (const marker of ['منسي ومحتاج متابعة', 'عرض السعر', 'الربح الحقيقي',
     'محفظة العمولات', 'قائمة أسعارك', 'وحدات دفتر', 'سجل التغييرات',
     'سجل الطلب', 'سجل العميل', 'touchForgotten(', 'setQuoteState(',
@@ -2343,6 +2343,32 @@ t('v2.18 quick reply templates, wa.me normalization, pricing discount/commission
   assert.equal(s.couriers[0].smallSample, true);
   assert.ok(s.couriers[0].areasSummary.includes('الجيزة(1)'));
   assert.equal(s.campaigns[0].realizedProfit, 120);
+});
+t('v2.19 water cups, week strip, life space & separated modes', () => {
+  assert.equal(X.waterCupAction(0, 3, 8), 3);
+  assert.equal(X.waterCupAction(3, 3, 8), 2);
+  assert.equal(X.waterCupAction(5, 2, 8), 2);
+  assert.equal(X.waterCupAction(0, 99, 8), 8);
+  const wd = X.weekStripDays('2026-12-23');
+  assert.equal(wd.length, 7);
+  assert.equal(wd[0].label, 'س');
+  assert.ok(wd.some(d => d.iso === '2026-12-23' && d.isToday));
+  const ls = X.cleanLifeSpace({
+    repairs: [{ title: 'حنفية المطبخ', area: 'مطبخ', urgent: true }],
+    child: { savingTarget: 500, savingCurrent: 150, allowanceBalance: 40, games: [{ title: 'كورة' }] }
+  });
+  assert.equal(ls.repairs[0].urgent, true);
+  assert.equal(ls.child.savingGoalName, 'لبس رمضان والعيد');
+  assert.equal(ls.child.savingCurrent, 150);
+  const byKey = Object.fromEntries(X.LIFE_MODES.map(m => [m.key, m]));
+  assert.equal(byKey.home.work, false);
+  assert.equal(byKey.home.modules.clients, false);
+  assert.equal(byKey.outings.work, false);
+  assert.equal(byKey.outings.modules.clients, false);
+  assert.equal(byKey.child.work, false);
+  assert.equal(byKey.child.modules.clients, false);
+  assert.equal(byKey.seller.work, true);
+  assert.equal(byKey.seller.modules.clients, true);
 });
 
 console.log(`\n${passed} tests passed`);
