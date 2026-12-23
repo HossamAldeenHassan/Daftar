@@ -12,15 +12,15 @@ const sw = readFileSync(join(here, '..', 'sw.js'), 'utf8');
 let passed = 0;
 const t = (name, fn) => { fn(); passed++; console.log('ok -', name); };
 
-t('version files agree on 2.20.0 and apk stays unpublished', () => {
-  assert.equal(version.version, '2.20.0');
-  assert.equal(pkg.version, '2.20.0');
+t('version files agree on 2.21.0 and apk stays unpublished', () => {
+  assert.equal(version.version, '2.21.0');
+  assert.equal(pkg.version, '2.21.0');
   assert.equal(version.apkReady, false);
-  assert.ok(html.includes("const APP_VERSION = '2.20.0';"));
-  assert.ok(sw.includes("life-os-v2.20.0"));
+  assert.ok(html.includes("const APP_VERSION = '2.21.0';"));
+  assert.ok(sw.includes("life-os-v2.21.0"));
   const lock = JSON.parse(readFileSync(join(here, '..', 'package-lock.json'), 'utf8'));
-  assert.equal(lock.version, '2.20.0');
-  assert.equal(lock.packages[''].version, '2.20.0');
+  assert.equal(lock.version, '2.21.0');
+  assert.equal(lock.packages[''].version, '2.21.0');
 });
 t('v2.10 surfaces use theme tokens, no hard-coded light panels', () => {
   for (const sel of ['.qconfirm{', '.alltask{', '.radar{', '.mapcard{'])
@@ -168,5 +168,12 @@ t('v2.19-v2.20 interactive visual redesign: single rising water glass, dotted ri
   ]) assert.ok(html.includes(x), x);
   assert.ok(!html.includes('<div class="watercups"'), 'must replace 8 cups grid with single rising glass');
   assert.ok(html.includes("lifeMode: 'home'"), 'default lifeMode must be home');
+});
+t('v2.21 user-review fixes', () => {
+  assert.ok(html.includes("goals: 'growth'"), 'goals hash maps to growth tab');
+  assert.ok(html.includes('aria-label="الإعدادات والنسخة الاحتياطية"'), 'mobile settings access');
+  assert.ok(html.includes("it.sourceKey !== 'tasks'"), 'tasks not duplicated in all-tasks');
+  assert.ok(html.includes('@click="editTask(t)">تعديل</button>'), 'visible task edit');
+  assert.ok(html.includes('تقدم الهدف') && html.includes('تقدم تحصيل المشروع'), 'goal/project rings');
 });
 console.log(`\n${passed} design tests passed`);
