@@ -5,6 +5,12 @@
 - صلاحيات الإشعارات المحلية في AndroidManifest.xml
   (POST_NOTIFICATIONS + SCHEDULE_EXACT_ALARM) — بتتضاف مرة واحدة
   بس، وإعادة التشغيل ما بتكررهاش.
+- أيقونة «دفتر» (v2.12.0): adaptive icon بـvector foreground
+  (دفتر ورقي وكعب زيتوني ومسار نقاط) على خلفية ورقية #F4ECDB
+  + نسخة monochrome لثيم أندرويد 13، بدل أيقونة Capacitor
+  الافتراضية. وأيقونات ما قبل adaptive وشاشة البداية بتتولد
+  PNG من scripts/generate-icons.py لو Pillow موجودة (موجودة
+  في الـworkflow) — تحذير بصوت عالي لو مش موجودة.
 - لو --signing: بيضيف signingConfigs.release بيقرأ من متغيرات بيئة
   (KEYSTORE_PATH, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD) —
   كلمات السر ما بتتكتبش في الملف أبدًا، وبيوصّلها بـbuildTypes.release.
@@ -14,6 +20,7 @@
   python3 scripts/patch-android.py --version-code 42 --version-name 2.2.0 [--signing]
 """
 import argparse
+import math
 import re
 import sys
 from pathlib import Path
@@ -80,6 +87,232 @@ def patch_manifest(mpath):
           f"(added {', '.join(missing)})")
 
 
+# --- أيقونة «دفتر» v2.12.0 -------------------------------------------
+# هندسة العلامة بإحداثيات وحدة (0..1) — مطابقة scripts/generate-icons.py،
+# عدّل الاتنين مع بعض. الـforeground vector على viewport 108 والعلامة
+# مرسومة بمقياس 84 وإزاحة 12 عشان تفضل جوه منطقة أمان الـadaptive
+# icon (الوسط 72) مهما كان شكل قص اللانشر.
+ICON_BG = "#F4ECDB"        # خلفية ورقية دافئة
+_ICON_BOOK = (0.235, 0.175, 0.765, 0.825)
+_ICON_BOOK_R = 0.055
+_ICON_SPINE_X = 0.655
+_ICON_STATIONS = [(0.345, 0.315), (0.545, 0.445),
+                  (0.345, 0.575), (0.545, 0.705)]
+_ICON_COLORS = {"page": "#FFFAF0", "ink": "#1D2B38", "olive": "#47603A",
+                "olive_soft": "#E9EFDC", "amber": "#C97B1E",
+                "gold": "#F0C97E", "rule": "#E3D5B8"}
+
+
+def _icon_dots():
+    """نقط المسار بين المحطات — نفس منحنى generate-icons.py."""
+    pts = [_ICON_STATIONS[0]] + list(_ICON_STATIONS) + [_ICON_STATIONS[-1]]
+    curve, steps = [], 53
+    for i in range(len(pts) - 3):
+        p0, p1, p2, p3 = pts[i:i + 4]
+        for j in range(steps):
+            t = j / steps
+            t2, t3 = t * t, t * t * t
+            curve.append(tuple(
+                0.5 * ((2 * p1[k]) + (-p0[k] + p2[k]) * t
+                       + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2
+                       + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t3)
+                for k in (0, 1)))
+    curve.append(_ICON_STATIONS[-1])
+    dots, acc, last = [], 0.0, curve[0]
+    for p in curve[1:]:
+        acc += math.hypot(p[0] - last[0], p[1] - last[1])
+        last = p
+        if acc >= 0.052:
+            acc = 0.0
+            if all(math.hypot(p[0] - sx, p[1] - sy) > 0.062
+                   for sx, sy in _ICON_STATIONS):
+                dots.append(p)
+    return dots
+
+
+def _v(v):
+    return 12 + 84 * v
+
+
+def _f(v):
+    return f"{v:.2f}".rstrip("0").rstrip(".")
+
+
+def _circle(cx, cy, r):
+    return (f"M{_f(cx - r)},{_f(cy)}a{_f(r)},{_f(r)} 0 1,0 {_f(2 * r)},0"
+            f"a{_f(r)},{_f(r)} 0 1,0 {_f(-2 * r)},0Z")
+
+
+def _rounded_rect(x0, y0, x1, y1, r):
+    return (f"M{_f(x0 + r)},{_f(y0)}H{_f(x1 - r)}"
+            f"A{_f(r)},{_f(r)} 0 0 1 {_f(x1)},{_f(y0 + r)}"
+            f"V{_f(y1 - r)}A{_f(r)},{_f(r)} 0 0 1 {_f(x1 - r)},{_f(y1)}"
+            f"H{_f(x0 + r)}A{_f(r)},{_f(r)} 0 0 1 {_f(x0)},{_f(y1 - r)}"
+            f"V{_f(y0 + r)}A{_f(r)},{_f(r)} 0 0 1 {_f(x0 + r)},{_f(y0)}Z")
+
+
+def _spine():
+    """الكعب: مستطيل بزوايا يمين مدوّرة بس (الشمال حد مستقيم)."""
+    x0, y0, x1, y1 = (_v(_ICON_SPINE_X), _v(_ICON_BOOK[1]),
+                      _v(_ICON_BOOK[2]), _v(_ICON_BOOK[3]))
+    r = 84 * _ICON_BOOK_R
+    return (f"M{_f(x0)},{_f(y0)}H{_f(x1 - r)}"
+            f"A{_f(r)},{_f(r)} 0 0 1 {_f(x1)},{_f(y0 + r)}"
+            f"V{_f(y1 - r)}A{_f(r)},{_f(r)} 0 0 1 {_f(x1 - r)},{_f(y1)}"
+            f"H{_f(x0)}Z")
+
+
+def _icon_paths(monochrome=False):
+    """(pathData, fill, stroke, strokeWidth) لكل جزء من العلامة."""
+    c = _ICON_COLORS
+    mono = "#000000"
+    x0, y0, x1, y1 = (_v(_ICON_BOOK[0]), _v(_ICON_BOOK[1]),
+                      _v(_ICON_BOOK[2]), _v(_ICON_BOOK[3]))
+    r = 84 * _ICON_BOOK_R
+    book = _rounded_rect(x0, y0, x1, y1, r)
+    paths = []
+    if monochrome:
+        # صورة ظلية بلون واحد: النظام بيصبغها بلون الثيم
+        paths.append((book, "#00000000", mono, 2.6))
+        paths.append((_spine(), mono, None, None))
+    else:
+        paths.append((_circle(54, 54, 84 * 0.405), c["olive_soft"], None, None))
+        paths.append((book, c["page"], None, None))
+        paths.append((_spine(), c["olive"], None, None))
+        strip = (f"M{_f(_v(_ICON_SPINE_X))},{_f(y0)}"
+                 f"h{_f(84 * 0.012)}V{_f(y1)}h{_f(-84 * 0.012)}Z")
+        paths.append((strip, c["amber"], None, None))
+        for i in range(6):  # غرز الكعب الذهبية
+            paths.append((_circle(_v(0.71), _v(0.255 + i * 0.098), 84 * 0.013),
+                          c["gold"], None, None))
+        for ly in (0.315, 0.445, 0.575, 0.705):  # سطور الصفحة
+            paths.append((f"M{_f(_v(0.295))},{_f(_v(ly))}H{_f(_v(0.60))}",
+                          "#00000000", c["rule"], 84 * 0.011))
+    for px, py in _icon_dots():  # مسار النقاط
+        paths.append((_circle(_v(px), _v(py), 84 * 0.0165),
+                      mono if monochrome else c["amber"], None, None))
+    for i, (sx, sy) in enumerate(_ICON_STATIONS):
+        cx, cy, cr = _v(sx), _v(sy), 84 * 0.043
+        if i == 0:
+            paths.append((_circle(cx, cy, cr),
+                          mono if monochrome else c["olive"], None, None))
+            if not monochrome:
+                paths.append((_circle(cx, cy, 84 * 0.016), c["page"], None, None))
+        elif i == len(_ICON_STATIONS) - 1:
+            paths.append((_circle(cx, cy, cr),
+                          "#00000000" if monochrome else c["gold"],
+                          mono if monochrome else c["ink"], 84 * 0.016))
+            check = (f"M{_f(cx - 84 * 0.019)},{_f(cy + 84 * 0.001)}"
+                     f"L{_f(cx - 84 * 0.006)},{_f(cy + 84 * 0.015)}"
+                     f"L{_f(cx + 84 * 0.021)},{_f(cy - 84 * 0.017)}")
+            paths.append((check, "#00000000",
+                          mono if monochrome else c["ink"], 84 * 0.015))
+        else:
+            paths.append((_circle(cx, cy, cr),
+                          "#00000000" if monochrome else c["page"],
+                          mono if monochrome else c["olive"], 84 * 0.017))
+            paths.append((_circle(cx, cy, 84 * 0.015),
+                          mono if monochrome else c["ink"], None, None))
+    if not monochrome:
+        paths.append((book, "#00000000", c["ink"], 84 * 0.021))
+    return paths
+
+
+def _vector_xml(monochrome=False):
+    lines = ['<?xml version="1.0" encoding="utf-8"?>',
+             '<vector xmlns:android="http://schemas.android.com/apk/res/android"',
+             '    android:width="108dp" android:height="108dp"',
+             '    android:viewportWidth="108" android:viewportHeight="108">']
+    for data, fill, stroke, width in _icon_paths(monochrome):
+        attrs = [f'android:pathData="{data}"', f'android:fillColor="{fill}"']
+        if stroke:
+            attrs += [f'android:strokeColor="{stroke}"',
+                      f'android:strokeWidth="{_f(width)}"',
+                      'android:strokeLineCap="round"',
+                      'android:strokeLineJoin="round"']
+        lines.append("    <path " + " ".join(attrs) + " />")
+    lines.append("</vector>")
+    return "\n".join(lines) + "\n"
+
+
+_ADAPTIVE_XML = """<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ic_launcher_background" />
+    <foreground android:drawable="@drawable/ic_launcher_foreground" />
+    <monochrome android:drawable="@drawable/ic_launcher_monochrome" />
+</adaptive-icon>
+"""
+
+_BACKGROUND_XML = f"""<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">{ICON_BG}</color>
+</resources>
+"""
+
+_LEGACY_DENSITIES = {"mdpi": 48, "hdpi": 72, "xhdpi": 96,
+                     "xxhdpi": 144, "xxxhdpi": 192}
+
+
+def _patch_legacy_pngs(res_dir):
+    """أيقونات ما قبل adaptive (أندرويد < 8) وشاشة البداية PNG
+    مولّدة من نفس رسم generate-icons.py — مش ملفات مرفوعة يدويًا.
+    Pillow موجودة في الـworkflow؛ لو مش موجودة تحذير واضح
+    والـadaptive vector شغالة على أي حال."""
+    try:
+        import importlib.util
+        gen_path = Path(__file__).resolve().parent / "generate-icons.py"
+        spec = importlib.util.spec_from_file_location("daftar_icons", gen_path)
+        gen = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(gen)
+        from PIL import Image
+    except ImportError as e:
+        print(f"::warning::patch-android: Pillow unavailable ({e}) — "
+              "legacy launcher PNGs and splash keep the Capacitor "
+              "default; adaptive vector icon still applied.",
+              file=sys.stderr)
+        return
+    for density, size in _LEGACY_DENSITIES.items():
+        folder = res_dir / f"mipmap-{density}"
+        folder.mkdir(parents=True, exist_ok=True)
+        gen.draw_mark(size).save(folder / "ic_launcher.png")
+        gen.draw_round(size).save(folder / "ic_launcher_round.png")
+        gen.draw_foreground(size * 108 // 48).save(
+            folder / "ic_launcher_foreground.png")
+    splashes = 0
+    for splash in sorted(res_dir.glob("drawable*/splash.png")):
+        with Image.open(splash) as old:
+            width, height = old.size
+        gen.draw_splash(width, height).save(splash)
+        splashes += 1
+    print(f"patch-android: legacy launcher PNGs regenerated "
+          f"({len(_LEGACY_DENSITIES)} densities), {splashes} splash "
+          "image(s) redrawn on warm paper")
+
+
+def patch_launcher_icon(res_dir):
+    """يستبدل أيقونة Capacitor الافتراضية بأيقونة دفتر."""
+    if not res_dir.is_dir():
+        fail(f"{res_dir} does not exist — did `npx cap add android` run? "
+             "Launcher icon cannot be set without it.")
+    drawable = res_dir / "drawable"
+    values = res_dir / "values"
+    anydpi = res_dir / "mipmap-anydpi-v26"
+    for folder in (drawable, values, anydpi):
+        folder.mkdir(parents=True, exist_ok=True)
+    (drawable / "ic_launcher_foreground.xml").write_text(
+        _vector_xml(), encoding="utf-8")
+    (drawable / "ic_launcher_monochrome.xml").write_text(
+        _vector_xml(monochrome=True), encoding="utf-8")
+    (values / "ic_launcher_background.xml").write_text(
+        _BACKGROUND_XML, encoding="utf-8")
+    (anydpi / "ic_launcher.xml").write_text(_ADAPTIVE_XML, encoding="utf-8")
+    (anydpi / "ic_launcher_round.xml").write_text(
+        _ADAPTIVE_XML, encoding="utf-8")
+    _patch_legacy_pngs(res_dir)
+    print(f"patch-android: launcher icon set in {res_dir} "
+          f"(adaptive vector + {ICON_BG} background + monochrome)")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--version-code", required=True, type=int)
@@ -89,6 +322,8 @@ def main():
     ap.add_argument("--gradle", default="android/app/build.gradle")
     ap.add_argument("--manifest",
                     default="android/app/src/main/AndroidManifest.xml")
+    ap.add_argument("--res", default=None,
+                    help="android res dir (default: <manifest dir>/res)")
     args = ap.parse_args()
 
     path = Path(args.gradle)
@@ -125,6 +360,9 @@ def main():
 
     path.write_text(text, encoding="utf-8")
     patch_manifest(Path(args.manifest))
+    res_dir = (Path(args.res) if args.res
+               else Path(args.manifest).parent / "res")
+    patch_launcher_icon(res_dir)
     print(f"patch-android: {path} patched "
           f"(versionCode={args.version_code}, versionName={args.version_name}, "
           f"signing={'release' if args.signing else 'none/debug'})")

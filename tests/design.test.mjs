@@ -1,4 +1,4 @@
-/* فحوص نظام تصميم «مسار اليوم» v2.11 — قراءة نصية للتوكنز والقواعد */
+/* فحوص نظام تصميم «مسار اليوم» v2.11 + أيقونة دفتر v2.12 — قراءة نصية للتوكنز والقواعد */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -12,12 +12,15 @@ const sw = readFileSync(join(here, '..', 'sw.js'), 'utf8');
 let passed = 0;
 const t = (name, fn) => { fn(); passed++; console.log('ok -', name); };
 
-t('version files agree on 2.11.0 and apk stays unpublished', () => {
-  assert.equal(version.version, '2.11.0');
-  assert.equal(pkg.version, '2.11.0');
+t('version files agree on 2.12.0 and apk stays unpublished', () => {
+  assert.equal(version.version, '2.12.0');
+  assert.equal(pkg.version, '2.12.0');
   assert.equal(version.apkReady, false);
-  assert.ok(html.includes("const APP_VERSION = '2.11.0';"));
-  assert.ok(sw.includes("life-os-v2.11.0"));
+  assert.ok(html.includes("const APP_VERSION = '2.12.0';"));
+  assert.ok(sw.includes("life-os-v2.12.0"));
+  const lock = JSON.parse(readFileSync(join(here, '..', 'package-lock.json'), 'utf8'));
+  assert.equal(lock.version, '2.12.0');
+  assert.equal(lock.packages[''].version, '2.12.0');
 });
 t('v2.10 surfaces use theme tokens, no hard-coded light panels', () => {
   for (const sel of ['.qconfirm{', '.alltask{', '.radar{', '.mapcard{'])
@@ -57,4 +60,24 @@ t('update links never show 404 APK when apkReady is false & workflow publishes d
   assert.ok(html.includes("updateInfo && updateState==='available' && updateInfo.apkReady !== false"));
   assert.ok(wf.includes('Publish debug prerelease') && wf.includes('--prerelease'));
 });
+
+t('v2.12 daftar icon: notebook mark, warm paper manifest, adaptive android', () => {
+  const manifest = JSON.parse(readFileSync(join(here, '..', 'manifest.json'), 'utf8'));
+  assert.equal(manifest.theme_color, '#f4ecdb');
+  assert.equal(manifest.background_color, '#f4ecdb');
+  assert.ok(manifest.icons.some(i => i.src === 'icons/icon.svg'));
+  assert.ok(html.includes('<link rel="icon" type="image/svg+xml" href="icons/icon.svg">'));
+  const svg = readFileSync(join(here, '..', 'icons', 'icon.svg'), 'utf8');
+  for (const color of ['#f4ecdb', '#47603a', '#c97b1e', '#f0c97e', '#1d2b38'])
+    assert.ok(svg.includes(color), color);
+  const gen = readFileSync(join(here, '..', 'scripts', 'generate-icons.py'), 'utf8');
+  assert.ok(gen.includes('SPINE_X') && gen.includes('STATIONS'));
+  const patch = readFileSync(join(here, '..', 'scripts', 'patch-android.py'), 'utf8');
+  assert.ok(patch.includes('patch_launcher_icon'));
+  assert.ok(patch.includes('ic_launcher_foreground'));
+  assert.ok(patch.includes('ic_launcher_monochrome'));
+  assert.ok(patch.includes('ICON_BG = "#F4ECDB"'));
+  assert.ok(!sw.includes('#07111f'));
+});
+
 console.log(`\n${passed} design tests passed`);
