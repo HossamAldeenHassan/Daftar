@@ -12,15 +12,15 @@ const sw = readFileSync(join(here, '..', 'sw.js'), 'utf8');
 let passed = 0;
 const t = (name, fn) => { fn(); passed++; console.log('ok -', name); };
 
-t('version files agree on 2.25.0 and apk stays unpublished', () => {
-  assert.equal(version.version, '2.25.0');
-  assert.equal(pkg.version, '2.25.0');
+t('version files agree on 2.26.0 and apk stays unpublished', () => {
+  assert.equal(version.version, '2.26.0');
+  assert.equal(pkg.version, '2.26.0');
   assert.equal(version.apkReady, false);
-  assert.ok(html.includes("const APP_VERSION = '2.25.0';"));
-  assert.ok(sw.includes("life-os-v2.25.0"));
+  assert.ok(html.includes("const APP_VERSION = '2.26.0';"));
+  assert.ok(sw.includes("life-os-v2.26.0"));
   const lock = JSON.parse(readFileSync(join(here, '..', 'package-lock.json'), 'utf8'));
-  assert.equal(lock.version, '2.25.0');
-  assert.equal(lock.packages[''].version, '2.25.0');
+  assert.equal(lock.version, '2.26.0');
+  assert.equal(lock.packages[''].version, '2.26.0');
 });
 t('v2.10 surfaces use theme tokens, no hard-coded light panels', () => {
   for (const sel of ['.qconfirm{', '.alltask{', '.radar{', '.mapcard{'])
@@ -237,6 +237,9 @@ t('v2.24 native Arabic speech in APK, typing fallback stays', () => {
   assert.ok(patch.includes('createOnDeviceSpeechRecognizer'), 'on-device recognition preferred');
   assert.ok(patch.includes('EXTRA_PREFER_OFFLINE'), 'offline preferred, no server of ours');
   assert.ok(patch.includes('registerPlugin(DaftarSpeechPlugin.class)'), 'plugin registered');
+  assert.ok(patch.includes('shouldRetry'), 'speech fallback attempts');
+  assert.ok(patch.includes('EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE, false'), 'language not forced to ar-EG only');
+  assert.ok(html.includes('خدمة التعرف الصوتي على الجهاز رفضت'), 'device refusal explained in Arabic');
 });
 
 t('v2.25 voice capture saves first, visible destination', () => {

@@ -7665,7 +7665,7 @@ const MAX_ICS_BYTES = 5 * 1024 * 1024;
 const MAX_ICS_EVENTS = 2000;
 const MAX_MINOR = 1000000000000;               /* ١٠ مليار جنيه بالقروش — سقف أي مبلغ */
 
-const APP_VERSION = '2.25.0';
+const APP_VERSION = '2.26.0';
 const APP_BUILD = 'v' + APP_VERSION;
 /* ملف الإصدار على GitHub: الفحص بيقراه بس، وما بيبعتش أي بيانات أو معرّفات */
 const UPDATE_MANIFEST_URL =
@@ -12556,12 +12556,49 @@ const lifeWheelPoints=(scores,cx=130,cy=130,r=84)=>{
   const avg=Math.round((axes.reduce((sum,a)=>sum+a.val,0)/n)*10)/10;
   return{ring,axes,polygon,avg};
 };
-const parseShoppingText=t=>String(t||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).split(/[,،؛\n]+|\s+و(?=[\u0600-\u06FF0-9])/).map(x=>x.replace(/^(عايز|هات|اشتري|اجيب|جيب|محتاج)\s+/,'').trim()).filter(Boolean).slice(0,50).map(x=>{const m=x.match(/^(\d+(?:\.\d+)?)\s*(كيلو|كجم|جرام|علبة|كيس|زجاجة|لتر)?\s+(.+)$/);return m?{name:m[3].trim(),qty:(m[1]+' '+(m[2]||'')).trim()}:{name:x,qty:''};}).filter(x=>x.name);
+/* v2.26: فاصل مشتريات مصري — القائمة المنطوقة من غير فواصل
+   («2 كيلو موز كيلو طماطم نص كيلو خيار كيس بسلة سادة بدون جزر»)
+   بتتفك عند كل كمية/وحدة جديدة لبنود منفصلة بالاسم والكمية
+   والملاحظة، بدل ما تفضل كتلة واحدة في صندوق الوارد. */
+const SHOP_UNITS=['كيلو','كجم','جرام','كيس','علبة','علبه','زجاجة','ازازة','لتر','حبة','ربطة','حزمة','طبق','كرتونة','باكو','قطعة'];
+const SHOP_FRACTIONS=['نص','نصف','ربع','تلت','ثلث'];
+const SHOP_NUMWORDS=['واحد','واحدة','اتنين','اثنين','تلاتة','ثلاثة','اربعة','أربعة','خمسة','ستة','سبعة','تمانية','ثمانية','تسعة','عشرة'];
+const SHOP_BRAND_STARTERS=['بسمه','بسمة'];
+const parseShoppingText=t=>{
+  const chunks=String(t||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+    .split(/[,،؛\n]+|\s+و(?=[\u0600-\u06FF0-9])/).map(x=>x.trim()).filter(Boolean);
+  const items=[];
+  const isQtyStart=w=>/^\d+(?:\.\d+)?$/.test(w)||SHOP_FRACTIONS.includes(w)||SHOP_UNITS.includes(w)||SHOP_NUMWORDS.includes(w);
+  for(const chunk of chunks){
+    const words=chunk.replace(/^(عايز|هات|اشتري|اجيب|جيب|محتاج)\s+/,'').split(/\s+/).filter(Boolean);
+    let seg=[];
+    const segHasName=()=>seg.some(w=>!isQtyStart(w)&&w!=='ونص'&&w!=='وربع');
+    const flush=()=>{ if(seg.length) items.push(seg.join(' ')); seg=[]; };
+    for(let i=0;i<words.length;i++){
+      const w=words[i], next=words[i+1]||'', next2=words[i+2]||'';
+      /* «كيلو بطاطس كيلو نص كيلو خيار»: الكيلو اللي قبل «نص كيلو»
+         بتاعة البند اللي فات، والبند الجديد يبدأ من «نص». */
+      if(SHOP_UNITS.includes(w)&&SHOP_FRACTIONS.includes(next)&&SHOP_UNITS.includes(next2)&&segHasName()){ flush(); continue; }
+      /* «كيس هو كيس بسلة»: «هو» حشو كلام، والكيس التانية تكرار. */
+      if((w==='هو'||w==='هي')&&seg.length&&seg.every(x=>isQtyStart(x))&&SHOP_UNITS.includes(next)) continue;
+      if(SHOP_UNITS.includes(w)&&seg.length&&seg.every(x=>isQtyStart(x))&&seg.includes(w)) continue;
+      if(isQtyStart(w)&&segHasName()) flush();
+      else if(SHOP_BRAND_STARTERS.includes(w)&&segHasName()) flush();
+      seg.push(w);
+    }
+    flush();
+  }
+  return items.slice(0,50).map(x=>{
+    const m=x.match(/^(\d+(?:\.\d+)?|نص|نصف|ربع|تلت|ثلث|واحد|واحدة|اتنين|اثنين|تلاتة|ثلاثة|اربعة|أربعة|خمسة|ستة|سبعة|تمانية|ثمانية|تسعة|عشرة)?\s*(كيلو|كجم|جرام|كيس|علبة|علبه|زجاجة|ازازة|لتر|حبة|ربطة|حزمة|طبق|كرتونة|باكو|قطعة)?\s*(?:و(نص|ربع))?\s+(.+)$/);
+    if(m&&(m[1]||m[2])) return {name:m[4].trim(),qty:[m[1],m[2],m[3]?'و'+m[3]:''].filter(Boolean).join(' ').trim()};
+    return {name:x.trim(),qty:''};
+  }).filter(x=>x.name);
+};
 const VOICE_DRAFT_KEY='daftar-voice-draft-v1';
-const GROCERY_WORDS=['ملوخية','فينو','لبن','حليب','جبنة','جبن','لانشون','رز','أرز','سكر','شاي','قهوة','زيت','سمنة','زبدة','بيض','فراخ','لحمة','سمك','بطاطس','طماطم','خيار','بصل','ثوم','ليمون','عيش','خبز','مكرونة','دقيق','ملح','فلفل','خضار','فاكهة','موز','تفاح','برتقال','زبادي','عسل','مربى','تونة','عدس','فول','حمص','بامية','كوسة','باذنجان','جزر','خس','جرجير','بقدونس','كزبرة','شبت','نعناع','حاجات','طلبات'];
+const GROCERY_WORDS=['ملوخية','فينو','لبن','حليب','جبنة','جبن','لانشون','رز','أرز','سكر','شاي','قهوة','زيت','سمنة','زبدة','بيض','فراخ','لحمة','سمك','بطاطس','طماطم','خيار','بصل','ثوم','ليمون','عيش','خبز','مكرونة','دقيق','ملح','فلفل','خضار','فاكهة','موز','تفاح','برتقال','زبادي','عسل','مربى','تونة','عدس','فول','حمص','بامية','فراولة','يوسفي','بسلة','كوسة','باذنجان','جزر','خس','جرجير','بقدونس','كزبرة','شبت','نعناع','حاجات','طلبات'];
 const stripBuyPrefix=t=>{let x=String(t||'').trim();let prev='';while(x&&x!==prev){prev=x;x=x.replace(/^(?:أنا|انا)\s+/,'').replace(/^(?:عايز|عاوز|محتاج|نفسي|لازم|ياريت)\s+(?=(?:أجيب|اجيب|هجيب|أشتري|اشتري|هشتري|أخد|اخد|هات|جيب)\s)/,'').replace(/^(?:أجيب|اجيب|هجيب|أشتري|اشتري|هشتري|أخد|اخد|هات|جيب|اشتريلي|هاتلي|جيبلي)\s+/,'').trim();}return x;};
 const parseVoiceShoppingItems=t=>parseShoppingText(stripBuyPrefix(t)).map(x=>({...x,name:stripBuyPrefix(x.name)})).filter(x=>x.name&&!/^(?:عايز|عاوز|محتاج|أجيب|اجيب|هجيب|أشتري|اشتري|هشتري)$/.test(x.name));
-const routeVoiceCapture=(text,mode)=>{const raw=String(text||'').trim();if(!raw)return{kind:'empty',items:[]};const buyIntent=/(?:^|\s)(?:عايز|عاوز|محتاج|نفسي|لازم)?\s*(?:أجيب|اجيب|هجيب|أشتري|اشتري|هشتري|هات|جيب|اشتريلي|هاتلي|جيبلي)(?:\s|$)/.test(raw);const items=parseVoiceShoppingItems(raw);const groceryHits=items.filter(x=>GROCERY_WORDS.some(w=>x.name.includes(w))).length;const listLike=items.length>1&&groceryHits>=Math.min(2,items.length);if((buyIntent||listLike)&&items.length)return{kind:'shopping',items};return{kind:'inbox',items:[]};};
+const routeVoiceCapture=(text,mode)=>{const raw=String(text||'').trim();if(!raw)return{kind:'empty',items:[]};const buyIntent=/(?:^|\s)(?:عايز|عاوز|محتاج|نفسي|لازم)?\s*(?:أجيب|اجيب|هجيب|أشتري|اشتري|هشتري|هات|جيب|اشتريلي|هاتلي|جيبلي)(?:\s|$)/.test(raw);const items=parseVoiceShoppingItems(raw);const norm=w=>String(w).replace(/ة/g,'ه').replace(/[أإآ]/g,'ا');const groceryHits=items.filter(x=>GROCERY_WORDS.some(w=>norm(x.name).includes(norm(w)))).length;const qtyItems=items.filter(x=>x.qty).length;const listLike=(items.length>1&&groceryHits>=Math.min(2,items.length))||(items.length>=3&&qtyItems>=Math.ceil(items.length/2));if((buyIntent||listLike)&&items.length)return{kind:'shopping',items};return{kind:'inbox',items:[]};};
 const parseInvoiceLines=t=>String(t||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).split(/\n+/).map(line=>{const m=line.trim().match(/^(.+?)\s+(\d+(?:[.,]\d+)?)\s*(?:جنيه|ج\.م)?$/);return m?{product:m[1].trim(),price:Number(m[2].replace(',','.'))}:null;}).filter(x=>x&&x.product&&x.price>0);
 
 /* v2.14–v2.18: منظومة شغل محلية — طلبات/COD/مخزون/رأس مال/خصوصية/ردود سريعة/أمان مالي.
@@ -15150,6 +15187,8 @@ function appData() {
         ? 'خدمة التعرف الصوتي على الجهاز محتاجة نت المرة دي — جرّب وانت متصل أو اكتبها'
         : code === 'language-not-supported' || code === 'language-unavailable'
         ? 'العربي مش متاح في التعرف الصوتي على الجهاز ده — نزّله من إعدادات جوجل أو اكتبها'
+        : code === 'busy' || code === 'client' || code === 'server'
+        ? 'خدمة التعرف الصوتي على الجهاز رفضت تبدأ دلوقتي — استنى ثواني وجرّب تاني، أو اكتبها بإيدك'
         : code === 'unavailable'
         ? 'التعرف الصوتي مش متاح على الجهاز ده — اكتبها أو استخدم ميكروفون الكيبورد'
         : 'الإدخال الصوتي وقف — اكتبها بإيدك أو جرّب تاني');

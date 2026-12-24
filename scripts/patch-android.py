@@ -901,6 +901,11 @@ import java.util.ArrayList;
 public class DaftarSpeechPlugin extends Plugin {
   private SpeechRecognizer recognizer;
   private boolean listening = false;
+  /* v2.26: محاولات متدرجة — on-device ar-EG، ثم خدمة الجهاز ar-EG،
+     ثم ar، ثم لغة الجهاز الافتراضية. فرض ar-EG + offline بس كان
+     بيخلي خدمة الجهاز ترفض على موبايلات العربي شغال فيها في الكيبورد. */
+  private int attempt = 0;
+  private boolean heardSpeech = false;
 
   @PluginMethod
   public void available(PluginCall call) {
@@ -959,75 +964,120 @@ public class DaftarSpeechPlugin extends Plugin {
       case SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED: return "language-not-supported";
       case SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE: return "language-unavailable";
       case SpeechRecognizer.ERROR_RECOGNIZER_BUSY: return "busy";
+      case SpeechRecognizer.ERROR_CLIENT: return "client";
+      case SpeechRecognizer.ERROR_SERVER: return "server";
       default: return "unavailable";
     }
   }
 
   private void begin(final PluginCall call) {
-    final String lang = call.getString("lang", "ar-EG");
+    attempt = 0;
+    heardSpeech = false;
     getActivity().runOnUiThread(() -> {
       if (!SpeechRecognizer.isRecognitionAvailable(getContext())) {
         call.reject("unavailable", "unavailable");
         return;
       }
-      destroyRecognizer();
-      try {
-        if (Build.VERSION.SDK_INT >= 31
-            && SpeechRecognizer.isOnDeviceRecognitionAvailable(getContext())) {
-          recognizer = SpeechRecognizer.createOnDeviceSpeechRecognizer(getContext());
-        } else {
-          recognizer = SpeechRecognizer.createSpeechRecognizer(getContext());
-        }
-      } catch (Exception e) {
-        call.reject("unavailable", "unavailable");
-        return;
-      }
-      recognizer.setRecognitionListener(new RecognitionListener() {
-        @Override public void onReadyForSpeech(Bundle params) { emitState(true); }
-        @Override public void onBeginningOfSpeech() {}
-        @Override public void onRmsChanged(float rmsdB) {}
-        @Override public void onBufferReceived(byte[] buffer) {}
-        @Override public void onEndOfSpeech() {}
-        @Override public void onError(int error) { emitError(errorCode(error)); }
-        @Override public void onResults(Bundle results) {
-          ArrayList<String> matches =
-              results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
-          emitState(false);
-          if (matches != null && !matches.isEmpty()
-              && matches.get(0) != null && !matches.get(0).trim().isEmpty()) {
-            JSObject data = new JSObject();
-            data.put("text", matches.get(0));
-            notifyListeners("speechResult", data);
-          } else {
-            JSObject data = new JSObject();
-            data.put("code", "no-speech");
-            notifyListeners("speechError", data);
-          }
-          destroyRecognizer();
-        }
-        @Override public void onPartialResults(Bundle partialResults) {}
-        @Override public void onEvent(int eventType, Bundle params) {}
-      });
-      Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
-      intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,
-          RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-      intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
-      intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, lang);
-      intent.putExtra(RecognizerIntent.EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE, true);
-      intent.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
-      intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
-      intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false);
-      try {
-        recognizer.startListening(intent);
-        emitState(true);
-        JSObject ret = new JSObject();
-        ret.put("started", true);
-        call.resolve(ret);
-      } catch (Exception e) {
-        emitError("unavailable");
-        call.reject("unavailable", "unavailable");
-      }
+      startAttempt();
+      JSObject ret = new JSObject();
+      ret.put("started", true);
+      call.resolve(ret);
     });
+  }
+
+  private boolean shouldRetry(int error) {
+    if (attempt >= 3 || heardSpeech) return false;
+    switch (error) {
+      case SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED:
+      case SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE:
+      case SpeechRecognizer.ERROR_CLIENT:
+      case SpeechRecognizer.ERROR_SERVER:
+      case SpeechRecognizer.ERROR_NETWORK:
+      case SpeechRecognizer.ERROR_NETWORK_TIMEOUT:
+        return true;
+      case SpeechRecognizer.ERROR_NO_MATCH:
+        /* نموذج العربي على الجهاز ممكن يكون مش نازل: جرّب خدمة الجهاز مرة */
+        return attempt == 0;
+      default:
+        return false;
+    }
+  }
+
+  private void startAttempt() {
+    destroyRecognizer();
+    try {
+      if (attempt == 0 && Build.VERSION.SDK_INT >= 31
+          && SpeechRecognizer.isOnDeviceRecognitionAvailable(getContext())) {
+        recognizer = SpeechRecognizer.createOnDeviceSpeechRecognizer(getContext());
+      } else {
+        recognizer = SpeechRecognizer.createSpeechRecognizer(getContext());
+      }
+    } catch (Exception e) {
+      if (attempt < 3) { attempt++; startAttempt(); }
+      else emitError("unavailable");
+      return;
+    }
+    recognizer.setRecognitionListener(new RecognitionListener() {
+      @Override public void onReadyForSpeech(Bundle params) { emitState(true); }
+      @Override public void onBeginningOfSpeech() { heardSpeech = true; }
+      @Override public void onRmsChanged(float rmsdB) {}
+      @Override public void onBufferReceived(byte[] buffer) {}
+      @Override public void onEndOfSpeech() {}
+      @Override public void onError(int error) {
+        if (shouldRetry(error)) {
+          attempt++;
+          heardSpeech = false;
+          startAttempt();
+        } else {
+          emitError(errorCode(error));
+        }
+      }
+      @Override public void onResults(Bundle results) {
+        ArrayList<String> matches =
+            results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+        emitState(false);
+        if (matches != null && !matches.isEmpty()
+            && matches.get(0) != null && !matches.get(0).trim().isEmpty()) {
+          JSObject data = new JSObject();
+          data.put("text", matches.get(0));
+          notifyListeners("speechResult", data);
+        } else if (shouldRetry(SpeechRecognizer.ERROR_NO_MATCH)) {
+          attempt++;
+          heardSpeech = false;
+          startAttempt();
+          return;
+        } else {
+          JSObject data = new JSObject();
+          data.put("code", "no-speech");
+          notifyListeners("speechError", data);
+        }
+        destroyRecognizer();
+      }
+      @Override public void onPartialResults(Bundle partialResults) {}
+      @Override public void onEvent(int eventType, Bundle params) {}
+    });
+    Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+    intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+        RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+    /* ar-EG ثم ar ثم افتراضي الجهاز — من غير فرض لغة واحدة بس */
+    if (attempt <= 1) {
+      intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ar-EG");
+      intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "ar-EG");
+    } else if (attempt == 2) {
+      intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ar");
+      intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "ar");
+    }
+    intent.putExtra(RecognizerIntent.EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE, false);
+    intent.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, attempt == 0);
+    intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+    intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false);
+    try {
+      recognizer.startListening(intent);
+      emitState(true);
+    } catch (Exception e) {
+      if (attempt < 3) { attempt++; startAttempt(); }
+      else emitError("unavailable");
+    }
   }
 
   @PluginMethod
@@ -1052,9 +1102,10 @@ public class DaftarSpeechPlugin extends Plugin {
     # queries لخدمة التعرف الصوتي (أندرويد 11+ package visibility)
     mtext = manifest_path.read_text(encoding="utf-8")
     if "android.speech.RecognitionService" not in mtext:
-        queries = ('    <queries><intent>'
-                   '<action android:name="android.speech.RecognitionService" />'
-                   '</intent></queries>\n')
+        queries = ('    <queries>'
+                   '<intent><action android:name="android.speech.RecognitionService" /></intent>'
+                   '<intent><action android:name="android.speech.action.RECOGNIZE_SPEECH" /></intent>'
+                   '</queries>\n')
         mtext = mtext.replace("</manifest>", queries + "</manifest>", 1)
         manifest_path.write_text(mtext, encoding="utf-8")
 

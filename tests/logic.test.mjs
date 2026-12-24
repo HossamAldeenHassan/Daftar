@@ -696,7 +696,7 @@ t('semver parse/compare', () => {
   assert.equal(X.compareSemver('2.2.0', '2.2.0'), 0);
   assert.equal(X.compareSemver('2.2.0', '2.11.0'), -1); /* رقمي مش نصي */
   assert.equal(X.compareSemver('x', '2.2.0'), null);
-  assert.equal(X.APP_VERSION, '2.25.0');
+  assert.equal(X.APP_VERSION, '2.26.0');
 });
 t('cleanUpdateManifest accepts official, rejects tampered', () => {
   const good = { version: '2.3.0', notes: 'جديد',
@@ -1882,7 +1882,7 @@ t('dataHealthCheck: read-only counts, deleted rows ignored', () => {
 });
 t('v2.7 markers present, version bumped, no cloud/serial surface', () => {
   const html = readFileSync(join(here, '..', 'index.html'), 'utf8');
-  assert.equal(X.APP_VERSION, '2.25.0');
+  assert.equal(X.APP_VERSION, '2.26.0');
   assert.ok(html.includes('نظرة هادية'));
   assert.ok(html.includes('quickAction('));
   assert.ok(html.includes('runHealthCheck()'));
@@ -2093,7 +2093,7 @@ t('homeInsights: forgotten 15/30 joins calm card, 7 stays in clients', () => {
 });
 t('v2.8 markers present, manual whatsapp only, no cloud/serial surface', () => {
   const html = readFileSync(join(here, '..', 'index.html'), 'utf8');
-  assert.equal(X.APP_VERSION, '2.25.0');
+  assert.equal(X.APP_VERSION, '2.26.0');
   for (const marker of ['منسي ومحتاج متابعة', 'عرض السعر', 'الربح الحقيقي',
     'محفظة العمولات', 'قائمة أسعارك', 'وحدات دفتر', 'سجل التغييرات',
     'سجل الطلب', 'سجل العميل', 'touchForgotten(', 'setQuoteState(',
@@ -2474,5 +2474,11 @@ t('v2.25 voice capture: molokhia shopping routing never vanishes',()=>{
   assert.equal(X.routeVoiceCapture('فينو ولانشون وجبنة','home').items.map(x=>x.name).join(','),'فينو,لانشون,جبنة');
   assert.equal(X.routeVoiceCapture('أفكر في موضوع الشغل بكرة','home').kind,'inbox');
   assert.equal(X.VOICE_DRAFT_KEY,'daftar-voice-draft-v1');
+});
+
+t('v2.26 spoken shopping list splits at every quantity',()=>{
+  const r=X.routeVoiceCapture('2 كيلو موز كيلو طماطم كيلو بطاطس كيلو نص كيلو خيار نص فراوله كيلو يوسفي كيلو برتقال بسمه ملوخيه كيس هو كيس بسله ساده بدون جزر وكيس باميه زيرو','home');
+  assert.equal(r.kind,'shopping');
+  assert.equal(r.items.map(x=>x.name+'|'+x.qty).join(','),'موز|2 كيلو,طماطم|كيلو,بطاطس|كيلو,خيار|نص كيلو,فراوله|نص,يوسفي|كيلو,برتقال|كيلو,بسمه ملوخيه|,بسله ساده بدون جزر|كيس,باميه زيرو|كيس');
 });
 console.log(`\n${passed} tests passed`);
