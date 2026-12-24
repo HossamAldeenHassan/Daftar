@@ -1990,7 +1990,7 @@
         <div class="hello" x-text="greeting || 'أهلاً'"></div>
         <div class="name" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
           <span x-text="userName"></span>
-          <span class="verbadge" dir="ltr">v2.23.0</span>
+          <span class="verbadge" dir="ltr">v2.24.0</span>
         </div>
       </div>
     </div>
@@ -7637,7 +7637,7 @@ const MAX_ICS_BYTES = 5 * 1024 * 1024;
 const MAX_ICS_EVENTS = 2000;
 const MAX_MINOR = 1000000000000;               /* ١٠ مليار جنيه بالقروش — سقف أي مبلغ */
 
-const APP_VERSION = '2.23.0';
+const APP_VERSION = '2.24.0';
 const APP_BUILD = 'v' + APP_VERSION;
 /* ملف الإصدار على GitHub: الفحص بيقراه بس، وما بيبعتش أي بيانات أو معرّفات */
 const UPDATE_MANIFEST_URL =
@@ -15081,20 +15081,80 @@ function appData() {
       } else d.date = p.dateISO || this.today;
       if (p.kind === 'commitment' && p.recurrence === 'monthly') d.recurrence = 'monthly';
     },
-    /* v2.2: إدخال صوتي عربي (ويب بس). SpeechRecognition مش شغالة في
-       WebView الأندرويد، فالزرار بيختفي في الـAPK وبيفضل ميكروفون
-       الكيبورد هو البديل. النص بيروح للمعاينة ومش بيتحفظ لوحده. */
+    /* v2.24: إدخال صوتي عربي حقيقي. في الـAPK بنستخدم بلجن أندرويد
+       أصلي (DaftarSpeech) على SpeechRecognizer بتاع الجهاز نفسه —
+       يفضّل التعرف على الجهاز/offline، ومفيش صوت بيروح لسيرفر من
+       عندنا. على الويب Web Speech. الكتابة وميكروفون الكيبورد
+       بديل دايمًا. النص بيروح للمعاينة ومش بيتحفظ لوحده. */
+    get nativeSpeech() {
+      try {
+        const cap = window.Capacitor;
+        return (cap && cap.Plugins && cap.Plugins.DaftarSpeech) || null;
+      } catch (e) { return null; }
+    },
     get voiceSupported() {
       try {
-        return !this.isNativePlatform && window.isSecureContext &&
+        if (this.isNativePlatform) return !!this.nativeSpeech;
+        return window.isSecureContext &&
           !!(window.SpeechRecognition || window.webkitSpeechRecognition);
       } catch (e) { return false; }
     },
-    toggleVoice() {
-      if (this.voiceListening && this._voiceRec) {
-        try { this._voiceRec.stop(); } catch (e) {}
-        return;
+    _voiceAppend(heard) {
+      if (!heard || !String(heard).trim()) return;
+      if (this._voiceTarget === 'sheet') {
+        this.voiceSheetText = mergeVoiceTranscript(this.voiceSheetText, heard);
+      } else {
+        this.quickText = mergeVoiceTranscript(this.quickText, heard);
+        this.clearErr('capture');
       }
+    },
+    _voiceErrorFlash(code) {
+      this.flash(code === 'permission-denied' || code === 'not-allowed'
+        ? 'الميكروفون مرفوض — اسمح لدفتر بالميكروفون من إعدادات التطبيق وجرّب تاني'
+        : code === 'no-speech' || code === 'speech-timeout'
+        ? 'ما سمعتش حاجة — قرّب من الميكروفون واتكلم وجرّب تاني'
+        : code === 'network' || code === 'network-timeout'
+        ? 'خدمة التعرف الصوتي على الجهاز محتاجة نت المرة دي — جرّب وانت متصل أو اكتبها'
+        : code === 'language-not-supported' || code === 'language-unavailable'
+        ? 'العربي مش متاح في التعرف الصوتي على الجهاز ده — نزّله من إعدادات جوجل أو اكتبها'
+        : code === 'unavailable'
+        ? 'التعرف الصوتي مش متاح على الجهاز ده — اكتبها أو استخدم ميكروفون الكيبورد'
+        : 'الإدخال الصوتي وقف — اكتبها بإيدك أو جرّب تاني');
+    },
+    async _startNativeVoice(target) {
+      const plugin = this.nativeSpeech;
+      if (!plugin) { this.flash('الميكروفون غير متاح هنا — اكتب النص بإيدك أو استخدم ميكروفون الكيبورد'); return; }
+      this._voiceTarget = target;
+      if (!this._nativeVoiceBound && plugin.addListener) {
+        this._nativeVoiceBound = true;
+        plugin.addListener('speechState', ev => { this.voiceListening = !!(ev && ev.listening); });
+        plugin.addListener('speechResult', ev => { this._voiceAppend(ev && ev.text); });
+        plugin.addListener('speechError', ev => {
+          this.voiceListening = false;
+          this._voiceErrorFlash(ev && ev.code);
+        });
+      }
+      try {
+        this.voiceListening = true;
+        await plugin.start({ lang: 'ar-EG' });
+      } catch (e) {
+        this.voiceListening = false;
+        this._voiceErrorFlash(e && (e.code || e.message));
+      }
+    },
+    _stopVoice() {
+      if (this.isNativePlatform && this.nativeSpeech) {
+        try { this.nativeSpeech.stop(); } catch (e) {}
+        this.voiceListening = false;
+        return true;
+      }
+      if (this._voiceRec) { try { this._voiceRec.stop(); } catch (e) {} return true; }
+      return false;
+    },
+    toggleVoice() {
+      if (this.voiceListening) { this._stopVoice(); return; }
+      if (this.isNativePlatform) { this._startNativeVoice('quick'); return; }
+      this._voiceTarget = 'quick';
       const Ctor = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!Ctor) { this.flash('الإدخال الصوتي مش متاح في المتصفح ده'); return; }
       let rec;
@@ -15124,8 +15184,7 @@ function appData() {
           }
         } catch (e) {}
         if (heard.trim()) {
-          this.quickText = mergeVoiceTranscript(this.quickText, heard);
-          this.clearErr('capture');
+          this._voiceAppend(heard);
           this.$nextTick(() => {
             const el = document.getElementById('quickInput');
             if (el) el.focus();
@@ -16435,8 +16494,10 @@ function appData() {
       this.voiceSheetOpen = true;
     },
     toggleVoiceInSheet() {
+      if (this.voiceListening) { this._stopVoice(); return; }
       if (!this.voiceSupported) { this.flash('الميكروفون غير متاح هنا — اكتب النص بإيدك أو استخدم ميكروفون الكيبورد'); return; }
-      if (this.voiceListening && this._voiceRec) { try { this._voiceRec.stop(); } catch (e) {} return; }
+      if (this.isNativePlatform) { this._startNativeVoice('sheet'); return; }
+      this._voiceTarget = 'sheet';
       const Ctor = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!Ctor) return;
       let rec;
@@ -16444,11 +16505,11 @@ function appData() {
       this._voiceRec = rec; rec.lang = 'ar-EG'; rec.interimResults = false; rec.maxAlternatives = 1;
       rec.onstart = () => { this.voiceListening = true; };
       rec.onend = () => { this.voiceListening = false; this._voiceRec = null; };
-      rec.onerror = () => { this.voiceListening = false; this._voiceRec = null; this.flash('توقف الصوت — اكتبها بإيدك أو جرّب تاني'); };
+      rec.onerror = ev => { this.voiceListening = false; this._voiceRec = null; this._voiceErrorFlash(ev && ev.error); };
       rec.onresult = ev => {
         let heard = '';
         try { for (let i = ev.resultIndex || 0; i < ev.results.length; i++) if (ev.results[i].isFinal) heard += ev.results[i][0].transcript; } catch (e) {}
-        if (heard.trim()) this.voiceSheetText = mergeVoiceTranscript(this.voiceSheetText, heard);
+        this._voiceAppend(heard);
       };
       try { rec.start(); } catch (e) { this.voiceListening = false; }
     },
