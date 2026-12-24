@@ -12,15 +12,15 @@ const sw = readFileSync(join(here, '..', 'sw.js'), 'utf8');
 let passed = 0;
 const t = (name, fn) => { fn(); passed++; console.log('ok -', name); };
 
-t('version files agree on 2.22.0 and apk stays unpublished', () => {
-  assert.equal(version.version, '2.22.0');
-  assert.equal(pkg.version, '2.22.0');
+t('version files agree on 2.23.0 and apk stays unpublished', () => {
+  assert.equal(version.version, '2.23.0');
+  assert.equal(pkg.version, '2.23.0');
   assert.equal(version.apkReady, false);
-  assert.ok(html.includes("const APP_VERSION = '2.22.0';"));
-  assert.ok(sw.includes("life-os-v2.22.0"));
+  assert.ok(html.includes("const APP_VERSION = '2.23.0';"));
+  assert.ok(sw.includes("life-os-v2.23.0"));
   const lock = JSON.parse(readFileSync(join(here, '..', 'package-lock.json'), 'utf8'));
-  assert.equal(lock.version, '2.22.0');
-  assert.equal(lock.packages[''].version, '2.22.0');
+  assert.equal(lock.version, '2.23.0');
+  assert.equal(lock.packages[''].version, '2.23.0');
 });
 t('v2.10 surfaces use theme tokens, no hard-coded light panels', () => {
   for (const sel of ['.qconfirm{', '.alltask{', '.radar{', '.mapcard{'])
@@ -207,5 +207,20 @@ t('v2.21 user-review fixes', () => {
   assert.ok(html.includes("it.sourceKey !== 'tasks'"), 'tasks not duplicated in all-tasks');
   assert.ok(html.includes('@click="editTask(t)">تعديل</button>'), 'visible task edit');
   assert.ok(html.includes('تقدم الهدف') && html.includes('تقدم تحصيل المشروع'), 'goal/project rings');
+});
+
+t('v2.23 kids mode hides adult navigation, exit stays via mode switcher', () => {
+  const K = 'x-show="settings.lifeMode!==\'kids\'"';
+  assert.ok(html.includes('<nav class="tabs" role="tablist" aria-label="أقسام دفتر" ' + K + '>'), 'top tabs hidden in kids');
+  assert.ok(html.includes('privacyeye" ' + K), 'privacy eye hidden in kids');
+  assert.ok(html.includes('search-btn-top" ' + K), 'search hidden in kids');
+  assert.ok(html.includes('chip backup-top" ' + K), 'backup chip hidden in kids');
+  assert.ok(html.includes('settings-btn" ' + K), 'settings gear hidden in kids');
+  assert.ok(html.includes('<aside class="rail" ' + K + '>'), 'rail hidden in kids');
+  assert.ok(!html.includes("{k:'settings',i:'⚙️',l:'إعدادات',go:'backup'}"), 'kids dock has no settings entry');
+  assert.ok(html.includes("if (this.settings.lifeMode === 'kids' && tab !== 'today')"), 'go() guard');
+  assert.ok(html.includes("if (this.settings.lifeMode === 'kids') return;"), 'palette guard');
+  assert.ok(html.includes('class="pillmode" @click="modePickerOpen=true"'), 'mode switcher pill remains the exit');
+  assert.ok(html.includes('لسه مفيش كتب في القايمة'), 'book-fair empty state');
 });
 console.log(`\n${passed} design tests passed`);
