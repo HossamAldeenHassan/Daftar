@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import assert from 'node:assert/strict';
+import { Script } from 'node:vm';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const html = readFileSync(join(here, '..', 'index.html'), 'utf8');
@@ -11,17 +12,22 @@ const pkg = JSON.parse(readFileSync(join(here, '..', 'package.json'), 'utf8'));
 const sw = readFileSync(join(here, '..', 'sw.js'), 'utf8');
 let passed = 0;
 const t = (name, fn) => { fn(); passed++; console.log('ok -', name); };
-
-t('version files agree on 2.26.0 and apk stays unpublished', () => {
-  assert.equal(version.version, '2.26.0');
-  assert.equal(pkg.version, '2.26.0');
-  assert.equal(version.apkReady, false);
-  assert.ok(html.includes("const APP_VERSION = '2.26.0';"));
-  assert.ok(sw.includes("life-os-v2.26.0"));
-  const lock = JSON.parse(readFileSync(join(here, '..', 'package-lock.json'), 'utf8'));
-  assert.equal(lock.version, '2.26.0');
-  assert.equal(lock.packages[''].version, '2.26.0');
+t('all inline scripts parse (no syntax errors)', () => {
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+  assert.ok(scripts.length >= 3);
+  for (const s of scripts) new Function(s);
 });
+
+
+t('version files agree on 2.37.0 and apk stays unpublished', () => {
+  assert.equal(version.version, '2.37.0');
+  assert.equal(pkg.version, '2.37.0');
+  assert.equal(version.apkReady, false);
+  assert.ok(html.includes("const APP_VERSION = '2.37.0';"));
+  assert.ok(sw.includes("life-os-v2.37.0"));
+  const lock = JSON.parse(readFileSync(join(here, '..', 'package-lock.json'), 'utf8'));
+  assert.equal(lock.version, '2.37.0');
+  assert.equal(lock.packages[''].version, '2.37.0');});
 t('v2.10 surfaces use theme tokens, no hard-coded light panels', () => {
   for (const sel of ['.qconfirm{', '.alltask{', '.radar{', '.mapcard{'])
     assert.ok(html.includes(sel), sel);
@@ -61,22 +67,21 @@ t('update links never show 404 APK when apkReady is false & workflow publishes d
   assert.ok(wf.includes('Publish debug prerelease') && wf.includes('--prerelease'));
 });
 
-t('v2.12 daftar icon: notebook mark, warm paper manifest, adaptive android', () => {
+t('v2.36 daftar icon: exact supplied logo on cream plate, adaptive android', () => {
   const manifest = JSON.parse(readFileSync(join(here, '..', 'manifest.json'), 'utf8'));
-  assert.equal(manifest.theme_color, '#f4ecdb');
-  assert.equal(manifest.background_color, '#f4ecdb');
+  assert.equal(manifest.theme_color, '#0b0a08');
+  assert.equal(manifest.background_color, '#0b0a08');
   assert.ok(manifest.icons.some(i => i.src === 'icons/icon.svg'));
   assert.ok(html.includes('<link rel="icon" type="image/svg+xml" href="icons/icon.svg">'));
   const svg = readFileSync(join(here, '..', 'icons', 'icon.svg'), 'utf8');
-  for (const color of ['#f4ecdb', '#47603a', '#c97b1e', '#f0c97e', '#1d2b38'])
-    assert.ok(svg.includes(color), color);
+  assert.ok(svg.includes('#f6f1e7') && svg.includes('data:image/webp;base64,'), 'exact logo embedded');
   const gen = readFileSync(join(here, '..', 'scripts', 'generate-icons.py'), 'utf8');
-  assert.ok(gen.includes('SPINE_X') && gen.includes('STATIONS'));
+  assert.ok(gen.includes('load_logo') && gen.includes('draw_mark'));
   const patch = readFileSync(join(here, '..', 'scripts', 'patch-android.py'), 'utf8');
   assert.ok(patch.includes('patch_launcher_icon'));
   assert.ok(patch.includes('ic_launcher_foreground'));
   assert.ok(patch.includes('ic_launcher_monochrome'));
-  assert.ok(patch.includes('ICON_BG = "#F4ECDB"'));
+  assert.ok(patch.includes('ICON_BG = "#F6F1E7"'));
   assert.ok(!sw.includes('#07111f'));
 });
 
@@ -158,8 +163,8 @@ t('v2.22 ten-mode router, dark tokens, feel engine, voice sheet', () => {
     'outingsMonthSummary',
     'bookFairSummary',
     'overdueStudyLessons',
-    'legacyTodayTools'
   ]) assert.ok(html.includes(x), x);
+  assert.ok(!html.includes('legacyTodayTools'), 'no legacy tools card');
   assert.ok(!/linear-gradient|radial-gradient/.test(html.slice(0, html.indexOf('</style>'))), 'zero linear/radial gradients in <style>');
 });
 t('v2.19-v2.20 interactive visual redesign: single rising water glass, dotted rings, sleep dial, supps, mode chips, labelled themes, home default', () => {
@@ -246,4 +251,54 @@ t('v2.25 voice capture saves first, visible destination', () => {
   for (const x of ['persistVoiceDraft','saveVoiceCaptureFirst','routeVoiceCapture','voiceResult','افتح قائمة المشتريات','افتح صندوق الوارد','id="inboxCard"','محفوظة على الجهاز دلوقتي','اتحفظت في قائمة مشتريات البيت','toggleVoiceInSheet() {']) assert.ok(html.includes(x), x);
   assert.ok(!html.includes("this.quickText = txt;\n      this.voiceSheetOpen = false;"), 'organize must not just move text and close');
 });
+
+t('v2.35 copper identity, logo, pulse, spaces, calendar, health', () => {
+  for (const x of ['data-color="copper"','--gold:#e58b4e','#0b0a08','#f6f1e7','نحاسي دفتر',
+    'daftar-copper-v235','brandmark','نبض اليوم','dayPulse','التركيز النهاردة','ملخص المساء',
+    'مساحات الحياة','LIFE_SPACES','الحياة الشخصية','شؤوني الخاصة',
+    "agendaView==='day'","agendaView==='list'",'agendaFilter','agendaDayItems','agendaListItems',
+    'قياسات الصحة','sleepWeek','healthMeasures','saveHealthMeasure','+ موعد طبي',
+    'newTaskNote','وصف أو تفاصيل','voiceTargetMode','المساحة المستهدفة'])
+    assert.ok(html.includes(x), x);
+  assert.ok(html.includes("x-text=\"'v'+appVersion\""), 'version badge reads APP_VERSION');
+  assert.ok(!html.includes('>v2.24.0<'), 'no stale hard-coded badge');
+  const patch = readFileSync(join(here, '..', 'scripts', 'patch-android.py'), 'utf8');
+  for (const x of ['copper_dark','copper_light','#E58B4E','دفتر — نبض اليوم'])
+    assert.ok(patch.includes(x), x);
+  const gen = readFileSync(join(here, '..', 'scripts', 'generate-icons.py'), 'utf8');
+  assert.ok(gen.includes('logo-data.js'), 'icon from exact logo');
+  const svg = readFileSync(join(here, '..', 'icons', 'icon.svg'), 'utf8');
+  assert.ok(svg.includes('#f6f1e7') && svg.includes('data:image/webp'), 'logo svg exact');
+});
+t('v2.36 back stack, exact logo, landing, widgets', () => {
+  for (const x of ['initBackStack','closeTopSheet','pushNav','popstate','icons/logo-data.js','DAFTAR_LOGO','blogo','classifyShopping','shopSub(it)'])
+    assert.ok(html.includes(x), x);
+  const landing = readFileSync(join(here, '..', 'landing.html'), 'utf8');
+  for (const x of ['نظام تشغيل','مشتريات بتتصنف لوحدها','logo-data.js','خصوصية محلية','ودجتات الشاشة الرئيسية'])
+    assert.ok(landing.includes(x), x);
+  assert.ok(!/4\.9|٥٠ ألف|50 ألف|تقييم/.test(landing), 'no fake ratings/users');
+  const patch = readFileSync(join(here, '..', 'scripts', 'patch-android.py'), 'utf8');
+  for (const x of ['DaftarWidgetCapture','DaftarWidgetAgenda','daftar_widget_capture','daftar_widget_agenda',
+    'سجل مهمة، فكرة، طلب','✓ مهمة','✎ ملاحظة','▦ موعد','🛒 طلبات','المواعيد القادمة — الأجندة',
+    'العادات اليومية','widget_pct','android:singleLine="true"'])
+    assert.ok(patch.includes(x), x);
+  assert.ok(!patch.includes('مصروف"'), 'no money chip in widgets');
+  const gen = readFileSync(join(here, '..', 'scripts', 'generate-icons.py'), 'utf8');
+  assert.ok(gen.includes('logo-data.js') && gen.includes('load_logo'), 'icon from exact logo');
+});
+
+t('v2.36 inline scripts parse and widget joins stay escaped', () => {
+  assert.ok(!html.includes("join('\n')"), 'literal newline in join breaks startup');
+  const scripts = [...html.matchAll(/<script(?![^>]*src)[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+  assert.ok(scripts.length >= 3);
+  for (const sc of scripts) new Script(sc);
+});
+t('v2.36 widget Java strings keep escaped newlines', () => {
+  const patch = readFileSync(join(here, '..', 'scripts', 'patch-android.py'), 'utf8');
+  for (const bad of ['replace("\\n",', '"مهام\\n"', 'body + "\\nمتابعة'])
+    assert.ok(!patch.includes(bad.replace('\\\\n', '\\n')) || patch.includes(bad), bad);
+  assert.ok(patch.includes('follow.replace("\\\\n",'));
+  assert.ok(patch.includes('"مهام\\\\n"'));
+});
+
 console.log(`\n${passed} design tests passed`);

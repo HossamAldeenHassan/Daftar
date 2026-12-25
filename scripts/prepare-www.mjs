@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const www = join(root, 'www');
-const FILES = ['index.html', 'sw.js', 'manifest.json'];
+const FILES = ['index.html', 'landing.html', 'sw.js', 'manifest.json'];
 const DIRS = ['icons'];
 
 for (const name of [...FILES, ...DIRS]) {

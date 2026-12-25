@@ -6,28 +6,35 @@
 <!-- CSP: 'unsafe-eval' is required by bundled Alpine.js 3.14.1 expression evaluator; no external scripts/CDNs, network restricted to GitHub version check only. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://raw.githubusercontent.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>دفتر</title>
-<meta name="theme-color" content="#f4ecdb">
+<meta name="theme-color" content="#0b0a08">
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
+<script src="icons/logo-data.js"></script>
 <script>
 /* المظهر قبل أول رسم: الاختيار اليدوي محفوظ في الإعدادات (IndexedDB)
    ومرآته هنا في localStorage عشان ما يحصلش وميض فاتح قبل الإقلاع */
 (function(){try{
   var t=localStorage.getItem('daftar-theme');
   var c=localStorage.getItem('daftar-color-theme');
-  document.documentElement.dataset.color=['green','blue','violet'].includes(c)?c:'green';
+  /* v2.35: الهوية النحاسية الجديدة هي الافتراضية؛ مرة واحدة بس بنحوّل
+     اللي على الافتراضي القديم، وبعدها اختيار المستخدم يفضل زي ما هو */
+  if(!localStorage.getItem('daftar-copper-v235')){
+    localStorage.setItem('daftar-copper-v235','1');
+    if(!c||c==='green'){ c='copper'; localStorage.setItem('daftar-color-theme','copper'); }
+  }
+  document.documentElement.dataset.color=['copper','green','blue','violet'].includes(c)?c:'copper';
   /* صباحي فاتح، مسائي داكن، وتلقائي حسب ساعة الجهاز */
   var h=new Date().getHours();
   var dark=t==='dark'||((!t||t==='auto')&&false);
   if(t==='auto-time') dark=(h<6||h>=18);
   document.documentElement.dataset.theme=dark?'dark':'light';
   document.documentElement.style.colorScheme=dark?'dark':'light';
-}catch(e){document.documentElement.dataset.theme='light';document.documentElement.dataset.color='green';document.documentElement.style.colorScheme='light';}})();
+}catch(e){document.documentElement.dataset.theme='light';document.documentElement.dataset.color='copper';document.documentElement.style.colorScheme='light';}})();
 </script>
 <!--
-  دفتر — v2.21.0
+  دفتر — v2.37.0
   ملف واحد، بدون build، بدون اعتماديات وقت التشغيل.
   المكتبات مضمّنة:
     Dexie 4.0.8      https://unpkg.com/dexie@4.0.8/dist/dexie.min.js
@@ -488,7 +495,7 @@
   .bar.green > i{background:#3f7d5c}
 
   /* ---------- لوحة الأوامر ---------- */
-  .overlay{position:fixed;inset:0;background:rgba(36,31,24,.32);backdrop-filter:blur(4px);z-index:60;
+  .overlay{position:fixed;inset:0;background:rgba(36,31,24,.32);backdrop-filter:blur(4px);z-index:110;
     display:flex;align-items:flex-start;justify-content:center;padding:10vh 16px 16px}
   .palette{width:min(620px,100%);background:var(--surface);border:1px solid var(--line);
     border-radius:var(--r-xl);overflow:hidden;box-shadow:0 30px 70px -20px rgba(60,45,25,.45)}
@@ -1389,6 +1396,74 @@
     --hero:#48365f; --hero-2:#38294d; --hero-ink:#f6f0fb; --hero-sub:#ddd0ec; --hero-accent:#eec39b;
     --ok:#a8d8c2; --ok-text:#a8d8c2; --ok-soft:#263e35;
   }
+  /* v2.35 الهوية الرسمية: نحاسي وذهبي على كريمي فاتح / أسود دافئ داكن
+     (من لوجو دفتر الجديد وصور التصميم اللي اختارها حسام) */
+  :root[data-color="copper"]{
+    --bg:#f6f1e7; --bg-2:#efe6d6; --surface:#fffdf8; --surface-2:#faf4e8; --surface-3:#ffffff;
+    --line:#e3d5bd; --line-2:#eee2cc; --text:#191c26; --text-2:#4a4238; --text-3:#6b5f4e;
+    --gold:#c96f3b; --gold-text:#a35424; --gold-deco:#e58b4e; --gold-2:#e3c39a;
+    --gold-soft:#f7e8d8; --gold-grad:#fdf6ea; --on-gold:#fff8ee;
+    --blue:#2e7d78; --blue-soft:#e0efec; --blue-text:#22655f;
+    --ink:#191c26; --ink-2:#2b2f3d; --ink-bg:#191c26; --on-ink:#f6ead6; --toast-bg:#191c26;
+    --topbar-bg:rgba(255,253,248,.92); --mobilebar-bg:rgba(255,253,248,.97);
+    --glow-1:#f3e3c8; --glow-2:#f7e8d8; --day-today:#fdf3e2; --cream-2:#faf2e2;
+    --hero:#1d1a16; --hero-2:#14110d; --hero-ink:#f8f1e2; --hero-sub:#d9c8a8; --hero-accent:#e58b4e;
+    --ok:#3f7a52; --ok-text:#336544; --ok-soft:#e6f0e4;
+    --warn:#9a5a12; --warn-soft:#f9ecd4;
+    --bad:#b04a2e; --bad-text:#9c3f26; --bad-soft:#f9e4da;
+  }
+  :root[data-color="copper"][data-theme="dark"]{
+    --bg:#0b0a08; --bg-2:#12100d; --surface:#16130f; --surface-2:#1d1913; --surface-3:#26201a;
+    --line:#3d3325; --line-2:#2c261c; --text:#f6efe0; --text-2:#e3d5ba; --text-3:#c4b294;
+    --gold:#e58b4e; --gold-text:#f0a468; --gold-deco:#efc886; --gold-2:#6e5638;
+    --gold-soft:#2e2114; --gold-grad:#241a10; --on-gold:#241408;
+    --blue:#7fc4bd; --blue-soft:#17302d; --blue-text:#a5d8d2;
+    --ink:#f6efe0; --ink-2:#e8dcc2; --ink-bg:#e58b4e; --on-ink:#241408; --toast-bg:#26201a;
+    --topbar-bg:rgba(18,16,13,.94); --mobilebar-bg:rgba(22,19,15,.97);
+    --glow-1:#2a1e10; --glow-2:#1d160d; --day-today:#2a2114; --cream-2:#1d1913;
+    --hero:#1d1710; --hero-2:#120e09; --hero-ink:#f8f1e2; --hero-sub:#d9c8a8; --hero-accent:#e58b4e;
+    --ok:#a8d8b4; --ok-text:#a8d8b4; --ok-soft:#1e2e20;
+    --warn:#efc886; --warn-soft:#33270f;
+    --bad:#f0a08e; --bad-text:#f4b3a2; --bad-soft:#3a211a;
+    --sh:0 16px 36px -24px rgba(0,0,0,.9); --sh-sm:0 10px 24px -18px rgba(0,0,0,.85);
+  }
+  :root[data-color="copper"][data-theme="light"]{--text-2:#4a4238;--text-3:#63563f}
+  :root[data-color="copper"][data-theme="dark"]{--text-2:#ecdfc6;--text-3:#d3bf9c}
+  /* شعار دفتر: كلمة دفتر + نقطتان معيّنتان + شريط علامة نحاسي/ذهبي */
+  .brandmark{display:inline-flex;align-items:center;gap:7px}
+  .brandmark .bword{font-weight:900;font-size:19px;letter-spacing:0;color:var(--text);line-height:1}
+  .brandmark .blogo{display:block;height:34px;width:auto;background:#f6f1e7;border-radius:9px;padding:3px 8px;box-sizing:border-box}
+  .brandmark svg{flex:0 0 auto}
+  /* نبض اليوم: قوس تقدم حقيقي من مهام وعادات النهاردة */
+  .pulsecard{background:var(--hero);border:1px solid var(--line);
+    border-radius:26px;padding:18px;color:var(--hero-ink);position:relative;overflow:hidden}
+  .pulsecard::after{content:"";position:absolute;inset-inline-end:-70px;top:-90px;width:220px;height:220px;
+    border-radius:50%;background:var(--hero-accent);opacity:.10;pointer-events:none}
+  .pulse-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;position:relative;z-index:1}
+  .pulse-top .greet2{font-size:var(--fs-xl);font-weight:900;line-height:1.25}
+  .pulse-top .pdate{color:var(--hero-sub);font-size:var(--fs-sm);margin-top:2px}
+  .pulse-arc{display:grid;place-items:center;margin:6px 0 2px;position:relative;z-index:1}
+  .pulse-arc .pct{font-size:42px;font-weight:900;line-height:1;color:var(--hero-accent);font-variant-numeric:tabular-nums}
+  .pulse-arc .plbl{color:var(--hero-sub);font-size:var(--fs-sm);font-weight:700;margin-top:3px}
+  .pulse-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;position:relative;z-index:1;margin-top:8px}
+  .pulse-stats .pv{font-size:var(--fs-lg);font-weight:800;font-variant-numeric:tabular-nums}
+  .pulse-stats .pk{color:var(--hero-sub);font-size:var(--fs-xs);font-weight:700}
+  .pulse-focus{position:relative;z-index:1;margin-top:14px;border-top:1px solid rgba(239,200,134,.22);padding-top:12px}
+  .pulse-focus h3{margin:0 0 8px;font-size:var(--fs-md)}
+  .pulse-focus .pf-row{display:flex;align-items:center;gap:9px;padding:7px 0}
+  .pulse-focus .pf-row .t{flex:1;min-width:0;overflow-wrap:anywhere}
+  .pulse-focus .pf-check{width:30px;height:30px;border-radius:50%;border:2px solid var(--hero-accent);
+    background:transparent;color:var(--hero-accent);cursor:pointer;flex:0 0 auto;font-size:15px;line-height:1}
+  .pulse-evening{position:relative;z-index:1;margin-top:10px;color:var(--hero-sub);font-size:var(--fs-sm);
+    display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  /* مساحات الحياة الخمس */
+  .spacesgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .spacecard{text-align:start;border:1.5px solid var(--line);border-radius:20px;padding:14px;font:inherit;
+    cursor:pointer;color:var(--text);background:var(--surface-2);min-height:104px;display:flex;flex-direction:column;gap:4px}
+  .spacecard .sico2{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:19px;
+    background:color-mix(in srgb,var(--spc) 22%,transparent)}
+  .spacecard b{font-size:var(--fs-md)} .spacecard span{color:var(--text-2);font-size:var(--fs-sm);line-height:1.5}
+  .spacecard[aria-pressed="true"]{border-color:var(--spc);box-shadow:inset 0 0 0 1px var(--spc)}
   .theme-swatches{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
   .theme-swatch{min-height:48px;border:1.5px solid var(--line);background:var(--surface);color:var(--text);
     border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
@@ -1774,7 +1849,7 @@
   .ptabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .ptabs::-webkit-scrollbar{display:none}
   .ptabs button{flex:none;min-height:40px;border:1px solid var(--line);background:transparent;color:var(--text-2);font:inherit;font-size:13px;font-weight:600;padding:8px 15px;border-radius:99px;cursor:pointer;white-space:nowrap}
-  .ptabs button.on{background:var(--green-soft);color:var(--gold-text);border-color:rgba(74,222,128,.28);font-weight:700}
+  .ptabs button.on{background:var(--gold-soft);color:var(--gold-text);border-color:var(--gold);font-weight:700}
   @media (max-width:360px){.ptabs{gap:6px}.ptabs button{padding:7px 11px;font-size:12px}}
 
   /* شريط الأسبوع القابل للسحب تحت الصباع */
@@ -1830,10 +1905,6 @@
   .msos-btn{width:100%;min-height:48px;border:0;border-radius:18px;background:var(--red-soft);color:var(--bad-text);font:inherit;font-size:15px;font-weight:800;cursor:pointer;padding:12px 16px;display:flex;align-items:center;justify-content:center;gap:8px}
   .mnote{font-size:12px;color:var(--text-2);background:var(--surface-2);border-radius:16px;padding:11px 13px;line-height:1.55}
   .mback{display:inline-flex;align-items:center;gap:6px;color:var(--gold-text);font:inherit;font-size:13.5px;font-weight:700;border:0;background:transparent;padding:4px 0;cursor:pointer}
-  .legacy-fold{margin-top:10px;border:1px solid var(--line);border-radius:20px;background:var(--card);padding:6px 14px 12px}
-  .legacy-fold > summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;color:var(--text-2);cursor:pointer;list-style:none}
-  .legacy-fold > summary::-webkit-details-marker{display:none}
-  .legacy-fold > .legacy-body{display:flex;flex-direction:column;gap:12px;padding-top:8px}
 
   /* شبكة اختيار المود (10 مودات) */
   .modegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
@@ -1916,13 +1987,23 @@
   .tick.done{background:var(--green);border-color:var(--green)}
   .tick.done path{stroke-dashoffset:0}
   .mline.is-done{animation:settle 300ms cubic-bezier(.2,.9,.2,1) both}
-  .mline.is-done .t{color:var(--ink3,var(--text-3));text-decoration:line-through;text-decoration-color:rgba(255,255,255,.28)}
+  .mline.is-done .t{color:var(--ink3,var(--text-3))} /* v2.36: المشترى يبان بسعره ومحله من غير شطب */
+  .mline.is-done .s{color:var(--gold-text,var(--text-2));text-decoration:none;font-weight:700}
   :root[data-theme="light"] .mline.is-done .t{text-decoration-color:rgba(29,43,56,.32)}
   @media (prefers-reduced-motion:reduce){
     button,.mc,.opt,.vbar,.vact,.mic,.mline,.tick,.ptabs button,.seg button,.wk>div,.frow,.modechip,.themepill,.wkslide,.sw::after{transition:opacity 150ms ease!important}
     button:active,.mc:active,.opt:active,.vbar:active,.vact:active,.mic:active,.mline.tap:active,.tick:active,.ptabs button:active,.seg button:active,.wk>div:active,.frow:active{transform:none!important;opacity:.86}
     .msheet,.msheet .in,.modehub.screen-enter,.mline.is-done,.wave.live i{animation:none!important}
   }
+  /* v2.36 مساحات الحياة العشرون */
+  .sp20grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .sp20card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:11px 4px 9px;color:var(--text);font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:78px}
+  .sp20card .ic{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-size:17px;color:#14100c;background:var(--spc,#e58b4e)}
+  .sp20card b{font-size:12px;line-height:1.25;text-align:center}
+  .sp20card small{font-size:10.5px;color:var(--text-2)}
+  .sp20secs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+  .sp20secs button{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:999px;padding:7px 12px;font-family:inherit;font-size:12.5px;cursor:pointer}
+  .sp20secs button.on{background:var(--accent);color:#14100c;border-color:transparent;font-weight:800}
 </style>
 </head>
 <body>
@@ -1985,12 +2066,12 @@
   <header class="topbar">
     <h1 class="sr-only">دفتر</h1>
     <div class="who">
-      <div class="avatar" x-text="userInitial"></div>
+      <div class="brandmark" aria-label="دفتر"><img class="blogo" alt="دفتر" :src="window.DAFTAR_LOGO || ''"></div>
       <div>
         <div class="hello" x-text="greeting || 'أهلاً'"></div>
         <div class="name" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
           <span x-text="userName"></span>
-          <span class="verbadge" dir="ltr">v2.24.0</span>
+          <span class="verbadge" dir="ltr" x-text="'v'+appVersion"></span>
         </div>
       </div>
     </div>
@@ -2093,6 +2174,64 @@
 
       <!-- ============ النهاردة / شاشة المود الموحّدة (v2.22.0) ============ -->
       <section role="tabpanel" aria-label="النهاردة" x-show="tab==='today'" style="display:flex;flex-direction:column;gap:12px">
+        <!-- v2.35 نبض اليوم: تقدم حقيقي من مهام وعادات ومواعيد النهاردة -->
+        <div class="pulsecard" x-show="settings.lifeMode!=='kids' && settings.spacePrefs.showPulse !== false" aria-label="نبض اليوم">
+          <div class="pulse-top">
+            <div>
+              <div class="greet2" x-text="(greeting || 'أهلاً') + (userName ? '، ' + userName : '')"></div>
+              <div class="pdate" x-text="dateLabel"></div>
+            </div>
+            <button type="button" class="btn sm ghost" style="color:var(--hero-sub);border-color:rgba(239,200,134,.35)" @click="modePickerOpen=true">مساحات الحياة</button>
+          </div>
+          <div class="pulse-arc">
+            <svg width="210" height="118" viewBox="0 0 210 118" aria-hidden="true">
+              <path d="M18 108 A92 92 0 0 1 192 108" fill="none" stroke="rgba(239,200,134,.18)" stroke-width="13" stroke-linecap="round"/>
+              <path d="M18 108 A92 92 0 0 1 192 108" fill="none" stroke="#e58b4e" stroke-width="13" stroke-linecap="round"
+                    pathLength="100" :stroke-dasharray="dayPulse.pct + ' 100'"/>
+            </svg>
+            <div style="margin-top:-72px;text-align:center">
+              <div class="pct" x-text="fmtPlain(dayPulse.pct) + '%'"></div>
+              <div class="plbl">نبض اليوم</div>
+            </div>
+          </div>
+          <div class="pulse-stats">
+            <div><div class="pv" x-text="fmtPlain(dayPulse.tasksDone) + '/' + fmtPlain(dayPulse.tasksTotal)"></div><div class="pk">مهام</div></div>
+            <div><div class="pv" x-text="fmtPlain(todayEvents.length)"></div><div class="pk">مواعيد</div></div>
+            <div><div class="pv" x-text="fmtPlain(habitsDoneToday) + '/' + fmtPlain(habits.length)"></div><div class="pk">عادات</div></div>
+          </div>
+          <div class="pulse-focus">
+            <h3>التركيز النهاردة</h3>
+            <template x-for="t in todayTasks.slice(0,3)" :key="'pf-'+t.id">
+              <div class="pf-row">
+                <button type="button" class="pf-check" @click="completeTask(t)" :aria-label="'خلّص: ' + t.title">✓</button>
+                <span class="t" x-text="t.title"></span>
+                <span class="pill" x-show="t.priority" x-text="t.priority"></span>
+              </div>
+            </template>
+            <p x-show="!todayTasks.length" style="color:var(--hero-sub);margin:0">مفيش مهام النهاردة — أضف تلاتة وابدأ.</p>
+          </div>
+          <div class="pulse-evening">
+            <span>ملخص المساء</span>
+            <span x-text="'خلصت ' + fmtPlain(dayPulse.doneTotal) + ' · فاضل ' + fmtPlain(dayPulse.leftTotal)"></span>
+          </div>
+        </div>
+        <!-- v2.36 مساحات الحياة العشرون: مدخل مباشر من الرئيسية -->
+        <div class="card" x-show="settings.lifeMode!=='kids' && settings.spacePrefs.showSpacesHome !== false" style="margin-top:12px">
+          <div class="inline" style="justify-content:space-between;align-items:center">
+            <div><h3 style="margin:0">مساحات حياتك العشرون</h3>
+            <p class="muted" style="margin:3px 0 0;font-size:12.5px">شخصي · البيت · العمل · الصحة · السفر… كل مساحة بأقسامها</p></div>
+            <button type="button" class="btn sm primary" @click="modePickerOpen=true">كل المساحات</button>
+          </div>
+          <div class="sp20grid" style="margin-top:12px">
+            <template x-for="sp in space20HomeList" :key="'home-sp20-'+sp.key">
+              <button type="button" class="sp20card" :style="'--spc:'+sp.color" @click="openSpace20(sp.key)">
+                <span class="ic" x-text="sp.icon" aria-hidden="true"></span>
+                <b x-text="sp.label"></b>
+                <small x-text="space20OpenCount(sp.key) ? fmtPlain(space20OpenCount(sp.key))+' مفتوح' : 'فاضية'"></small>
+              </button>
+            </template>
+          </div>
+        </div>
         <div class="modehub screen-enter" :data-mode="settings.lifeMode" :key="'mh-'+modeEnterKey">
           <!-- 1) شريط تبويبات المود -->
           <div class="ptabs" role="tablist" :aria-label="'أقسام ' + currentLifeMode.label">
@@ -2165,14 +2304,14 @@
               <template x-for="g in homeShopGroups" :key="'hsg-'+g.shop">
                 <div>
                   <div class="mline">
-                    <span class="mic-tile" aria-hidden="true">🛒</span>
-                    <div class="b"><div class="t" x-text="g.shop"></div><div class="s" x-text="g.summary"></div></div>
+                    <span class="mic-tile" aria-hidden="true" x-text="g.icon"></span>
+                    <div class="b"><div class="t" x-text="g.cat + (g.place ? ' — ' + g.place : '')"></div><div class="s" x-text="g.summary"></div></div>
                     <span class="chip-off" x-text="fmtPlain(g.openCount)"></span>
                   </div>
                   <template x-for="it in g.items" :key="'hsi-'+it.id">
                     <div class="mline tap" :class="it.done?'is-done':''" @click="tapHomeShopping(it)" style="padding-inline-start:26px">
                       <span class="tick" :class="it.done?'done':''" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.6l4.2 4.2L19 7"/></svg></span>
-                      <div class="b"><div class="t" x-text="it.name+(it.qty?' · '+it.qty:'')"></div><div class="s" x-text="it.price ? (fmtPlain(it.price)+' ج.م') : priceHint(it.name)"></div></div>
+                      <div class="b"><div class="t" x-text="it.name+(it.qty?' · '+it.qty:'')"></div><div class="s" x-text="shopSub(it)"></div></div>
                       <span class="chip-off" x-show="!it.done">تم؟</span>
                     </div>
                   </template>
@@ -2250,7 +2389,7 @@
                 <div class="mline" :class="it.done?'is-done':''">
                   <span class="tick" :class="it.done?'done':''" @click="tapHomeShopping(it)"><svg viewBox="0 0 24 24"><path d="M5 12.6l4.2 4.2L19 7"/></svg></span>
                   <img x-show="it.photo" :src="it.photo" alt="" style="width:38px;height:38px;border-radius:10px;object-fit:cover;flex:none">
-                  <div class="b"><div class="t" x-text="it.name"></div><div class="s" x-text="[it.shop, it.price ? (fmtPlain(it.price)+' ج.م') : ''].filter(Boolean).join(' · ') || 'لسه من غير سعر'"></div></div>
+                  <div class="b"><div class="t" x-text="it.name"></div><div class="s" x-text="shopSub(it)"></div></div>
                   <span class="mtag" :class="it.priority==='مستعجل'?'r':(it.priority==='قريب'?'a':'')" x-text="it.priority||'قريب'"></span>
                   <button type="button" class="chip-ok" x-show="!it.done && it.price>0" @click="saveNeedToJar(it)">حوّش</button>
                 </div>
@@ -2272,6 +2411,45 @@
               <div class="mstat"><div class="k">مياه</div><div class="v" x-text="fmtPlain(waterGlass.ml)"></div><div class="k" style="margin:2px 0 0">مل</div></div>
               <div class="mstat"><div class="k">نوم</div><div class="v" x-text="wellnessToday.sleep?fmtPlain(wellnessToday.sleep)+' س':'—'"></div><div class="k" style="margin:2px 0 0">من 8 س</div></div>
               <div class="mstat"><div class="k">مزاج</div><div class="v" x-text="wellnessToday.mood==='هادي'?'🙂':(wellnessToday.mood==='تمام'?'😄':(wellnessToday.mood==='تعبان'?'😕':(wellnessToday.mood==='مضغوط'?'😞':'—')))"></div><div class="k" style="margin:2px 0 0" x-text="wellnessToday.mood||'لسه'"></div></div>
+            </div>
+            <!-- v2.35 الصحة: نوم آخر ٧ أيام + قياسات محلية -->
+            <div class="mcard-pad" style="display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                <b>النوم آخر ٧ أيام</b>
+                <button type="button" class="btn sm" @click="newEventType='شخصي'; go('agenda')">+ موعد طبي</button>
+              </div>
+              <div style="display:flex;align-items:flex-end;gap:8px;height:74px" aria-label="رسم نوم آخر سبعة أيام">
+                <template x-for="d in sleepWeek" :key="d.iso">
+                  <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end">
+                    <span style="font-size:11px;color:var(--text-2)" x-text="d.sleep ? fmtPlain(d.sleep) : '—'"></span>
+                    <i :style="'display:block;width:100%;max-width:26px;border-radius:7px 7px 3px 3px;background:var(--gold-deco);height:' + Math.max(4, d.sleep * 6) + 'px'"></i>
+                    <span style="font-size:11px;color:var(--text-3)" x-text="d.label"></span>
+                  </div>
+                </template>
+              </div>
+              <b>قياسات الصحة</b>
+              <div class="inline" style="gap:8px;flex-wrap:wrap">
+                <select x-model="healthForm.kind" aria-label="نوع القياس" style="max-width:130px">
+                  <option value="weight">وزن (كجم)</option>
+                  <option value="pressure">ضغط</option>
+                  <option value="sugar">سكر</option>
+                  <option value="note">ملاحظة</option>
+                </select>
+                <input x-model="healthForm.value" inputmode="decimal" placeholder="القيمة" aria-label="قيمة القياس" style="flex:1;min-width:100px">
+                <input x-model="healthForm.note" placeholder="ملاحظة (اختياري)" aria-label="ملاحظة القياس" style="flex:1;min-width:120px">
+                <button type="button" class="btn primary" @click="saveHealthMeasure()">سجّل</button>
+              </div>
+              <div class="list">
+                <template x-for="m in healthMeasuresRecent" :key="m.id">
+                  <div class="item">
+                    <span class="pill" x-text="healthKindLabel(m.kind)"></span>
+                    <div class="grow"><p class="title" x-text="m.value"></p>
+                      <p class="sub" x-text="shortDate(m.date) + (m.note ? ' · ' + m.note : '')"></p></div>
+                    <button type="button" class="btn sm tall ghost" @click="deleteHealthMeasure(m)" :aria-label="'احذف قياس ' + m.value">حذف</button>
+                  </div>
+                </template>
+                <div class="empty" x-show="!healthMeasuresRecent.length"><b>مفيش قياسات لسه</b>سجّل وزنك أو ضغطك أو سكرك وهتفضل محلية على جهازك.</div>
+              </div>
             </div>
             <div class="mcard-pad">
               <div style="display:flex;align-items:center;gap:8px">
@@ -2595,10 +2773,8 @@
           </div>
         </div>
 
-        <!-- أدوات النهاردة الكاملة (مقوّلة جوه details لحفظ كل الـ481 زرار و280 خانة من غير زحمة) -->
-        <details id="legacyTodayTools" class="legacy-fold" x-show="settings.lifeMode!=='kids'">
-          <summary><span>أدوات إضافية للنهاردة (تركيز، زكاة، وارد، ملاحظات)</span><span>▾</span></summary>
-          <div class="legacy-body">
+        <!-- أدوات النهاردة في مكانها مباشرة — من غير كارت «أدوات إضافية» الجامع (قرار إعادة البناء) -->
+        <div class="today-tools" x-show="settings.lifeMode!=='kids'" style="display:flex;flex-direction:column;gap:12px">
         <!-- شريط الأوضاع البصري القابل للضغط -->
         <div class="modechips" role="group" aria-label="اختيار وضع دفتر">
           <template x-for="m in lifeModes" :key="'mc-'+m.key">
@@ -2611,6 +2787,7 @@
 
         <!-- شريط السمات الملصق بوضوح بالكلام -->
         <div class="themebar themequick" role="group" aria-label="تبديل السمة والمظهر بسرعة">
+          <button type="button" class="themepill" :aria-pressed="settings.colorTheme==='copper'" @click="setColorTheme('copper')"><i style="background:#e58b4e"></i><span>نحاسي</span></button>
           <button type="button" class="themepill" :aria-pressed="settings.colorTheme==='green'" @click="setColorTheme('green')"><i style="background:#5c7a45"></i><span>أخضر</span></button>
           <button type="button" class="themepill" :aria-pressed="settings.colorTheme==='blue'" @click="setColorTheme('blue')"><i style="background:#4f7f9b"></i><span>أزرق</span></button>
           <button type="button" class="themepill" :aria-pressed="settings.colorTheme==='violet'" @click="setColorTheme('violet')"><i style="background:#7d639b"></i><span>بنفسجي</span></button>
@@ -2694,7 +2871,7 @@
               <span>اضغط تفتح</span>
             </button>
 
-            <button type="button" class="dring-card dr-mode" x-show="settings.lifeMode==='outings'" @click="lifeSub='outings'; go('life')">
+            <button type="button" class="dring-card dr-mode" x-show="settings.lifeMode==='out'" @click="lifeSub='outings'; go('life')">
               <span class="dr-svgwrap">
                 <svg viewBox="0 0 82 82" aria-hidden="true">
                   <circle cx="41" cy="41" r="32" fill="none" stroke="var(--line)" stroke-width="7" stroke-dasharray="4 6" stroke-linecap="round"/>
@@ -2708,7 +2885,7 @@
               <span>فسح وتجهيز</span>
             </button>
 
-            <button type="button" class="dring-card dr-mode" x-show="settings.lifeMode==='child'" @click="lifeSub='child'; go('life')">
+            <button type="button" class="dring-card dr-mode" x-show="settings.lifeMode==='kids'" @click="lifeSub='child'; go('life')">
               <span class="dr-svgwrap">
                 <svg viewBox="0 0 82 82" aria-hidden="true">
                   <circle cx="41" cy="41" r="32" fill="none" stroke="var(--line)" stroke-width="7" stroke-dasharray="4 6" stroke-linecap="round"/>
@@ -2884,7 +3061,7 @@
         </div>
 
         <!-- v2.6: رقم رئيسي واحد + دوائر ملخص سريع من بياناتك الحالية -->
-        <div class="card homestats" x-show="settings.lifeMode!=='child'">
+        <div class="card homestats" x-show="settings.lifeMode!=='kids'">
           <div class="herorow">
             <div style="min-width:0">
               <div class="herolabel" x-text="heroLabel"></div>
@@ -2899,7 +3076,7 @@
                       @click="setHeroMode('available')">المتاح</button>
               <button type="button" :aria-pressed="settings.heroMode==='monthNet'"
                       @click="setHeroMode('monthNet')">صافي الشهر</button>
-              <button type="button" x-show="settings.lifeMode!=='child' && settings.lifeMode!=='student'" :aria-pressed="settings.heroMode==='salaryLeft'"
+              <button type="button" x-show="settings.lifeMode!=='kids' && settings.lifeMode!=='study'" :aria-pressed="settings.heroMode==='salaryLeft'"
                       @click="setHeroMode('salaryLeft')">باقي المرتب</button>
             </div>
           </div>
@@ -3429,8 +3606,7 @@
             </template>
           </div>
         </div>
-          </div>
-        </details>
+        </div>
       </section>
 
       <!-- ============ الأجندة ============ -->
@@ -3473,12 +3649,58 @@
           </div>
         </div>
 
-        <!-- Phase 2B: أسبوع / شهر -->
+        <!-- v2.35 التقويم الموحّد: يوم / أسبوع / شهر / قائمة + فلتر نوع -->
         <div class="seg" role="tablist" aria-label="عرض الأجندة">
+          <button type="button" role="tab" :aria-selected="agendaView==='day'"
+                  :class="agendaView==='day' ? 'on' : ''" @click="agendaView='day'">يوم</button>
           <button type="button" role="tab" :aria-selected="agendaView==='week'"
                   :class="agendaView==='week' ? 'on' : ''" @click="agendaView='week'">أسبوع</button>
           <button type="button" role="tab" :aria-selected="agendaView==='month'"
                   :class="agendaView==='month' ? 'on' : ''" @click="agendaView='month'">شهر</button>
+          <button type="button" role="tab" :aria-selected="agendaView==='list'"
+                  :class="agendaView==='list' ? 'on' : ''" @click="agendaView='list'">قائمة</button>
+        </div>
+        <div class="seg" role="tablist" aria-label="فلتر نوع عناصر التقويم" x-show="agendaView==='day' || agendaView==='list'">
+          <button type="button" role="tab" :aria-selected="agendaFilter==='all'" :class="agendaFilter==='all' ? 'on' : ''" @click="agendaFilter='all'">الكل</button>
+          <button type="button" role="tab" :aria-selected="agendaFilter==='event'" :class="agendaFilter==='event' ? 'on' : ''" @click="agendaFilter='event'">مواعيد</button>
+          <button type="button" role="tab" :aria-selected="agendaFilter==='task'" :class="agendaFilter==='task' ? 'on' : ''" @click="agendaFilter='task'">مهام</button>
+        </div>
+        <div class="card" x-show="agendaView==='day'" x-cloak>
+          <div class="card-head">
+            <h2 x-text="dayName(selectedDay || today) + ' ' + shortDate(selectedDay || today) + ((selectedDay || today) === today ? ' — النهاردة' : '')"></h2>
+            <div class="inline">
+              <button class="btn sm tall" @click="shiftAgendaDay(-1)" aria-label="اليوم اللي فات">‹ اللي فات</button>
+              <button class="btn sm tall ghost" @click="pickCalDay(today)">النهاردة</button>
+              <button class="btn sm tall" @click="shiftAgendaDay(1)" aria-label="اليوم اللي جاي">اللي جاي ›</button>
+            </div>
+          </div>
+          <div class="list">
+            <template x-for="it in agendaDayItems" :key="it.kind+it.id">
+              <div class="item">
+                <span class="pill" :class="it.kind==='event' ? 'blue' : ''" x-text="it.kind==='event' ? 'موعد' : 'مهمة'"></span>
+                <div class="grow"><p class="title" :style="it.done ? 'text-decoration:line-through;color:var(--text-3)' : ''" x-text="it.title"></p>
+                  <p class="sub" x-text="it.sub"></p></div>
+                <button class="btn sm tall ghost" x-show="it.kind==='event'" @click="editEvent(it.raw)">تعديل</button>
+                <button class="btn sm tall" x-show="it.kind==='task' && !it.done" @click="completeTask(it.raw)">خلصت</button>
+              </div>
+            </template>
+            <div class="empty" x-show="!agendaDayItems.length"><b>اليوم فاضي</b>مفيش مواعيد ولا مهام في اليوم ده بالفلتر ده.</div>
+          </div>
+        </div>
+        <div class="card" x-show="agendaView==='list'" x-cloak>
+          <div class="card-head"><h2>القادم</h2><span class="muted">مواعيد ومهام جاية مرتبة بالتاريخ</span></div>
+          <div class="list">
+            <template x-for="it in agendaListItems" :key="'al'+it.kind+it.id">
+              <div class="item">
+                <span class="pill" :class="it.kind==='event' ? 'blue' : ''" x-text="it.kind==='event' ? 'موعد' : 'مهمة'"></span>
+                <div class="grow"><p class="title" x-text="it.title"></p>
+                  <p class="sub" x-text="dayName(it.date) + ' ' + shortDate(it.date) + (it.sub ? ' · ' + it.sub : '')"></p></div>
+                <button class="btn sm tall ghost" x-show="it.kind==='event'" @click="editEvent(it.raw)">تعديل</button>
+                <button class="btn sm tall" x-show="it.kind==='task'" @click="completeTask(it.raw)">خلصت</button>
+              </div>
+            </template>
+            <div class="empty" x-show="!agendaListItems.length"><b>مفيش حاجة جاية</b>ضيف موعد أو مهمة بتاريخ وهتظهر هنا.</div>
+          </div>
         </div>
         <div class="card" x-show="agendaView==='month'" x-cloak>
           <div class="card-head">
@@ -3599,7 +3821,7 @@
               <p x-text="currentLifeMode.hint"></p>
             </div>
           </div>
-          <div class="worktabs" x-show="settings.lifeMode==='all'" role="tablist" aria-label="مساحات حياتي">
+          <div class="worktabs" x-show="settings.lifeMode==='home'" role="tablist" aria-label="مساحات حياتي">
             <button type="button" role="tab" :class="lifeSub==='home'?'on':''" @click="lifeSub='home'">البيت</button>
             <button type="button" role="tab" :class="lifeSub==='outings'?'on':''" @click="lifeSub='outings'">الخروجات</button>
             <button type="button" role="tab" :class="lifeSub==='child'?'on':''" @click="lifeSub='child'">ركن الطفل</button>
@@ -3711,7 +3933,7 @@
         </div>
 
         <!-- مساحة الخروجات -->
-        <div x-show="lifeSub==='outings' || settings.lifeMode==='outings'" style="display:flex;flex-direction:column;gap:14px">
+        <div x-show="lifeSub==='outings' || settings.lifeMode==='out'" style="display:flex;flex-direction:column;gap:14px">
           <div class="card">
             <div class="life-iconhead">
               <span class="lico" style="--lc-bg:var(--blue-soft);--lc-fg:var(--blue-text)" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
@@ -3761,7 +3983,7 @@
         </div>
 
         <!-- ركن الطفل -->
-        <div x-show="lifeSub==='child' || settings.lifeMode==='child'" style="display:flex;flex-direction:column;gap:14px">
+        <div x-show="lifeSub==='child' || settings.lifeMode==='kids'" style="display:flex;flex-direction:column;gap:14px">
           <div class="card">
             <div class="life-iconhead">
               <span class="lico" style="--lc-bg:var(--gold-soft);--lc-fg:var(--gold-text)" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2l2.6 6.9H22l-5.8 4.4 2.2 6.9L12 16l-6.4 4.2 2.2-6.9L2 8.9h7.4z"/></svg></span>
@@ -5519,6 +5741,8 @@
             <input id="newTaskInput" placeholder="اسم المهمة" x-model="newTask"
                    :aria-invalid="!!errs.task" aria-describedby="taskErr"
                    @input="clearErr('task')" @keydown.enter="saveTask()">
+            <label class="sr-only" for="newTaskNote">وصف المهمة</label>
+            <input id="newTaskNote" placeholder="وصف أو تفاصيل (اختياري)" x-model="newTaskNote" maxlength="1000" style="flex:1;min-width:160px">
             <label class="sr-only" for="newTaskProject">المشروع</label>
             <select id="newTaskProject" x-model="newTaskProject" style="max-width:180px">
               <option value="">بدون مشروع</option>
@@ -6813,6 +7037,10 @@
               <p class="muted" style="margin:4px 0 0">تغيير الوضع مش بيحذف بياناتك — بيبدّل الأقسام الظاهرة بس.</p></div>
             <div class="full"><label>سمة اللون</label>
               <div class="theme-swatches theme-preview-grid" role="group" aria-label="سمة اللون">
+                <button type="button" class="theme-swatch theme-prev" style="--tp-bg:#16130f;--tp-fg:#f6efe0" :aria-pressed="settings.colorTheme==='copper'" @click="setColorTheme('copper')">
+                  <span class="tp-sw"><i style="background:#e58b4e"></i><i style="background:#efc886"></i><i style="background:#16130f"></i></span>
+                  <b>نحاسي دفتر</b>
+                </button>
                 <button type="button" class="theme-swatch theme-prev" style="--tp-bg:#f4ecdb;--tp-fg:#1d2b38" :aria-pressed="settings.colorTheme==='green'" @click="setColorTheme('green')">
                   <span class="tp-sw"><i style="background:#5c7a45"></i><i style="background:#c97b1e"></i><i style="background:#efe4ce"></i></span>
                   <b>أخضر هادئ</b>
@@ -7145,7 +7373,34 @@
     <div class="msheet" id="sh-switch" @click.self="modePickerOpen=false">
       <div class="in" role="dialog" aria-modal="true" aria-labelledby="modePickerTitle"
            @keydown.tab="trapFocus($event)" @keydown.escape="modePickerOpen=false">
-        <h3 id="modePickerTitle">غيّر المود</h3>
+        <h3 id="modePickerTitle">مساحات الحياة</h3>
+        <p class="mh-sub">خمس مساحات تجمع أنماط دفتر العشرة — اختار مساحة وبعدها النمط اللي يناسب يومك.</p>
+        <div class="spacesgrid" style="margin-bottom:14px">
+          <template x-for="sp in lifeSpaces" :key="sp.key">
+            <button type="button" class="spacecard" :style="'--spc:'+sp.color"
+                    :aria-pressed="sp.modes.includes(settings.lifeMode)" @click="openSpace(sp)">
+              <span class="sico2" x-text="sp.icon" aria-hidden="true"></span>
+              <b x-text="sp.label"></b>
+              <span x-text="sp.hint"></span>
+            </button>
+          </template>
+        </div>
+        <h3>مساحات حياتك العشرون</h3>
+        <p class="mh-sub">كل مساحة بأقسامها — دوس عليها وسجّل جواها على طول. كل حاجة محلية على جهازك.</p>
+        <div class="sp20grid" style="margin-bottom:14px">
+          <template x-for="sp in space20List" :key="'sp20-'+sp.key">
+            <button type="button" class="sp20card" :style="'--spc:'+sp.color+(space20IsHidden(sp.key)?';opacity:.45':'')" @click="openSpace20(sp.key)">
+              <span class="ic" x-text="sp.icon" aria-hidden="true"></span>
+              <b x-text="sp.label"></b>
+              <small x-text="space20IsHidden(sp.key) ? 'مخفية' : (space20IsPinned(sp.key) ? '📌 مثبتة' : (space20OpenCount(sp.key) ? fmtPlain(space20OpenCount(sp.key))+' مفتوح' : 'فاضية'))"></small>
+            </button>
+          </template>
+        </div>
+        <div class="feelset" style="margin-bottom:14px">
+          <button type="button" class="frow" @click="toggleDashPref('showPulse')"><span>نبض اليوم في الرئيسية</span><span class="sw" :class="settings.spacePrefs.showPulse!==false?'on':''"></span></button>
+          <button type="button" class="frow" @click="toggleDashPref('showSpacesHome')"><span>مساحات العشرين في الرئيسية</span><span class="sw" :class="settings.spacePrefs.showSpacesHome!==false?'on':''"></span></button>
+        </div>
+        <h3>غيّر المود</h3>
         <template x-for="m in lifeModes" :key="'sw-'+m.key">
           <button type="button" class="opt" :class="settings.lifeMode===m.key?'on':''" @click="setLifeMode(m.key)">
             <span x-text="m.icon" aria-hidden="true"></span>
@@ -7191,7 +7446,14 @@
       <div class="in" role="dialog" aria-modal="true" aria-label="فضّي دماغك هنا" @keydown.escape="voiceSheetOpen=false">
         <button type="button" class="xclose" aria-label="إغلاق" @click="voiceSheetOpen=false">✕</button>
         <h2 class="vh1">فضّي دماغك هنا</h2>
-        <p class="vp">اتكلم براحتك — أي حاجة في دماغك هتتسجل، وتترتب لوحدها في المود اللي انت فيه.</p>
+        <p class="vp">اتكلم براحتك — أي حاجة في دماغك هتتسجل، وتترتب لوحدها في المساحة اللي تختارها.</p>
+        <div class="inline" style="gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px" role="tablist" aria-label="المساحة المستهدفة">
+          <template x-for="m in lifeModes" :key="'qc-'+m.key">
+            <button type="button" class="btn sm tall" :class="(voiceTargetMode || settings.lifeMode)===m.key ? 'primary' : ''"
+                    :aria-pressed="(voiceTargetMode || settings.lifeMode)===m.key"
+                    @click="voiceTargetMode=m.key" x-text="m.icon + ' ' + m.label"></button>
+          </template>
+        </div>
         <button type="button" class="vmicbig" x-show="voiceSupported" :class="voiceListening?'on':''" @click="toggleVoiceInSheet()" aria-label="تسجيل صوتي">
           <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="9" y="2.6" width="6" height="10.6" rx="3"/><path d="M5.6 11.6a6.4 6.4 0 0 0 12.8 0"/><path d="M12 18v3.4"/></svg>
         </button>
@@ -7224,6 +7486,43 @@
     </div>
   </template>
 
+  <!-- مساحة من المساحات العشرين -->
+  <template x-if="space20Current">
+    <div class="msheet" id="sh-space20" @click.self="space20Open=''">
+      <div class="in" role="dialog" aria-modal="true" :aria-label="space20Current.label" @keydown.escape="space20Open=''">
+        <div class="inline" style="gap:10px;align-items:center">
+          <span class="sp20card" style="min-height:0;padding:0;border:0;background:transparent"><span class="ic" :style="'background:'+space20Current.color" x-text="space20Current.icon"></span></span>
+          <div style="flex:1"><h3 style="margin:0" x-text="space20Current.label"></h3>
+          <p class="mh-sub" style="margin:2px 0 0" x-text="space20Current.hint"></p></div>
+          <button type="button" class="btn sm ghost" @click="toggleSpace20Pin(space20Current.key)" x-text="space20IsPinned(space20Current.key)?'إلغاء التثبيت':'📌 ثبّت'"></button>
+          <button type="button" class="btn sm ghost" @click="toggleSpace20Hidden(space20Current.key)" x-text="space20IsHidden(space20Current.key)?'إظهار':'إخفاء'"></button>
+          <button type="button" class="btn sm ghost" @click="space20Open=''">رجوع</button>
+        </div>
+        <div class="sp20secs" role="tablist" aria-label="أقسام المساحة">
+          <template x-for="sec in space20Current.sections" :key="'sec-'+sec">
+            <button type="button" :class="space20Section===sec?'on':''" @click="space20Section=sec" x-text="sec"></button>
+          </template>
+        </div>
+        <div class="inline" style="gap:8px">
+          <input x-model="space20Draft" :placeholder="'أضف في «'+space20Section+'»…'" style="flex:1" @keydown.enter.prevent="addSpace20Item()">
+          <button type="button" class="btn primary" @click="addSpace20Item()">أضف</button>
+        </div>
+        <div class="list" style="margin-top:12px">
+          <template x-for="it in space20Items(space20Current.key).filter(x=>x.section===space20Section)" :key="it.id">
+            <div class="item">
+              <button type="button" class="check" :class="it.done?'done':''" @click="toggleSpace20Item(it)" :aria-label="it.done?'رجّعها':'علّمها تمت'"></button>
+              <span class="grow" :style="it.done?'text-decoration:line-through;opacity:.6':''" x-text="it.title"></span>
+              <button type="button" class="btn sm ghost" @click="removeSpace20Item(it)" aria-label="حذف">✕</button>
+            </div>
+          </template>
+          <div class="empty" x-show="!space20Items(space20Current.key).filter(x=>x.section===space20Section).length">
+            <b x-text="'«'+space20Section+'» فاضية لسه'"></b>اكتب أول حاجة فوق ودوس أضف — هتتحفظ هنا محليًا.
+          </div>
+        </div>
+      </div>
+    </div>
+  </template>
+
   <!-- شيت الطوارئ -->
   <template x-if="sosSheetOpen">
     <div class="msheet" id="sh-sos" @click.self="sosSheetOpen=false">
@@ -7247,6 +7546,7 @@
     <div class="msheet" id="sh-buy" @click.self="buyPromptItem=null">
       <div class="in" role="dialog" aria-modal="true" aria-label="تسجيل السعر والمحل" @keydown.escape="buyPromptItem=null">
         <h3 x-text="'جبت «' + buyPromptItem.name + '» بكام ومنين؟'"></h3>
+        <p class="mnote" style="margin:0 0 10px" x-text="'تصنيفها: ' + shopCat(buyPromptItem).icon + ' ' + shopCat(buyPromptItem).cat + ' — السعر والمحل هيبانوا على البند ومش هيتمسحوا'"></p>
         <div class="inline" style="gap:8px;flex-wrap:wrap">
           <input x-model="buyPriceDraft" inputmode="decimal" placeholder="السعر (اختياري)" style="flex:1;min-width:110px">
           <input x-model="buyShopDraft" placeholder="المحل (اختياري)" style="flex:1;min-width:110px">
@@ -7641,6 +7941,9 @@
 //# sourceMappingURL=dexie.min.js.map</script>
 <script>/* ================= أدوات مساعدة ================= */
 const SCHEMA_VERSION = 2;
+/* v2.37: حمولة التصدير schemaVersion 3 (شيم حماية بيانات 2.22–2.36 + حقول مستقبلية محفوظة).
+   قاعدة Dexie نفسها لسه 2 — جداولها schemaless، ومفيش ترحيل ولا كتابة فوق قاعدة أحدث. */
+const EXPORT_SCHEMA_VERSION = 3;
 /* ترحيل البيانات: أي تغيير في الشكل بياخد نسخة جديدة في Dexie
    مع دالة upgrade، والـSCHEMA_VERSION بيزيد معاها.
    v2: جداول جديدة بس (عادات/جمعيات/ميزانيات/نسخة نجاة) — مفيش تحويل لبيانات قديمة.
@@ -7665,12 +7968,99 @@ const MAX_ICS_BYTES = 5 * 1024 * 1024;
 const MAX_ICS_EVENTS = 2000;
 const MAX_MINOR = 1000000000000;               /* ١٠ مليار جنيه بالقروش — سقف أي مبلغ */
 
-const APP_VERSION = '2.26.0';
+const APP_VERSION = '2.37.0';
 const APP_BUILD = 'v' + APP_VERSION;
 /* ملف الإصدار على GitHub: الفحص بيقراه بس، وما بيبعتش أي بيانات أو معرّفات */
 const UPDATE_MANIFEST_URL =
   'https://raw.githubusercontent.com/HossamAldeenHassan/Daftar/main/version.json';
 const BASE_CUR = 'ج.م';
+
+/* ===== v2.37: شيم حماية البيانات — حفظ المجهول محروسًا =====
+   إعادة البناء من 2.21 ما تمسحش بيانات كتبتها نسخ 2.22–2.36 أو نسخة
+   مستقبلية: الحقول المعروفة بتتنقى بمنظّفاتها، وأي حقل مجهول (في prefs
+   أو جوه عناصر المصفوفات أو صفوف settings) بيتحفظ زي ما هو بشرط الحراسة:
+   رفض __proto__/constructor/prototype وأسماء الأسرار، سقف حجم وعمق وعدد
+   مفاتيح، وأنواع JSON بس. صف قفل PIN مستثنى دايمًا (انظر cleanSettingsRows). */
+const UNKNOWN_DROP = { drop: true };
+const UNKNOWN_MAX_TOTAL = 1024 * 1024; /* سقف بايتات المجهول المحفوظ في prefs كلها */
+const DANGEROUS_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+const isSensitiveKey = k => k === 'pin' ||
+  /(password|passwd|secret|token|api[-_]?key|private[-_]?key|credential|pin[-_]?(hash|code))/i.test(k);
+const isPlainObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+const guardedUnknownCopy = (v, budget, depth = 0) => {
+  if (depth > 8 || !budget || budget.left <= 0) return UNKNOWN_DROP;
+  if (v === null || typeof v === 'boolean') { budget.left -= 8; return v; }
+  if (typeof v === 'number') { budget.left -= 24; return isFinite(v) ? v : UNKNOWN_DROP; }
+  if (typeof v === 'string') {
+    if (v.length > 262144 || v.length > budget.left) return UNKNOWN_DROP;
+    budget.left -= v.length + 16; return v;
+  }
+  if (Array.isArray(v)) {
+    if (v.length > 1000) return UNKNOWN_DROP;
+    const out = [];
+    for (const item of v) {
+      const c = guardedUnknownCopy(item, budget, depth + 1);
+      if (c !== UNKNOWN_DROP) out.push(c);
+    }
+    return out;
+  }
+  if (isPlainObj(v)) {
+    const keys = Object.keys(v);
+    if (keys.length > 200) return UNKNOWN_DROP;
+    const out = {};
+    for (const k of keys) {
+      if (k.length > 120 || k.startsWith('_') || DANGEROUS_KEYS.has(k) ||
+          isSensitiveKey(k)) continue;
+      budget.left -= k.length + 16;
+      const c = guardedUnknownCopy(v[k], budget, depth + 1);
+      if (c !== UNKNOWN_DROP) out[k] = c;
+    }
+    return out;
+  }
+  return UNKNOWN_DROP;
+};
+/* قواميس مفاتيحها بيانات مش مخطط (معرّفات/تواريخ/تصنيفات): المنظّف بتاعها
+   هو الحكم، ودمج المجهول ما يعيدش قيم هو رفضها. */
+const UNKNOWN_SKIP_MERGE_KEYS = new Set(['notified', 'catStyles', 'smsRules',
+  'dayClose', 'recon', 'insightDismissals', 'personTags', 'reminderLog',
+  'reminderTemplates', 'wellness', 'lifeWheel', 'templates', 'pct']);
+/* دمج الحقول المجهولة من الخام في المنقّى: مفاتيح مش موجودة في المنقّى
+   بتتحفظ محروسة، والمشتركة بتتدمج جوهها (كائنات ومصفوفات بعناصرها
+   المتطابقة بالـid، أو بالترتيب لو الأطوال متساوية). القيم المعروفة
+   المنقّاة ما بتتلمسش أبدًا. */
+const mergeUnknownFields = (cleaned, raw, budget, depth = 0) => {
+  if (depth > 6 || !budget || budget.left <= 0) return cleaned;
+  if (Array.isArray(cleaned) && Array.isArray(raw)) {
+    const byId = new Map();
+    for (const r of raw) {
+      if (isPlainObj(r) && typeof r.id === 'string' && r.id && !byId.has(r.id)) {
+        byId.set(r.id, r);
+      }
+    }
+    cleaned.forEach((item, i) => {
+      if (!isPlainObj(item)) return;
+      const match = (typeof item.id === 'string' && byId.get(item.id)) ||
+        (cleaned.length === raw.length && isPlainObj(raw[i]) ? raw[i] : null);
+      if (match) mergeUnknownFields(item, match, budget, depth + 1);
+    });
+    return cleaned;
+  }
+  if (isPlainObj(cleaned) && isPlainObj(raw)) {
+    for (const k of Object.keys(raw)) {
+      if (k.length > 120 || k.startsWith('_') || DANGEROUS_KEYS.has(k) ||
+          isSensitiveKey(k)) continue;
+      if (!(k in cleaned)) {
+        const c = guardedUnknownCopy(raw[k], budget, depth + 1);
+        if (c !== UNKNOWN_DROP) cleaned[k] = c;
+      } else if (!UNKNOWN_SKIP_MERGE_KEYS.has(k)) {
+        mergeUnknownFields(cleaned[k], raw[k], budget, depth + 1);
+      }
+    }
+  }
+  return cleaned;
+};
+const mergeUnknownPrefs = (cleaned, raw) =>
+  mergeUnknownFields(cleaned, raw, { left: UNKNOWN_MAX_TOTAL });
 
 /* ================= نصوص الرسائل ================= */
 /* كل رسالة بتظهر للمستخدم في مكان واحد هنا، عشان تعديل الكلام يبقى من سطر واحد */
@@ -10821,6 +11211,7 @@ const cleanDocuments = v => {
 };
 const cleanMeds = v => {
   const out = [], seen = new Set();
+  const budget = { left: UNKNOWN_MAX_TOTAL };
   if (!Array.isArray(v)) return out;
   for (const m of v.slice(0, 500)) {
     if (!m || typeof m !== 'object' || Array.isArray(m)) continue;
@@ -10828,7 +11219,7 @@ const cleanMeds = v => {
     const med = String(m.med || '').trim().slice(0, 200);
     if (!id || !med || seen.has(id)) continue;
     seen.add(id);
-    out.push({
+    const item = {
       id,
       person: String(m.person || '').trim().slice(0, 200),
       med,
@@ -10843,7 +11234,8 @@ const cleanMeds = v => {
       note: String(m.note || '').trim().slice(0, 1000),
       deletedAt: (typeof m.deletedAt === 'string' && m.deletedAt)
         ? m.deletedAt.slice(0, 40) : null
-    });
+    };
+    out.push(mergeUnknownFields(item, m, budget));
   }
   return out;
 };
@@ -12024,23 +12416,33 @@ const LIFE_MODE_ALIASES = {
   all: 'home'
 };
 const LIFE_MODES = [
-  { key:'home', icon:'🏠', label:'البيت', hint:'طلبات وتصليحات ومصاريف البيت', tab:'today', work:false, lifeTab:'البيت', lifeView:'home', color:'#4ade80', modules:{agenda:true,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false}, ptabs:[{k:'today',l:'النهاردة'},{k:'shop',l:'مشتريات'},{k:'faults',l:'أعطال'},{k:'money',l:'فلوس',go:'money'}], dock:[{k:'today',i:'◉',l:'النهاردة',sub:'today'},{k:'shop',i:'🛒',l:'مشترياتي',sub:'shop'},{k:'faults',i:'🔧',l:'الأعطال',sub:'faults'},{k:'money',i:'💵',l:'فلوسي',go:'money'}] },
-  { key:'needs', icon:'🛍', label:'الطلبات', hint:'حاجات عايز تشتريها بالأولوية', tab:'today', work:false, lifeTab:'الطلبات', lifeView:'home', color:'#4ade80', modules:{agenda:false,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false}, ptabs:[{k:'all',l:'الكل'},{k:'urgent',l:'مستعجل'},{k:'soon',l:'قريب'},{k:'later',l:'بعيد'}], dock:[{k:'all',i:'◉',l:'الطلبات',sub:'all'},{k:'urgent',i:'⚡',l:'مستعجل',sub:'urgent'},{k:'jars',i:'🏺',l:'حصالات',go:'money'},{k:'home',i:'🏠',l:'البيت',mode:'home'}] },
-  { key:'personal', icon:'🌱', label:'الشخصي', hint:'قراءة ومياه ودوا ومذكرات', tab:'today', work:false, lifeTab:'', lifeView:'', color:'#4ade80', modules:{agenda:true,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false}, ptabs:[{k:'today',l:'النهاردة'},{k:'habits',l:'عاداتي',go:'growth'},{k:'reading',l:'قراءاتي'},{k:'notes',l:'مذكراتي'}], dock:[{k:'today',i:'◉',l:'النهاردة',sub:'today'},{k:'reading',i:'📖',l:'قراءاتي',sub:'reading'},{k:'habits',i:'🔁',l:'عاداتي',go:'growth'},{k:'notes',i:'✍️',l:'مذكراتي',sub:'notes'}] },
-  { key:'out', icon:'🚗', label:'الخروجات', hint:'خروجة وميزانية وتجهيز', tab:'today', work:false, lifeTab:'الخروجات', lifeView:'outings', color:'#4ade80', modules:{agenda:true,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false}, ptabs:[{k:'month',l:'الشهر'},{k:'list',l:'الخروجات'},{k:'prep',l:'التجهيز'}], dock:[{k:'month',i:'◉',l:'النهاردة',sub:'month'},{k:'list',i:'🚗',l:'الخروجات',sub:'list'},{k:'money',i:'💵',l:'مصروفي',go:'money'},{k:'prep',i:'🎒',l:'التجهيز',sub:'prep'}] },
-  { key:'work', icon:'💼', label:'الشغل والبيع', hint:'بضاعة وعملاء وطلبات وربح', tab:'today', work:true, lifeTab:'', lifeView:'', color:'#4ade80', modules:{agenda:true,clients:true,growth:true,commissions:true,catalog:true,reservoir:true,tax:true}, ptabs:[{k:'hub',l:'النهاردة'},{k:'orders',l:'الطلبات',go:'work'},{k:'clients',l:'العملاء',go:'clients'},{k:'money',l:'فلوس',go:'money'}], dock:[{k:'hub',i:'◉',l:'النهاردة',sub:'hub'},{k:'orders',i:'📦',l:'الطلبات',go:'work'},{k:'clients',i:'👥',l:'العملاء',go:'clients'},{k:'money',i:'💵',l:'الفلوس',go:'money'}] },
-  { key:'employee', icon:'👔', label:'الموظف', hint:'ساعات شغل ومهام ومرتب', tab:'today', work:false, lifeTab:'', lifeView:'', color:'#4ade80', modules:{agenda:true,clients:false,growth:true,commissions:false,catalog:false,reservoir:true,tax:false}, ptabs:[{k:'today',l:'النهاردة'},{k:'hours',l:'الساعات'},{k:'tasks',l:'المهام',go:'tasks'},{k:'money',l:'المرتب',go:'money'}], dock:[{k:'today',i:'◉',l:'النهاردة',sub:'today'},{k:'hours',i:'⏱',l:'الساعات',sub:'hours'},{k:'tasks',i:'✓',l:'المهام',go:'tasks'},{k:'money',i:'💵',l:'المرتب',go:'money'}] },
-  { key:'study', icon:'📚', label:'الطالب', hint:'دروس وواجب ومتأخر وتركيز', tab:'today', work:false, lifeTab:'', lifeView:'', color:'#4ade80', modules:{agenda:true,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false}, ptabs:[{k:'lessons',l:'دروسي'},{k:'hw',l:'الواجب'},{k:'late',l:'متأخر'}], dock:[{k:'lessons',i:'◉',l:'النهاردة',sub:'lessons'},{k:'hw',i:'✍️',l:'الواجب',sub:'hw'},{k:'late',i:'⚠️',l:'متأخر',sub:'late'},{k:'goals',i:'🎯',l:'أهدافي',go:'growth'}] },
-  { key:'teach', icon:'🧑‍🏫', label:'المعلم', hint:'تحضير وتصحيح ومتابعة طلاب', tab:'today', work:false, lifeTab:'', lifeView:'', color:'#4ade80', modules:{agenda:true,clients:true,growth:true,commissions:true,catalog:true,reservoir:true,tax:false}, ptabs:[{k:'today',l:'النهاردة'},{k:'prep',l:'التحضير'},{k:'subs',l:'الاشتراكات',go:'money'}], dock:[{k:'today',i:'◉',l:'النهاردة',sub:'today'},{k:'prep',i:'📝',l:'تحضير',sub:'prep'},{k:'clients',i:'👥',l:'الطلاب',go:'clients'},{k:'money',i:'💵',l:'اشتراكات',go:'money'}] },
-  { key:'kids', icon:'🧸', label:'ركن الأطفال', hint:'ألعاب ومصروف وحصالة لبس رمضان', tab:'today', work:false, lifeTab:'ركن الطفل', lifeView:'child', color:'#4ade80', modules:{agenda:false,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false}, ptabs:[{k:'today',l:'يومي'},{k:'games',l:'ألعابي'},{k:'jar',l:'حصالتي'}], dock:[{k:'today',i:'◉',l:'يومي',sub:'today'},{k:'games',i:'🎮',l:'ألعابي',sub:'games'},{k:'jar',i:'🏺',l:'حصالتي',sub:'jar'}] },
-  { key:'occ', icon:'🎉', label:'المناسبات', hint:'رمضان وعيد ومعرض الكتاب ومناسبات', tab:'today', work:false, lifeTab:'المناسبات', lifeView:'home', color:'#4ade80', modules:{agenda:true,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false}, ptabs:[{k:'upcoming',l:'قربت'},{k:'fair',l:'معرض الكتاب'},{k:'prep',l:'التجهيز'},{k:'budget',l:'الميزانية'}], dock:[{k:'upcoming',i:'◉',l:'النهاردة',sub:'upcoming'},{k:'fair',i:'📚',l:'المعرض',sub:'fair'},{k:'prep',i:'🎁',l:'التجهيز',sub:'prep'},{k:'money',i:'💵',l:'الميزانية',go:'money'}] }
+  { key:'home', icon:'🏠', label:'البيت', hint:'طلبات وتصليحات ومصاريف البيت', tab:'today', work:false, lifeTab:'البيت', lifeView:'home', color:'#e58b4e', modules:{agenda:true,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false}, ptabs:[{k:'today',l:'النهاردة'},{k:'shop',l:'مشتريات'},{k:'faults',l:'أعطال'},{k:'money',l:'فلوس',go:'money'}], dock:[{k:'today',i:'◉',l:'النهاردة',sub:'today'},{k:'shop',i:'🛒',l:'مشترياتي',sub:'shop'},{k:'faults',i:'🔧',l:'الأعطال',sub:'faults'},{k:'money',i:'💵',l:'فلوسي',go:'money'}] },
+  { key:'needs', icon:'🛍', label:'الطلبات', hint:'حاجات عايز تشتريها بالأولوية', tab:'today', work:false, lifeTab:'الطلبات', lifeView:'home', color:'#e58b4e', modules:{agenda:false,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false}, ptabs:[{k:'all',l:'الكل'},{k:'urgent',l:'مستعجل'},{k:'soon',l:'قريب'},{k:'later',l:'بعيد'}], dock:[{k:'all',i:'◉',l:'الطلبات',sub:'all'},{k:'urgent',i:'⚡',l:'مستعجل',sub:'urgent'},{k:'jars',i:'🏺',l:'حصالات',go:'money'},{k:'home',i:'🏠',l:'البيت',mode:'home'}] },
+  { key:'personal', icon:'🌱', label:'الشخصي', hint:'قراءة ومياه ودوا ومذكرات', tab:'today', work:false, lifeTab:'', lifeView:'', color:'#3fa08a', modules:{agenda:true,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false}, ptabs:[{k:'today',l:'النهاردة'},{k:'habits',l:'عاداتي',go:'growth'},{k:'reading',l:'قراءاتي'},{k:'notes',l:'مذكراتي'}], dock:[{k:'today',i:'◉',l:'النهاردة',sub:'today'},{k:'reading',i:'📖',l:'قراءاتي',sub:'reading'},{k:'habits',i:'🔁',l:'عاداتي',go:'growth'},{k:'notes',i:'✍️',l:'مذكراتي',sub:'notes'}] },
+  { key:'out', icon:'🚗', label:'الخروجات', hint:'خروجة وميزانية وتجهيز', tab:'today', work:false, lifeTab:'الخروجات', lifeView:'outings', color:'#c96f9b', modules:{agenda:true,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false}, ptabs:[{k:'month',l:'الشهر'},{k:'list',l:'الخروجات'},{k:'prep',l:'التجهيز'}], dock:[{k:'month',i:'◉',l:'النهاردة',sub:'month'},{k:'list',i:'🚗',l:'الخروجات',sub:'list'},{k:'money',i:'💵',l:'مصروفي',go:'money'},{k:'prep',i:'🎒',l:'التجهيز',sub:'prep'}] },
+  { key:'work', icon:'💼', label:'الشغل والبيع', hint:'بضاعة وعملاء وطلبات وربح', tab:'today', work:true, lifeTab:'', lifeView:'', color:'#d9a441', modules:{agenda:true,clients:true,growth:true,commissions:true,catalog:true,reservoir:true,tax:true}, ptabs:[{k:'hub',l:'النهاردة'},{k:'orders',l:'الطلبات',go:'work'},{k:'clients',l:'العملاء',go:'clients'},{k:'money',l:'فلوس',go:'money'}], dock:[{k:'hub',i:'◉',l:'النهاردة',sub:'hub'},{k:'orders',i:'📦',l:'الطلبات',go:'work'},{k:'clients',i:'👥',l:'العملاء',go:'clients'},{k:'money',i:'💵',l:'الفلوس',go:'money'}] },
+  { key:'employee', icon:'👔', label:'الموظف', hint:'ساعات شغل ومهام ومرتب', tab:'today', work:false, lifeTab:'', lifeView:'', color:'#d9a441', modules:{agenda:true,clients:false,growth:true,commissions:false,catalog:false,reservoir:true,tax:false}, ptabs:[{k:'today',l:'النهاردة'},{k:'hours',l:'الساعات'},{k:'tasks',l:'المهام',go:'tasks'},{k:'money',l:'المرتب',go:'money'}], dock:[{k:'today',i:'◉',l:'النهاردة',sub:'today'},{k:'hours',i:'⏱',l:'الساعات',sub:'hours'},{k:'tasks',i:'✓',l:'المهام',go:'tasks'},{k:'money',i:'💵',l:'المرتب',go:'money'}] },
+  { key:'study', icon:'📚', label:'الطالب', hint:'دروس وواجب ومتأخر وتركيز', tab:'today', work:false, lifeTab:'', lifeView:'', color:'#d9a441', modules:{agenda:true,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false}, ptabs:[{k:'lessons',l:'دروسي'},{k:'hw',l:'الواجب'},{k:'late',l:'متأخر'}], dock:[{k:'lessons',i:'◉',l:'النهاردة',sub:'lessons'},{k:'hw',i:'✍️',l:'الواجب',sub:'hw'},{k:'late',i:'⚠️',l:'متأخر',sub:'late'},{k:'goals',i:'🎯',l:'أهدافي',go:'growth'}] },
+  { key:'teach', icon:'🧑‍🏫', label:'المعلم', hint:'تحضير وتصحيح ومتابعة طلاب', tab:'today', work:false, lifeTab:'', lifeView:'', color:'#d9a441', modules:{agenda:true,clients:true,growth:true,commissions:true,catalog:true,reservoir:true,tax:false}, ptabs:[{k:'today',l:'النهاردة'},{k:'prep',l:'التحضير'},{k:'subs',l:'الاشتراكات',go:'money'}], dock:[{k:'today',i:'◉',l:'النهاردة',sub:'today'},{k:'prep',i:'📝',l:'تحضير',sub:'prep'},{k:'clients',i:'👥',l:'الطلاب',go:'clients'},{k:'money',i:'💵',l:'اشتراكات',go:'money'}] },
+  { key:'kids', icon:'🧸', label:'ركن الأطفال', hint:'ألعاب ومصروف وحصالة لبس رمضان', tab:'today', work:false, lifeTab:'ركن الطفل', lifeView:'child', color:'#e58b4e', modules:{agenda:false,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false}, ptabs:[{k:'today',l:'يومي'},{k:'games',l:'ألعابي'},{k:'jar',l:'حصالتي'}], dock:[{k:'today',i:'◉',l:'يومي',sub:'today'},{k:'games',i:'🎮',l:'ألعابي',sub:'games'},{k:'jar',i:'🏺',l:'حصالتي',sub:'jar'}] },
+  { key:'occ', icon:'🎉', label:'المناسبات', hint:'رمضان وعيد ومعرض الكتاب ومناسبات', tab:'today', work:false, lifeTab:'المناسبات', lifeView:'home', color:'#c96f9b', modules:{agenda:true,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false}, ptabs:[{k:'upcoming',l:'قربت'},{k:'fair',l:'معرض الكتاب'},{k:'prep',l:'التجهيز'},{k:'budget',l:'الميزانية'}], dock:[{k:'upcoming',i:'◉',l:'النهاردة',sub:'upcoming'},{k:'fair',i:'📚',l:'المعرض',sub:'fair'},{k:'prep',i:'🎁',l:'التجهيز',sub:'prep'},{k:'money',i:'💵',l:'الميزانية',go:'money'}] }
 ];
+/* v2.35 مساحات الحياة الخمس (رؤية prompt.txt): تجميع بصري للأنماط
+   العشرة الموجودة، من غير تغيير بيانات أو منطق أي نمط */
+const LIFE_SPACES = [
+  { key:'personal', icon:'🌱', label:'الحياة الشخصية', hint:'شخصي وصحة وعادات ومذكرات', color:'#3fa08a', modes:['personal'] },
+  { key:'home', icon:'🏠', label:'البيت والعائلة', hint:'بيت وطلبات وركن الأطفال', color:'#e58b4e', modes:['home','needs','kids'] },
+  { key:'work', icon:'💼', label:'العمل والدراسة', hint:'شغل وموظف وطالب ومعلم', color:'#d9a441', modes:['work','employee','study','teach'] },
+  { key:'events', icon:'🎉', label:'الفعاليات والرحلات', hint:'خروجات ومناسبات ومعرض الكتاب', color:'#c96f9b', modes:['out','occ'] },
+  { key:'affairs', icon:'🗂', label:'شؤوني الخاصة', hint:'فلوس ومستندات والتزامات', color:'#7d8fb0', modes:[], go:'money' }
+];
+const COLOR_THEMES = ['copper', 'green', 'blue', 'violet'];
+const LIFE_MODE_KEYS_ALL = [...new Set([...LIFE_MODES.map(m => m.key), ...Object.keys(LIFE_MODE_ALIASES)])];
 const cleanLifeMode = v => {
   const s = String(v || '').trim();
   const mapped = LIFE_MODE_ALIASES[s] || s;
   return LIFE_MODES.some(m => m.key === mapped) ? mapped : 'home';
-};
-const modeModulesFor = key => {
+};const modeModulesFor = key => {
   const m = LIFE_MODES.find(x => x.key === cleanLifeMode(key)) || LIFE_MODES[0];
   return cleanModules(m.modules);
 };
@@ -12135,20 +12537,88 @@ const cleanModeData = v => {
     }
   };
 };
+
+/* ===== v2.36: تصنيف المشتريات تلقائيًا بالمصري =====
+   كل حاجة بتتقال أو تتكتب بتتصنف لمحلها الطبيعي: مكرونة سوبرماركت،
+   فراولة فاكهة، بنادول ومناديل صيدلية، كاري وكركم عطار.
+   التصنيف بيتحسب من الاسم، فالبنود القديمة اللي كانت «عام»
+   بتتصنف لوحدها من غير ما نلمس بيانات حسام. */
+const SHOP_CATS = [
+  { cat: 'صيدلية', icon: '💊', words: ['بنادول','بانادول','دوا','دواء','كحة','كحه','مناديل','منديل','فيتامين','مسكن','قطرة','قطره','مرهم','بلاستر','كمامة','كمامه','مطهر جروح','شاش','قطن طبي','سرنجة','سرنجه','ترمومتر','حفاضات','حفاض','فوط صحية','فوط صحيه','معجون اسنان','معجون أسنان','فرشة اسنان','فرشة أسنان','غسول فم','مزيل عرق','شامبو','بلسم','كريم','لوشن','حلاقة','حلاقه','موس حلاقة','صابون وش','صابون وجه'] },
+  { cat: 'عطار', icon: '🧂', words: ['كاري','كركم','بهارات','توابل','فلفل اسود','فلفل أسود','كمون','قرفة','قرفه','زنجبيل','جنزبيل','حبهان','مستكة','مستكه','زعتر','بابريكا','شطة','شطه','كزبرة ناشفة','كزبره ناشفه','كسبرة ناشفة','ينسون','كركديه','تمر هندي','عرقسوس','مكسرات','لب','سوداني','فستق','كاجو','لوز','عين جمل','بندق','زبيب','جوز هند','فانيليا','بيكنج بودر','خميرة','خميره','نشا','كاكاو','سمسم','حبة البركة','حبه البركه','شمر','حلبه','حلبة','مغات','سحلب','قمر الدين','خروب','دوم'] },
+  { cat: 'فاكهة', icon: '🍓', words: ['فراولة','فراوله','موز','تفاح','برتقال','يوسفي','مانجو','مانجا','عنب','بطيخ','شمام','كنتالوب','خوخ','مشمش','كمثرى','كمثري','جوافة','جوافه','رمان','تين','بلح','تمر','اناناس','أناناس','كيوي','افوكادو','أفوكادو','ليمون','برقوق','كرز','توت','قشطة','قشطه','كاكا','بشملة','بشمله','حرنكش','نبق','جريب فروت','استفندي','سفندي'] },
+  { cat: 'خضار', icon: '🥦', words: ['طماطم','بطاطس','خيار','بصل','ثوم','توم','جزر','كوسة','كوسه','باذنجان','بتنجان','فلفل اخضر','فلفل أخضر','فلفل الوان','خس','جرجير','بقدونس','كزبرة خضرا','كزبرة خضراء','كسبرة خضرا','شبت','ملوخية','ملوخيه','بسلة','بسله','بامية','باميه','فاصوليا خضرا','لوبيا خضرا','سبانخ','قرنبيط','كرنب','بنجر','فجل','بطاطا','ذرة','دره','ذره','مشروم','عيش الغراب','قلقاس','خرشوف','كرفس','نعناع اخضر','ريحان','ورق عنب','محشي','خضرة','خضره'] },
+  { cat: 'لحوم ودواجن', icon: '🥩', words: ['لحمة','لحمه','فراخ','دجاج','كبدة','كبده','سجق','مفروم','بانيه','شاورما','كفتة','كفته','برجر','سمك','جمبري','تونة','تونه','سردين','رنجة','رنجه','فسيخ','بط','حمام','ارانب','أرانب','ريش','موزة لحمة','لانشون','بسطرمة','بسطرمه','هوت دوج','نقانق','كابوريا','سبيط','فيليه'] },
+  { cat: 'ألبان وبيض', icon: '🧀', words: ['لبن','حليب','جبنة','جبنه','زبادي','بيض','قشطة','قشطه','زبدة','زبده','سمنة','سمنه','كريمة','كريمه','رايب','لبنة','لبنه','موتزاريلا','شيدر','رومي','قريش','فيتا','مثلثات','كيري'] },
+  { cat: 'مخبوزات', icon: '🍞', words: ['عيش','فينو','توست','كرواسون','بقسماط','قرص','فطير','كحك','بسكويت سادة','عيش بلدي','عيش شامي','عيش فينو','رقاق','جلاش','سمبوسة','سمبوسه','باتيه','دنش','سينابون'] },
+  { cat: 'منظفات', icon: '🧴', words: ['مسحوق غسيل','صابون مواعين','سائل مواعين','كلور','منعم','اكياس زبالة','أكياس زبالة','اسفنجة','اسفنجه','ليفة','ليفه','مطهر ارضيات','منظف','فلاش','هاربك','بريل','اوكسي','تايد','اريال','برسيل','داوني','كومفورت','فانيش','بيروسول','رش ناموس','مبيد'] },
+  { cat: 'أدوات منزلية', icon: '🏠', words: ['لمبة','لمبه','بطارية','بطاريه','مسمار','مفك','شريط لاصق','سلوتيب','ولاعة','ولاعه','كبريت','شمع','حبل','مقص','سكينة','سكينه','معلقة','معلقه','شوكة','شوكه','طبق','كوباية','كوبايه','حلة','حله','طاسة','طاسه','صينية','صينيه','فوطة مطبخ','مفرش','ستارة','ستاره','سجادة','سجاده','مخدة','مخده','بطانية','بطانيه','ملاية','ملايه'] },
+  { cat: 'مكتبة ودراسة', icon: '📚', words: ['كراسة','كراسه','كشكول','قلم','كتاب','شنطة مدرسة','مسطرة','مسطره','استيكة','استيكه','براية','برايه','الوان','ألوان','ورق','دفتر','ملزمة','ملزمه','آلة حاسبة','اله حاسبه'] },
+  { cat: 'ملابس', icon: '👕', words: ['تيشيرت','بنطلون','قميص','فستان','عباية','عبايه','جاكيت','شراب','جزمة','جزمه','كوتشي','شبشب','بيجامة','بيجامه','طرحة','طرحه','حزام','طاقية','طاقيه','كاب','جوانتي','كوفية','كوفيه'] },
+  { cat: 'سوبرماركت', icon: '🛒', words: ['مكرونة','مكرونه','رز','ارز','أرز','سكر','شاي','قهوة','قهوه','زيت','دقيق','عدس','فول','حمص','فاصوليا','لوبيا','صلصة','صلصه','خل','ملح','عسل','مربى','مربي','حلاوة','حلاوه','طحينة','طحينه','عصير','مياه معدنية','ميه معدنية','بيبسي','كولا','شيبسي','شوكولاتة','شوكولاته','بسكوت','بسكويت','كيك','كورن فليكس','شوفان','مايونيز','كاتشب','مستردة','مسترده','تونة','زيتون','مخلل','بسطرمة','نوتيلا','زبدة فول','فول سوداني','لبن بودرة','نسكافيه','كابتشينو','هووت شوكليت'] }
+];
+const normShopWord = t => String(t || '').toLowerCase()
+  .replace(/[ً-ٰٟ]/g, '').replace(/ـ/g, '')
+  .replace(/[إأآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+  .replace(/\s+/g, ' ').trim();
+const classifyShopping = name => {
+  const n = ' ' + normShopWord(name) + ' ';
+  if (!n.trim()) return { cat: 'عام', icon: '🛒' };
+  for (const g of SHOP_CATS) {
+    for (const w of g.words) {
+      if (n.includes(' ' + normShopWord(w) + ' ')) {
+        return { cat: g.cat, icon: g.icon };
+      }
+    }
+  }
+  return { cat: 'عام', icon: '🛒' };
+};
+const shoppingCatOf = it => {
+  if (!it) return { cat: 'عام', icon: '🛒' };
+  const saved = String(it.cat || '').trim();
+  if (saved && saved !== 'عام') {
+    const g = SHOP_CATS.find(x => x.cat === saved);
+    return { cat: saved, icon: g ? g.icon : '🛒' };
+  }
+  return classifyShopping(it.name);
+};
+
 const groupShoppingByShop = items => {
   const map = new Map();
   for (const it of (Array.isArray(items) ? items : [])) {
     if (!it || it.occasionId) continue;
-    const shop = String(it.shop || '').trim() || 'عام';
-    if (!map.has(shop)) map.set(shop, []);
-    map.get(shop).push(it);
+    const c = shoppingCatOf(it);
+    const shop = String(it.shop || '').trim();
+    /* التجميع بالتصنيف الطبيعي، واسم المحل اللي كتبه حسام بيبان
+       على البند نفسه وفي عنوان المجموعة لو كلها من محل واحد */
+    const key = c.cat;
+    if (!map.has(key)) map.set(key, { cat: c.cat, icon: c.icon, items: [], shops: new Set() });
+    const g = map.get(key);
+    g.items.push(it);
+    if (shop) g.shops.add(shop);
   }
-  return Array.from(map.entries()).map(([shop, list]) => ({
-    shop,
-    items: list,
-    openCount: list.filter(x => !x.done).length,
-    summary: list.map(x => x.name + (x.qty ? ' ' + x.qty : '')).join(' · ')
+  return Array.from(map.values()).map(g => ({
+    shop: g.cat,
+    cat: g.cat,
+    icon: g.icon,
+    place: g.shops.size === 1 ? Array.from(g.shops)[0] : '',
+    items: g.items,
+    openCount: g.items.filter(x => !x.done).length,
+    summary: g.items.map(x => x.name + (x.qty ? ' ' + x.qty : '')).join(' · ')
   }));
+};
+/* سطر البند بعد الشراء: التصنيف والسعر والمحل باينين دايمًا،
+   مش بيتشطبوا ولا بيختفوا */
+const shoppingItemSub = it => {
+  if (!it) return '';
+  const c = shoppingCatOf(it);
+  const parts = [c.cat];
+  if (Number(it.price) > 0) parts.push(it.price + ' ج.م');
+  const shop = String(it.shop || '').trim();
+  if (shop) parts.push('من ' + shop);
+  if (it.done && Number(it.price) > 0) parts.push('✓ اتشرت');
+  else if (it.done) parts.push('✓ خلصت');
+  return parts.join(' · ');
 };
 const NEED_PRIORITY_ORDER = { 'مستعجل': 0, 'قريب': 1, 'بعيد': 2 };
 const sortNeedsByPriority = items => (Array.isArray(items) ? items : [])
@@ -12532,8 +13002,7 @@ const cleanLifeSpace=v=>{
   };
 };
 /* v2.13–v2.19: طلبات وأسعار وخطة سنة وعافية وعجلة حياة — محلي في prefs، بلا جداول جديدة */
-const cleanShoppingItems=v=>{const out=[];if(!Array.isArray(v))return out;for(const x of v.slice(-300)){if(!x||typeof x!=='object')continue;const name=String(x.name||'').trim().slice(0,120);if(!name)continue;const pr=Number(x.price);const pri=['مستعجل','قريب','بعيد'].includes(x.priority)?x.priority:'قريب';out.push({id:String(x.id||name).slice(0,80),name,qty:String(x.qty||'').trim().slice(0,40),shop:String(x.shop||'').trim().slice(0,60),price:(isFinite(pr)&&pr>=0&&pr<=1000000)?Math.round(pr*100)/100:0,priority:pri,photo:typeof x.photo==='string'&&x.photo.startsWith('data:image/')&&x.photo.length<=250000?x.photo:'',occasionId:String(x.occasionId||'').trim().slice(0,60),corner:String(x.corner||'').trim().slice(0,80),done:x.done===true,createdAt:optTimestamp(x.createdAt)?x.createdAt:''});}return out;};
-const cleanPriceMemory=v=>{const out=[];if(!Array.isArray(v))return out;for(const x of v.slice(-1000)){if(!x||typeof x!=='object')continue;const product=String(x.product||'').trim().slice(0,120),place=String(x.place||'').trim().slice(0,120),price=Number(x.price);if(!product||!place||!isFinite(price)||price<=0||price>1000000)continue;out.push({id:String(x.id||product+place).slice(0,100),product,place,price:Math.round(price*100)/100,date:isRealISODate(x.date)?x.date:''});}return out;};
+const cleanShoppingItems=v=>{const out=[];const budget={left:UNKNOWN_MAX_TOTAL};if(!Array.isArray(v))return out;for(const x of v.slice(-300)){if(!x||typeof x!=='object')continue;const name=String(x.name||'').trim().slice(0,120);if(!name)continue;const pr=Number(x.price);const pri=['مستعجل','قريب','بعيد'].includes(x.priority)?x.priority:'قريب';out.push(mergeUnknownFields({id:String(x.id||name).slice(0,80),name,qty:String(x.qty||'').trim().slice(0,40),shop:String(x.shop||'').trim().slice(0,60),price:(isFinite(pr)&&pr>=0&&pr<=1000000)?Math.round(pr*100)/100:0,priority:pri,photo:typeof x.photo==='string'&&x.photo.startsWith('data:image/')&&x.photo.length<=250000?x.photo:'',occasionId:String(x.occasionId||'').trim().slice(0,60),cat:String(x.cat||'').trim().slice(0,40),corner:String(x.corner||'').trim().slice(0,80),done:x.done===true,createdAt:optTimestamp(x.createdAt)?x.createdAt:''},x,budget));}return out;};const cleanPriceMemory=v=>{const out=[];if(!Array.isArray(v))return out;for(const x of v.slice(-1000)){if(!x||typeof x!=='object')continue;const product=String(x.product||'').trim().slice(0,120),place=String(x.place||'').trim().slice(0,120),price=Number(x.price);if(!product||!place||!isFinite(price)||price<=0||price>1000000)continue;out.push({id:String(x.id||product+place).slice(0,100),product,place,price:Math.round(price*100)/100,date:isRealISODate(x.date)?x.date:''});}return out;};
 const SUPP_KEYS = DEFAULT_SUPPLEMENTS.map(s=>s.key);
 const cleanWellness=v=>{const o=(v&&typeof v==='object'&&!Array.isArray(v))?v:{};const out={};for(const k of Object.keys(o).slice(-90)){if(!/^\d{4}-\d{2}-\d{2}$/.test(k))continue;const d=o[k]||{};const supps=Array.isArray(d.supps)?[...new Set(d.supps.filter(s=>SUPP_KEYS.includes(s)))].slice(0,8):[];out[k]={water:Math.min(20,Math.max(0,Number(d.water)||0)),move:Math.min(600,Math.max(0,Number(d.move)||0)),sleep:Math.min(24,Math.max(0,Number(d.sleep)||0)),supps,supplements:d.supplements===true||supps.length>0,mood:['هادي','تمام','تعبان','مضغوط'].includes(d.mood)?d.mood:''};}return out;};
 const cleanHHMM=v=>{const s=String(v||'').trim();return /^\d{2}:\d{2}$/.test(s)?s:'';};
@@ -12613,7 +13082,7 @@ const DEFAULT_BIZ_TEMPLATES={
   return:'أهلًا {customer_name}، بخصوص مرتجع {product} هننسق معاك الاستلام والفحص ونبلغك بالنتيجة.',
   paid:'أهلًا {customer_name}، تم استلام مبلغ طلب {product} بنجاح. شكرًا لتعاملك معانا.'
 };
-const bizNum=v=>{const n=Number(String(v==null?'':v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/,/g,'.'));return isFinite(n)?Math.round(n*100)/100:0;};
+const bizNum=v=>{let t=String(v==null?'':v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9.,]/g,'');if(/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(t))t=t.replace(/,/g,'');else t=t.replace(/,/g,'.');const n=Number(t);return isFinite(n)?Math.round(n*100)/100:0;};
 const bizStr=(v,n)=>String(v||'').trim().slice(0,n||160);
 const bizArr=(v,fn,max)=>Array.isArray(v)?v.slice(-(max||500)).map(fn).filter(Boolean):[];
 const renderQuickReply=(tpl,order)=>{
@@ -12739,8 +13208,6 @@ const pricingCalc=x=>{
 const walletUsage=(biz,wallet,today)=>{const b=cleanBusiness(biz);const month=String(today||todayISO()).slice(0,7);const tx=b.walletTx.filter(x=>x.wallet===wallet);return{day:tx.filter(x=>x.date===today).reduce((a,x)=>a+x.amount,0),month:tx.filter(x=>String(x.date).startsWith(month)).reduce((a,x)=>a+x.amount,0),fees:tx.reduce((a,x)=>a+x.fee,0)};};
 const splitCapital=(amount,pcts)=>{const a=Math.max(0,bizNum(amount));const p=pcts||{};let c=Math.min(100,Math.max(0,bizNum(p.capital))),r=Math.min(100-c,Math.max(0,bizNum(p.reserve)));const capital=Math.round(a*c)/100,reserve=Math.round(a*r)/100;return{capital,reserve,salary:Math.round((a-capital-reserve)*100)/100};};
 
-/* تنقية صفوف الإعدادات: مفاتيح معروفة بس، والباقي بيترمي مش بيتراكم.
-   prefs بتتفلتر لحقولها المعروفة ونسبة الزكاة بتتطبيع لرقم. */
 const PREFS_KEYS = ['zakatRate', 'lastBackupAt', 'weekReviewAt', 'digits', 'theme', 'colorTheme', 'lifeMode', 'uiFont',
   'dayStartedAt', 'lastZakatAt', 'zakatCoveredUntil', 'notify', 'notified',
   'goldGrams', 'goldPricePerGramMinor', 'hawlStartDate', 'goldKarat', 'starterDone',
@@ -12755,9 +13222,70 @@ const PREFS_KEYS = ['zakatRate', 'lastBackupAt', 'weekReviewAt', 'digits', 'them
   /* v2.4 تحصيل محلي */ 'reminderTemplates', 'reminderLog', 'personTags',
   /* v2.6 */ 'heroMode',
   /* v2.7 */ 'insightDismissals',
-  /* v2.8–v2.22 */ 'modules', 'commissions', 'catalog', 'auditLog', 'shoppingItems', 'priceMemory', 'yearPlan', 'business', 'wellness', 'lifeWheel', 'lifeSpace', 'modeData'];
+  /* v2.8–v2.19 */ 'modules', 'commissions', 'catalog', 'auditLog', 'shoppingItems', 'priceMemory', 'yearPlan', 'business', 'wellness', 'lifeWheel', 'lifeSpace',
+  /* v2.37 شيم حماية بيانات 2.22–2.36 */ 'modeData', 'healthMeasures', 'spaces20', 'spacePrefs'];
+/* v2.35 قياسات صحة محلية: قائمة محدودة ومحققة، تدخل النسخة الاحتياطية */
+const cleanHealthMeasures = v => (Array.isArray(v) ? v : [])
+  .filter(m => m && typeof m === 'object' && ['weight','pressure','sugar','note'].includes(m.kind) &&
+    String(m.value || '').trim() && isRealISODate(m.date))
+  .map(m => ({ id: String(m.id || uid()), kind: m.kind,
+    value: String(m.value).trim().slice(0, 40), note: String(m.note || '').trim().slice(0, 200),
+    date: m.date }))
+  .slice(-365);
+
+/* ===== v2.36: مساحات الحياة العشرون =====
+   كل مساحة من صورة حسام: أقسامها الخاصة وبنود محلية محفوظة
+   في الإعدادات وتدخل النسخة الاحتياطية، فوق بيانات 2.26
+   من غير نظام بيانات موازٍ. */
+const SPACE20 = [
+  { key:'personal', label:'شخصي', icon:'◎', color:'#e58b4e', hint:'روتينك وعاداتك وأهدافك', sections:['أهدافي','قائمة أمنياتي','قائمة المؤجلة','قائمة الانتظار','مهام'] },
+  { key:'home', label:'البيت', icon:'⌂', color:'#d97757', hint:'تنظيف وصيانة ومشتريات البيت', sections:['جدول التنظيف','صيانة','مشتريات','مهام'] },
+  { key:'work', label:'العمل', icon:'▣', color:'#c9a86a', hint:'مشاريع ومهام ومواعيد الشغل', sections:['مشاريعي','مهام متكررة','مهام','مواعيد'] },
+  { key:'student', label:'الطالب', icon:'✎', color:'#8fb573', hint:'جدول وامتحانات ومذاكرة', sections:['الجدول','امتحانات','مهام','مصروفات'] },
+  { key:'events', label:'المناسبات', icon:'✦', color:'#e0a458', hint:'أعياد وتجمعات وقوالب جاهزة', sections:['قوالب المناسبات','مواعيد','مهام','قوائم'] },
+  { key:'health', label:'الصحة', icon:'♥', color:'#7fb069', hint:'مياه ونوم وأدوية وقياسات', sections:['المياه','النوم','الأدوية','الحركة','قياسات'] },
+  { key:'money', label:'المال', icon:'◈', color:'#d4a373', hint:'التزامات وميزانيات واشتراكات', sections:['التزامات وأقساط','ميزانيات','اشتراكات','مهام'] },
+  { key:'interests', label:'الاهتمامات', icon:'★', color:'#b08968', hint:'أفلام وكتب وألعاب وأماكن', sections:['قائمتي','ملاحظات','مهام'] },
+  { key:'family', label:'الأسرة', icon:'♡', color:'#e5989b', hint:'أفراد الأسرة واحتياجاتهم', sections:['أفراد الأسرة','احتياجاتهم','مهام','مواعيد'] },
+  { key:'learning', label:'التعلم', icon:'✿', color:'#90a955', hint:'كورسات ومهارات وتقدمك', sections:['الكورسات والمهارات','مهام','ملاحظات'] },
+  { key:'journal', label:'اليوميات', icon:'☰', color:'#a98467', hint:'يوميات وذكريات ومزاج', sections:['يومية النهاردة','ذكريات نفس اليوم','كل اليوميات'] },
+  { key:'travel', label:'السفر', icon:'✈', color:'#6a994e', hint:'رحلات وحجوزات وقوائم تجهيز', sections:['رحلاتك','حجوزات','قوائم','أوراق ومستندات','مهام'] },
+  { key:'wishlist', label:'الأمنيات والتجارب', icon:'☆', color:'#dda15e', hint:'حاجات نفسك فيها وتجارب', sections:['أمنيات','ملاحظات','مهام'] },
+  { key:'worship', label:'العبادات', icon:'☾', color:'#bc6c25', hint:'صلاة وورد وأذكار وصيام', sections:['تسجيل النهاردة','ورد القرآن','أذكار','صيام'] },
+  { key:'documents', label:'المستندات', icon:'▤', color:'#9c6644', hint:'ملفاتك وشهاداتك وضماناتك', sections:['ملفاتك','ملاحظات','مهام'] },
+  { key:'digital', label:'الحياة الرقمية', icon:'⌘', color:'#7f5539', hint:'اشتراكات وأدوات وطلبات أونلاين', sections:['اشتراكات رقمية','مشتريات رقمية','طلبات المنصات'] },
+  { key:'vehicle', label:'المركبة', icon:'⬢', color:'#606c38', hint:'عربيتك وصيانتها ومواعيدها', sections:['عربيتك','سجل الصيانة','مهام','ملاحظات'] },
+  { key:'pets', label:'الحيوانات', icon:'♞', color:'#588157', hint:'أكل وتطعيمات وبيطري', sections:['حيواناتك','تطعيمات وبيطري','سجل الوزن','مهام'] },
+  { key:'wardrobe', label:'الملابس', icon:'♜', color:'#b56576', hint:'قطعك وتنسيقاتك وقوائمك', sections:['قطعك','تنسيقات','قوائم','مهام'] },
+  { key:'assets', label:'الممتلكات', icon:'⬣', color:'#a26769', hint:'ممتلكاتك وضماناتها وملاحظاتها', sections:['ممتلكاتك','ملاحظات','مهام'] }
+];
+const cleanSpaces20 = v => {
+  const out = {};
+  const src = (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
+  for (const sp of SPACE20) {
+    const list = Array.isArray(src[sp.key]) ? src[sp.key] : [];
+    out[sp.key] = list.filter(x => x && typeof x === 'object' && String(x.title || '').trim())
+      .map(x => ({ id: String(x.id || uid()).slice(0, 80),
+        title: String(x.title).trim().slice(0, 160),
+        section: sp.sections.includes(x.section) ? x.section : sp.sections[0],
+        done: x.done === true,
+        createdAt: optTimestamp(x.createdAt) ? x.createdAt : '' }))
+      .slice(-200);
+  }
+  return out;
+};
+
+/* تفعيل/إخفاء وتثبيت المساحات + تخصيص الرئيسية (برومبت GPT: Modular + Dashboard customization) */
+const cleanSpacePrefs = v => {
+  const keys = SPACE20.map(x => x.key);
+  const pick = a => [...new Set((Array.isArray(a) ? a : []).filter(k => keys.includes(k)))].slice(0, 20);
+  const o = (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
+  return { pinned: pick(o.pinned), hidden: pick(o.hidden),
+    showPulse: o.showPulse !== false, showSpacesHome: o.showSpacesHome !== false };
+};
 const cleanSettingsRows = rows => {
   const out = [];
+  let unknownRows = 0;
   for (const r of (rows || [])) {
     if (!r || typeof r.key !== 'string') continue;
     if (r.key === 'prefs' && r.value && typeof r.value === 'object' && !Array.isArray(r.value)) {
@@ -12839,13 +13367,24 @@ const cleanSettingsRows = rows => {
       v.yearPlan = cleanYearPlan(v.yearPlan);
       v.business = cleanBusiness(v.business);
       v.wellness = cleanWellness(v.wellness);
+      v.healthMeasures = cleanHealthMeasures(v.healthMeasures);
+      v.spaces20 = cleanSpaces20(v.spaces20);
+      v.spacePrefs = cleanSpacePrefs(v.spacePrefs);
       v.lifeWheel = cleanLifeWheel(v.lifeWheel);
       v.lifeSpace = cleanLifeSpace(v.lifeSpace);
+      /* v2.37 شيم: حقول 2.22–2.36 بمنظّفاتها، وcopper وموداتها الجديدة
+         بتتحفظ زي ما هي، والمجهول بيتحفظ محروسًا بدل المسح الصامت */
       v.modeData = cleanModeData(v.modeData);
-      out.push({ key: 'prefs', value: v });
+      v.healthMeasures = cleanHealthMeasures(v.healthMeasures);
+      v.spaces20 = cleanSpaces20(v.spaces20);
+      v.spacePrefs = cleanSpacePrefs(v.spacePrefs);
+      v.colorTheme = COLOR_THEMES.includes(v.colorTheme) ? v.colorTheme : 'green';
+      v.lifeMode = cleanLifeMode(v.lifeMode);
+      mergeUnknownPrefs(v, r.value);      out.push({ key: 'prefs', value: v });
     } else if (r.key === 'profile' && r.value && typeof r.value === 'object' &&
                typeof r.value.name === 'string') {
-      out.push({ key: 'profile', value: { name: r.value.name } });
+      out.push({ key: 'profile', value: mergeUnknownFields(
+        { name: r.value.name }, r.value, { left: 65536 }) });
     } else if (r.key === 'deviceId' && typeof r.value === 'string') {
       out.push({ key: 'deviceId', value: r.value });
     } else if (/^review:\d{4}-\d{2}-\d{2}$/.test(r.key) && r.value &&
@@ -12875,9 +13414,15 @@ const cleanSettingsRows = rows => {
           rv[k] = r.value[k];
         }
       }
-      out.push({ key: r.key, value: rv });
+      out.push({ key: r.key, value: mergeUnknownFields(rv, r.value, { left: 262144 }) });
+    } else if (r.key !== 'lock' && r.key.length <= 120 &&
+               !DANGEROUS_KEYS.has(r.key) && !isSensitiveKey(r.key) &&
+               unknownRows < 100 && 'value' in r) {
+      /* صف settings مجهول (نسخة أحدث): بيتحفظ محروسًا بدل ما يتمسح.
+         صف القفل مستثنى دايمًا: لا بيتصدّر ولا بيستورد. */
+      const c = guardedUnknownCopy(r.value, { left: 262144 });
+      if (c !== UNKNOWN_DROP) { out.push({ key: r.key, value: c }); unknownRows++; }
     }
-    /* أي مفتاح تاني: بيترمي */
   }
   return out;
 };
@@ -12911,7 +13456,7 @@ const validateBackupData = payload => {
   if (hasDangerousKeys(payload)) return 'الملف فيه مفاتيح غير آمنة — اترفض والبيانات الحالية زي ما هي';
   const sv = Number(payload.schemaVersion);
   if (!Number.isInteger(sv) || sv < 1) return 'الملف بإصدار بيانات غير مفهوم';
-  if (sv > SCHEMA_VERSION) return 'النسخة أحدث من التطبيق — حدّث التطبيق الأول';
+  if (sv > EXPORT_SCHEMA_VERSION) return 'النسخة أحدث من التطبيق — حدّث التطبيق الأول';
   const data = payload.data;
   /* جداول v1 لازم تبقى موجودة؛ جداول v2 اختيارية في ملف v1 (بتتملى فاضية) */
   for (const t of BACKUP_TABLES) {
@@ -13126,10 +13671,16 @@ const validateBackupData = payload => {
       if (!v || typeof v !== 'object' || Array.isArray(v)) return 'الملف فيه إعدادات ناقصة';
       if ('zakatRate' in v && parseZakatRate(v.zakatRate) == null) return bad('settings');
       if ('digits' in v && v.digits !== 'latin' && v.digits !== 'arabic') return bad('settings');
-      if ('colorTheme' in v && !['green','blue','violet'].includes(v.colorTheme)) return bad('settings');
-      if ('lifeMode' in v && !LIFE_MODES.some(m=>m.key===v.lifeMode)) return bad('settings');
+      if ('colorTheme' in v && !COLOR_THEMES.includes(v.colorTheme)) return bad('settings');
+      if ('lifeMode' in v && !LIFE_MODE_KEYS_ALL.includes(v.lifeMode)) return bad('settings');
       if ('lifeWheel' in v && (!v.lifeWheel || typeof v.lifeWheel !== 'object' || Array.isArray(v.lifeWheel))) return bad('settings');
       if ('lifeSpace' in v && (!v.lifeSpace || typeof v.lifeSpace !== 'object' || Array.isArray(v.lifeSpace))) return bad('settings');
+      for (const k of ['modeData', 'spaces20', 'spacePrefs']) {
+        if (k in v && (!v[k] || typeof v[k] !== 'object' || Array.isArray(v[k]))) return bad('settings');
+      }
+      for (const k of ['healthMeasures', 'shoppingItems']) {
+        if (k in v && !Array.isArray(v[k])) return bad('settings');
+      }
       if ('theme' in v && !['auto', 'auto-time', 'light', 'dark'].includes(v.theme)) return bad('settings');
       for (const k of ['lastBackupAt', 'weekReviewAt', 'dayStartedAt', 'lastZakatAt']) {
         if (k in v && !optTimestamp(v[k])) return bad('settings');
@@ -13458,14 +14009,16 @@ function appData() {
     personStatement: null, csvImport: null,
     statementClientId: '', invoiceProjectId: '',
     quickClientChoice: 'create',
-    settings: { zakatRate: 2.5, lastBackupAt: '', weekReviewAt: '', digits: 'latin', theme: 'dark', colorTheme: 'green', lifeMode: 'home', uiFont: 15, dayStartedAt: '', lastZakatAt: '', zakatCoveredUntil: '', notify: false, notified: {}, goldGrams: 0, goldPricePerGramMinor: 0, hawlStartDate: '', goldKarat: 24, starterDone: false, jars: [], catStyles: {}, focusSessions: [], focusState: null, currencyLabel: 'ج.م', checklistDismissed: false, updateLastCheckAt: '', updateSnoozeUntil: '', backupRemindSnoozeUntil: '', lastOpenAt: '', returnPending: null, hideOverdueUntil: '', smsRules: {}, dayClose: {}, reservoir: cleanReservoir(null), recon: {},
+    settings: { zakatRate: 2.5, lastBackupAt: '', weekReviewAt: '', digits: 'latin', theme: 'dark', colorTheme: 'copper', lifeMode: 'home', uiFont: 15, dayStartedAt: '', lastZakatAt: '', zakatCoveredUntil: '', notify: false, notified: {}, goldGrams: 0, goldPricePerGramMinor: 0, hawlStartDate: '', goldKarat: 24, starterDone: false, jars: [], catStyles: {}, focusSessions: [], focusState: null, currencyLabel: 'ج.م', checklistDismissed: false, updateLastCheckAt: '', updateSnoozeUntil: '', backupRemindSnoozeUntil: '', lastOpenAt: '', returnPending: null, hideOverdueUntil: '', smsRules: {}, dayClose: {}, reservoir: cleanReservoir(null), recon: {},
       zakatMethod: 'pure24', goldPriceSource: '', goldPriceDate: '',
       goldPieces: [], memoryEnabled: false, nuqut: [], documents: [],
       meds: [], coupons: [], taxRateEstimate: 0, reviewDraft: null,
       reminderTemplates: cleanReminderTemplates(null), reminderLog: {},
       personTags: {}, heroMode: 'available', insightDismissals: {},
       modules: modeModulesFor('home'), commissions: [], catalog: [],
-      auditLog: [], shoppingItems: [], priceMemory: [], yearPlan: cleanYearPlan(null), business: cleanBusiness(null), wellness: {}, lifeWheel: cleanLifeWheel(null), lifeSpace: cleanLifeSpace(null), modeData: cleanModeData(null) },
+      auditLog: [], shoppingItems: [], priceMemory: [], yearPlan: cleanYearPlan(null), business: cleanBusiness(null), wellness: {}, lifeWheel: cleanLifeWheel(null), lifeSpace: cleanLifeSpace(null),
+      modeData: cleanModeData(null), healthMeasures: [], spaces20: cleanSpaces20(null), spacePrefs: cleanSpacePrefs(null) },
+    modePickerOpen: false,
     modePickerOpen: false, dailyModePromptOpen: false, lifeSub: 'home', modeSubTab: 'today', modeEnterKey: 0,
     voiceSheetOpen: false, voiceSheetText: '', voiceResult: null, voiceDraftSaved: false, voiceBusy: false,
     sosSheetOpen: false, sosKind: 'دوا', sosAmount: '',
@@ -13479,8 +14032,7 @@ function appData() {
     teachDraft: { title: '', student: '', date: '', correctionsLeft: '0' },
     empHoursDraft: { hours: '', note: '' },
     wkSlideLeft: 0, wkSlideWidth: 0, wkDragging: false,
-    dockShowModeBtn: DOCK_SHOW_MODE_BTN,
-    repairDraft: { title: '', area: '', urgent: false },
+    dockShowModeBtn: DOCK_SHOW_MODE_BTN,    repairDraft: { title: '', area: '', urgent: false },
     familyNeedDraft: { person: '', item: '' },
     clothesDraft: { person: '', item: '', size: '' },
     outingDraft: { place: '', kind: 'خروجة', date: '', withWhom: '', budget: '' },
@@ -13495,7 +14047,8 @@ function appData() {
     entryDraft: null,
     undo: null,
     toast: '',
-    newTask: '', newTaskProject: '', newTaskDate: '', newTaskTime: '', newTaskEnergy: '', newTaskPriority: 'عادي', newTaskType: 'شغل',
+    healthForm: { kind: 'weight', value: '', note: '' }, voiceTargetMode: '',
+    newTask: '', newTaskNote: '', newTaskProject: '', newTaskDate: '', newTaskTime: '', newTaskEnergy: '', newTaskPriority: 'عادي', newTaskType: 'شغل',
     quickText: '',
     newClient: '', newProject: '', newProjectClient: '', newProjectValue: '',
     newAccountName: '', newAccountOpening: '',
@@ -13506,7 +14059,7 @@ function appData() {
     review: { achievement: '', problem: '', next: '' },
     newTaskEstimate: '',
     moneyFilter: 'all', moneyView: 'all',
-    agendaView: 'week', calMonth: '',
+    agendaView: 'week', agendaFilter: 'all', calMonth: '',
     jarDraft: { name: '', goalText: '', targetDate: '', accountId: '', type: 'goal', calendar: 'gregorian', hijriMonth: '', hijriDay: '', category: '' },
     editJarId: '', jarAmounts: {}, showJarForm: false,
     focusNow: Date.now(), focusPreset: '25/5', focusCustomMin: '', focusCustomBreak: '',
@@ -13647,7 +14200,11 @@ function appData() {
             }
           };
         });
-        const payload = { app: 'life-os', schemaVersion: SCHEMA_VERSION, build: APP_BUILD,
+        /* صف قفل PIN ما بيطلعش في أي تصدير، حتى نسخة النجاة الخام */
+        if (Array.isArray(dump.settings)) {
+          dump.settings = dump.settings.filter(r => r && r.key !== 'lock');
+        }
+        const payload = { app: 'life-os', schemaVersion: EXPORT_SCHEMA_VERSION, build: APP_BUILD,
           exportedAt: new Date().toISOString(), rescuedFromBootError: true, data: dump };
         this.downloadText(JSON.stringify(payload, null, 2),
           'life-os-rescue-' + this.today + '.json');
@@ -13921,11 +14478,12 @@ function appData() {
 
     /* ---------- المظهر والتنقل ---------- */
     themePalette() {
-      const color = ['green','blue','violet'].includes(this.settings.colorTheme) ? this.settings.colorTheme : 'green';
+      const color = ['copper','green','blue','violet'].includes(this.settings.colorTheme) ? this.settings.colorTheme : 'copper';
       const pref = ['auto', 'auto-time', 'light', 'dark'].includes(this.settings.theme) ? this.settings.theme : 'dark';
       const hour = new Date().getHours();
       const dark = pref === 'dark' || (pref === 'auto-time' && (hour < 6 || hour >= 18));
       const palettes = {
+        copper: dark ? {bg:'#0b0a08',title:'#f6efe0',body:'#e3d5ba',accent:'#e58b4e'} : {bg:'#f6f1e7',title:'#191c26',body:'#a35424',accent:'#c96f3b'},
         green: dark ? {bg:'#0a0c12',title:'#f2f4f8',body:'#8ef0b4',accent:'#4ade80'} : {bg:'#f4ecdb',title:'#1d2b38',body:'#47603a',accent:'#5c7a45'},
         blue: dark ? {bg:'#0a0c12',title:'#f2f4f8',body:'#93c5fd',accent:'#60a5fa'} : {bg:'#f3f6f8',title:'#1d2b38',body:'#38647f',accent:'#4f7f9b'},
         violet: dark ? {bg:'#0a0c12',title:'#f2f4f8',body:'#d8b4fe',accent:'#c084fc'} : {bg:'#f7f4f8',title:'#2d2438',body:'#654c84',accent:'#7d639b'}
@@ -13943,7 +14501,7 @@ function appData() {
       this.syncWidget();
     },
     async saveTheme() { this.applyTheme(); this.applyUiFont(); await this.savePrefs(); },
-    async setColorTheme(color) { this.settings.colorTheme = ['green','blue','violet'].includes(color) ? color : 'green'; await this.saveTheme(); },
+    async setColorTheme(color) { this.settings.colorTheme = COLOR_THEMES.includes(color) ? color : 'copper'; await this.saveTheme(); },
     /* v2.5: حجم خط التطبيق — متغير واحد يحرّك سلم الخطوط كله بمعاينة حية */
     applyUiFont() {
       const base = Math.min(20, Math.max(14, Math.round(Number(this.settings.uiFont) || 15)));
@@ -13969,10 +14527,62 @@ function appData() {
       if (!this._hashBound) {
         this._hashBound = true;
         window.addEventListener('hashchange', () => {
+          if (this._navRestoring) return;
           const nt = this.tabFromHash();
           if (nt && nt !== this.tab) this.tab = (this.settings.lifeMode === 'kids' && nt !== 'today') ? 'today' : nt;
         });
       }
+      this.initBackStack();
+    },
+    /* ===== v2.36: زر الرجوع يرجع جوه التطبيق، ما يقفلوش =====
+       شيت مفتوح يتقفل الأول، بعدين الشاشة اللي قبلها،
+       والخروج من الجذر بس. */
+    _navStack: [],
+    navSnapshot() {
+      return { tab: this.tab, modeSubTab: this.modeSubTab, lifeSub: this.lifeSub };
+    },
+    pushNav() {
+      const snap = this.navSnapshot();
+      const top = this._navStack[this._navStack.length - 1];
+      if (top && top.tab === snap.tab && top.modeSubTab === snap.modeSubTab && top.lifeSub === snap.lifeSub) return;
+      this._navStack.push(snap);
+      if (this._navStack.length > 50) this._navStack.shift();
+    },
+    closeTopSheet() {
+      if (this.buyPromptItem) { this.buyPromptItem = null; return true; }
+      if (this.smsReview) { this.smsReview = null; return true; }
+      if (this.voiceSheetOpen) { this.voiceSheetOpen = false; return true; }
+      if (this.sosSheetOpen) { this.sosSheetOpen = false; return true; }
+      if (this.modePickerOpen) { this.modePickerOpen = false; return true; }
+      if (this.moduleMapOpen) { this.moduleMapOpen = false; return true; }
+      if (this.dailyModePromptOpen) { this.dailyModePromptOpen = false; return true; }
+      if (this.space20Open) { this.space20Open = ''; return true; }
+      return false;
+    },
+    initBackStack() {
+      if (this._backBound) return;
+      this._backBound = true;
+      try { history.pushState({ daftarRoot: 1 }, '', location.href); } catch (e) {}
+      window.addEventListener('popstate', () => {
+        if (this.closeTopSheet()) {
+          try { history.pushState({ daftarRoot: 1 }, '', location.href); } catch (e) {}
+          return;
+        }
+        const prev = this._navStack.pop();
+        if (prev) {
+          this._navRestoring = true;
+          this.tab = (this.settings.lifeMode === 'kids' && prev.tab !== 'today') ? 'today' : prev.tab;
+          this.modeSubTab = prev.modeSubTab || 'today';
+          this.lifeSub = prev.lifeSub || 'home';
+          const hash = { today: 'today', agenda: 'agenda', money: 'money', tasks: 'tasks',
+            clients: 'clients', work: 'work', life: 'life', growth: 'goals', backup: 'settings' }[this.tab] || 'today';
+          try { history.pushState({ daftarRoot: 1 }, '', '#' + hash); } catch (e) {}
+          this._navRestoring = false;
+          return;
+        }
+        /* الجذر: الرجوع اللي بعده يخرج من التطبيق عادي */
+        try { history.back(); } catch (e) {}
+      });
     },
     go(tab) {
       let hash = { today: 'today', agenda: 'agenda', money: 'money', tasks: 'tasks',
@@ -13983,8 +14593,15 @@ function appData() {
       /* وحدة مخفية: ما نفتحش تابها، ونرجع للنهاردة بهدوء */
       if ((tab === 'agenda' || tab === 'clients' || tab === 'growth') &&
           !this.moduleOn(tab)) { tab = 'today'; hash = 'today'; }
+      if (tab !== this.tab) this.pushNav();
+      this.smsReview = null;
+      this.buyPromptItem = null;
       this.tab = tab;
-      if (location.hash !== '#' + hash) location.hash = '#' + hash;
+      if (location.hash !== '#' + hash) {
+        this._navRestoring = true;
+        location.hash = '#' + hash;
+        this._navRestoring = false;
+      }
       /* كل شاشة تفتح من فوق، مش من مكان ما سبت الشاشة اللي قبلها */
       this.$nextTick(() => window.scrollTo({ top: 0, behavior: 'auto' }));
     },
@@ -14044,6 +14661,35 @@ function appData() {
     setLifeWheelScore(k,v){ this.settings.lifeWheel=cleanLifeWheel({...this.settings.lifeWheel,[k]:Number(v)}); },
     habitAccent(i){ const colors=['var(--ok)','var(--gold)','var(--blue)','var(--gold-deco)']; return colors[Math.abs(Number(i)||0)%colors.length]; },
     get wellnessToday(){ return (this.settings.wellness&&this.settings.wellness[this.today])||{water:0,move:0,sleep:0,supplements:false,mood:''}; },
+    get sleepWeek() {
+      const out = [];
+      for (let i = 6; i >= 0; i--) {
+        const iso = addDaysISO(this.today, -i);
+        const w = (this.settings.wellness || {})[iso] || {};
+        out.push({ iso, sleep: Math.max(0, Math.min(12, Number(w.sleep) || 0)),
+          label: i === 0 ? 'النهاردة' : dayLabel(iso).slice(0, 3) });
+      }
+      return out;
+    },
+    get healthMeasuresRecent() {
+      return cleanHealthMeasures(this.settings.healthMeasures).slice(-8).reverse();
+    },
+    healthKindLabel(k) { return { weight:'وزن', pressure:'ضغط', sugar:'سكر', note:'ملاحظة' }[k] || k; },
+    async saveHealthMeasure() {
+      const value = String(this.healthForm.value || '').trim().slice(0, 40);
+      if (!value) { this.flash('اكتب قيمة القياس الأول'); return; }
+      const list = cleanHealthMeasures(this.settings.healthMeasures);
+      list.push({ id: uid(), kind: this.healthForm.kind, value,
+        note: String(this.healthForm.note || '').trim().slice(0, 200), date: this.today });
+      this.settings.healthMeasures = list.slice(-365);
+      const ok = await this.savePrefs();
+      if (ok) { this.healthForm.value = ''; this.healthForm.note = ''; this.flash('اتسجل القياس على جهازك'); }
+      else this.flash(MSG.changeNotSaved);
+    },
+    async deleteHealthMeasure(m) {
+      this.settings.healthMeasures = cleanHealthMeasures(this.settings.healthMeasures).filter(x => x.id !== m.id);
+      await this.savePrefs();
+    },
     async setWellness(k,v){ if(!this.settings.wellness)this.settings.wellness={}; const d={...this.wellnessToday}; d[k]=v; this.settings.wellness={...this.settings.wellness,[this.today]:d}; await this.savePrefs(); },
     async bumpWellness(k,by){ await this.setWellness(k,Math.min(20,Math.max(0,(this.wellnessToday[k]||0)+by))); },
     async addYearGoal(){ const t=this.yearGoalText.trim(); if(!t)return; if(this.settings.yearPlan.goals.length>=3){this.flash('٣ أهداف كفاية للسنة');return;} this.settings.yearPlan.goals.push(t); if(!this.settings.yearPlan.goalProgress)this.settings.yearPlan.goalProgress=[]; this.settings.yearPlan.goalProgress.push(0); this.yearGoalText=''; await this.savePrefs(); },
@@ -14076,7 +14722,7 @@ function appData() {
       });
     },
     async brainDump(){ const parts=parseShoppingText(this.brainText); if(!parts.length){this.flash('اكتب أي حاجة في دماغك الأول');return;} const now=new Date().toISOString(); for(const x of parts){ await db.inbox.put({id:uid(),text:x.name,note:'تفريغ سريع',triage:'new',createdAt:now,updatedAt:now,deletedAt:null,deviceId:this.deviceId}); } this.brainText=''; await this.reload(); this.flash('اتقسمت '+parts.length+' حاجة في صندوق الوارد — باين فوق في النهاردة'); this.$nextTick(()=>{const el=document.getElementById('inboxCard'); if(el) el.scrollIntoView({behavior:'smooth',block:'start'});}); },
-    async brainDumpToShopping(){ const parts=parseShoppingText(this.brainText); if(!parts.length){this.flash('اكتب الطلبات الأول');return;} for(const x of parts){ if(!this.settings.shoppingItems.some(y=>!y.done&&y.name===x.name)) this.settings.shoppingItems.push({id:uid(),name:x.name,qty:x.qty,done:false,createdAt:new Date().toISOString()}); } this.brainText=''; const ok=await this.savePrefs(); this.flash(ok?'اتضافت لقائمة مشتريات البيت':'ما اتحفظتش — جرّب تاني'); if(ok){this.modeSubTab='shop';} },
+    async brainDumpToShopping(){ const parts=parseShoppingText(this.brainText); if(!parts.length){this.flash('اكتب الطلبات الأول');return;} for(const x of parts){ if(!this.settings.shoppingItems.some(y=>!y.done&&y.name===x.name)) this.settings.shoppingItems.push({id:uid(),name:x.name,qty:x.qty,cat:classifyShopping(x.name).cat,done:false,createdAt:new Date().toISOString()}); } this.brainText=''; const ok=await this.savePrefs(); this.flash(ok?'اتضافت لقائمة مشتريات البيت':'ما اتحفظتش — جرّب تاني'); if(ok){this.modeSubTab='shop';} },
     modeShowsLife(){ return Boolean(this.currentLifeMode.lifeTab); },
     get lifeTabLabel(){ return this.currentLifeMode.lifeTab || 'حياتي'; },
     get shoppingDoneCount(){ return (this.settings.shoppingItems||[]).filter(x=>x.done).length; },
@@ -14109,7 +14755,7 @@ function appData() {
     async addChildWish(){ const t=this.childWishDraft.title.trim(); if(!t)return; this.settings.lifeSpace.child.wishlist.push({id:uid(),title:t,price:bizNum(this.childWishDraft.price),done:false}); this.childWishDraft={title:'',price:''}; await this.savePrefs(); },
     async toggleChildWish(w){ w.done=!w.done; await this.savePrefs(); },
     async removeChildWish(w){ this.settings.lifeSpace.child.wishlist=this.settings.lifeSpace.child.wishlist.filter(x=>x.id!==w.id); await this.savePrefs(); },
-    async addShopping(){ const parts=parseShoppingText(this.shopText); if(!parts.length)return; for(const x of parts){ if(!this.settings.shoppingItems.some(y=>!y.done&&y.name===x.name)) this.settings.shoppingItems.push({id:uid(),name:x.name,qty:x.qty,done:false,createdAt:new Date().toISOString()}); } this.shopText=''; await this.savePrefs(); this.syncWidget(); },
+    async addShopping(){ const parts=parseShoppingText(this.shopText); if(!parts.length)return; const added=[]; for(const x of parts){ if(!this.settings.shoppingItems.some(y=>!y.done&&y.name===x.name)){ const c=classifyShopping(x.name); this.settings.shoppingItems.push({id:uid(),name:x.name,qty:x.qty,cat:c.cat,done:false,createdAt:new Date().toISOString()}); added.push(x.name+' ← '+c.cat); } } this.shopText=''; await this.savePrefs(); this.syncWidget(); if(added.length) this.flash('اتصنفت: '+added.join(' · ')); },
     voiceToShopping(){ this.quickText=this.shopText; this.toggleVoice(); const iv=setInterval(()=>{ if(!this.voiceListening){ clearInterval(iv); if(this.quickText){this.shopText=this.quickText; this.quickText='';} } },400); },
     async toggleShopping(it){ it.done=!it.done; await this.savePrefs(); this.syncWidget(); },
     async removeShopping(it){ this.settings.shoppingItems=this.settings.shoppingItems.filter(x=>x.id!==it.id); await this.savePrefs(); },
@@ -14120,7 +14766,7 @@ function appData() {
     async loadInvoice(ev){ const f=ev.target.files&&ev.target.files[0]; if(!f)return; this.invoiceImg=URL.createObjectURL(f); this.invoiceRows=[]; try{ if('TextDetector' in window){ const bmp=await createImageBitmap(f); const det=new window.TextDetector(); const blocks=await det.detect(bmp); const text=blocks.map(b=>b.rawValue).join('\n'); if(text.trim()){ this.invoiceText=text; this.previewInvoice(); this.flash('اتقرت محليًا — راجع البنود قبل الحفظ'); return; } } }catch(e){} this.flash('القراءة المحلية مش متاحة هنا — اكتب البنود من الصورة وراجعها'); },
     previewInvoice(){ this.invoiceRows=parseInvoiceLines(this.invoiceText); if(!this.invoiceRows.length)this.flash('مفيش بنود بصيغة الاسم ثم السعر'); },
     async saveInvoice(){ const place=this.invoicePlace.trim(); if(!place){this.flash('اكتب اسم المحل الأول');return;} if(!this.invoiceRows.length)this.previewInvoice(); for(const r of this.invoiceRows) this.settings.priceMemory.push({id:uid(),product:r.product,place,price:r.price,date:this.today}); const n=this.invoiceRows.length; this.invoiceRows=[]; this.invoiceText=''; await this.savePrefs(); this.flash('اتحفظ '+n+' بند في ذاكرة الأسعار'); },
-    syncWidget(){ try{ const cap=window.Capacitor; const plugin=cap&&cap.Plugins&&cap.Plugins.DaftarWidget; if(!plugin||!plugin.setSummary)return; const pal=this.themePalette(); const tasks=(this.tasks||[]).filter(t=>!t.deletedAt&&t.status!=='تم'&&(!t.dueDate||t.dueDate<=this.today)).slice(0,3).map(t=>t.title); const habits=(this.habits||[]).filter(h=>!h.deletedAt).slice(0,4).map(h=>h.name); const shopping=(this.settings.shoppingItems||[]).filter(x=>!x.done).slice(0,4).map(x=>x.name); const follow=(this.tasks||[]).filter(t=>!t.deletedAt&&t.followUpDate).sort((a,b)=>String(a.followUpDate).localeCompare(String(b.followUpDate))).slice(0,2).map(t=>t.title); plugin.setSummary({title:'دفتر — مسار اليوم',tasks:tasks.join('\n'),habits:habits.join('\n'),shopping:shopping.join('\n'),follow:follow.join('\n'),themeKey:pal.color+'_'+(pal.dark?'dark':'light'),bgColor:pal.bg,titleColor:pal.title,bodyColor:pal.body,accentColor:pal.accent,progress:String(this.homeStats?this.homeStats.habitsDoneToday+'/'+this.homeStats.habitsTotal:'')}); }catch(e){} },
+    syncWidget(){ try{ const cap=window.Capacitor; const plugin=cap&&cap.Plugins&&cap.Plugins.DaftarWidget; if(!plugin||!plugin.setSummary)return; const pal=this.themePalette(); const tasks=(this.tasks||[]).filter(t=>!t.deletedAt&&t.status!=='تم'&&(!t.dueDate||t.dueDate<=this.today)).slice(0,3).map(t=>t.title); const habits=(this.habits||[]).filter(h=>!h.deletedAt).slice(0,4).map(h=>h.name); const shopping=(this.settings.shoppingItems||[]).filter(x=>!x.done).slice(0,4).map(x=>x.name+' · '+shoppingCatOf(x).cat); const follow=(this.tasks||[]).filter(t=>!t.deletedAt&&t.followUpDate).sort((a,b)=>String(a.followUpDate).localeCompare(String(b.followUpDate))).slice(0,2).map(t=>t.title); const agenda=(this.events||[]).filter(e=>!e.deletedAt&&e.date>=this.today).sort((a,b)=>String(a.date+(a.time||'')).localeCompare(String(b.date+(b.time||'')))).slice(0,3).map(e=>(e.time?e.time+' ':'')+e.title); let dateLabel=''; try{ dateLabel=new Intl.DateTimeFormat('ar-EG',{weekday:'long',day:'numeric',month:'long'}).format(new Date(this.today+'T12:00:00')); }catch(e){} const hs=this.homeStats||{}; const dayPct=hs.habitsTotal?Math.round((hs.habitsDoneToday/hs.habitsTotal)*100):0; plugin.setSummary({title:'دفتر — نبض اليوم',tasks:tasks.join('\n'),habits:habits.join('\n'),shopping:shopping.join('\n'),follow:follow.join('\n'),agenda:agenda.join('\n'),dateLabel:dateLabel,dayPct:String(dayPct),tasksLeft:String((this.tasks||[]).filter(t=>!t.deletedAt&&t.status!=='تم'&&(!t.dueDate||t.dueDate<=this.today)).length),themeKey:pal.color+'_'+(pal.dark?'dark':'light'),bgColor:pal.bg,titleColor:pal.title,bodyColor:pal.body,accentColor:pal.accent,progress:String(hs.habitsTotal?hs.habitsDoneToday+'/'+hs.habitsTotal:'')}); }catch(e){} },
     async bizSave(){ this.settings.business=cleanBusiness(this.settings.business); await this.savePrefs(); },
     bizStateLabel(s){ return BIZ_STATE_LABELS[s]||s; },
     bizAgeDays(d){ return d?Math.max(0,Math.round((Date.parse(this.today)-Date.parse(d))/86400000)):0; },
@@ -14208,12 +14854,12 @@ function appData() {
     async toggleMoneyLock(){ this.settings.business.privacy.moneyLock=!this.settings.business.privacy.moneyLock; this.moneyUnlocked=false; await this.bizSave(); this.flash(this.settings.business.privacy.moneyLock?'قفل الفلوس اتفعل — بيستخدم PIN التطبيق لو موجود':'قفل الفلوس اتقفل'); },
     async tryMoneyUnlock(){ if(!this.lockCfg){this.moneyUnlocked=true;this.flash('مفيش PIN للتطبيق — فعّله من الإعدادات عشان القفل يبقى حقيقي');return;} const ok=await verifyPin(this.moneyPinDraft,this.lockCfg); if(ok){this.moneyUnlocked=true;this.moneyPinDraft='';}else this.flash('PIN غلط'); },
     normalizeSettings() {
+      const rawPrefs = { ...this.settings }; /* لدمج المجهول بعد التنقية */
       const r = parseZakatRate(this.settings.zakatRate);
       this.settings.zakatRate = (r == null ? 2.5 : r);
       this._lastValidZakatRate = this.settings.zakatRate;
-      if (!['auto', 'auto-time', 'light', 'dark'].includes(this.settings.theme)) this.settings.theme = 'dark';
-      if (!['green','blue','violet'].includes(this.settings.colorTheme)) this.settings.colorTheme = 'green';
-      const rawMode = this.settings.lifeMode;
+      if (!['auto', 'auto-time', 'light', 'dark'].includes(this.settings.theme)) this.settings.theme = 'auto';
+      if (!COLOR_THEMES.includes(this.settings.colorTheme)) this.settings.colorTheme = 'green';      const rawMode = this.settings.lifeMode;
       this.settings.lifeMode = cleanLifeMode(rawMode);
       if (!rawMode && !(this.clients && this.clients.length) && !(this.settings.business && this.settings.business.orders && this.settings.business.orders.length)) {
         this.settings.modules = modeModulesFor(this.settings.lifeMode);
@@ -14304,16 +14950,20 @@ function appData() {
       this.settings.lifeWheel = cleanLifeWheel(this.settings.lifeWheel);
       this.settings.lifeSpace = cleanLifeSpace(this.settings.lifeSpace);
       this.settings.modeData = cleanModeData(this.settings.modeData);
+      this.settings.healthMeasures = cleanHealthMeasures(this.settings.healthMeasures);
+      this.settings.spaces20 = cleanSpaces20(this.settings.spaces20);
+      this.settings.spacePrefs = cleanSpacePrefs(this.settings.spacePrefs);
+      mergeUnknownPrefs(this.settings, rawPrefs);
     },
     prefsValue() {
       const r = parseZakatRate(this.settings.zakatRate);
-      return {
+      const v = {
         zakatRate: (r == null ? (this._lastValidZakatRate != null ? this._lastValidZakatRate : 2.5) : r),
         lastBackupAt: this.settings.lastBackupAt,
         weekReviewAt: this.settings.weekReviewAt,
         digits: this.settings.digits,
-        theme: ['auto', 'auto-time', 'light', 'dark'].includes(this.settings.theme) ? this.settings.theme : 'dark',
-        colorTheme: ['green','blue','violet'].includes(this.settings.colorTheme) ? this.settings.colorTheme : 'green',
+        theme: ['auto', 'auto-time', 'light', 'dark'].includes(this.settings.theme) ? this.settings.theme : 'auto',
+        colorTheme: COLOR_THEMES.includes(this.settings.colorTheme) ? this.settings.colorTheme : 'green',
         lifeMode: cleanLifeMode(this.settings.lifeMode),
         uiFont: Math.min(20, Math.max(14, Math.round(Number(this.settings.uiFont) || 15))),
         dayStartedAt: this.settings.dayStartedAt || '',
@@ -14368,9 +15018,13 @@ function appData() {
         wellness: cleanWellness(this.settings.wellness),
         lifeWheel: cleanLifeWheel(this.settings.lifeWheel),
         lifeSpace: cleanLifeSpace(this.settings.lifeSpace),
-        business: cleanBusiness(this.settings.business),
-        modeData: cleanModeData(this.settings.modeData)
-      };
+        modeData: cleanModeData(this.settings.modeData),
+        healthMeasures: cleanHealthMeasures(this.settings.healthMeasures),
+        spaces20: cleanSpaces20(this.settings.spaces20),
+        spacePrefs: cleanSpacePrefs(this.settings.spacePrefs),
+        business: cleanBusiness(this.settings.business)      };
+      /* المجهول المحفوظ في settings بيرجع للحفظ زي ما هو محروسًا */
+      return mergeUnknownPrefs(v, this.settings);
     },
     async savePrefs() {
       const v = this.prefsValue();
@@ -14806,7 +15460,51 @@ function appData() {
       return this.events.filter(e => this.eventCovers(e, this.today))
         .sort((a, b) => (a.start || '').localeCompare(b.start || ''));
     },
+    /* v2.35 تقويم موحّد: عناصر يوم مختار + قائمة القادم، بفلتر نوع */
+    agendaItemsFor(iso) {
+      const items = [];
+      if (this.agendaFilter !== 'task')
+        for (const e of (this.events || []).filter(x => this.eventCovers(x, iso)))
+          items.push({ kind:'event', id:e.id, date:iso, time:e.start || '', title:e.title,
+            sub:[this.eventTimeLabel(e), e.location, e.type].filter(Boolean).join(' · '), done:false, raw:e });
+      if (this.agendaFilter !== 'event')
+        for (const t of (this.tasks || []).filter(x => !x.deletedAt && x.dueDate === iso))
+          items.push({ kind:'task', id:t.id, date:iso, time:t.time || '', title:t.title,
+            sub:[t.time ? ('الساعة ' + fmtTime(t.time)) : '', t.priority || '', t.status === 'done' ? 'خلصت ✓' : ''].filter(Boolean).join(' · '),
+            done:t.status === 'done', raw:t });
+      return items.sort((a, b) => (a.time || '99').localeCompare(b.time || '99'));
+    },
+    get agendaDayItems() { return this.agendaItemsFor(this.selectedDay || this.today); },
+    get agendaListItems() {
+      const out = [];
+      for (let i = 0; i < 60 && out.length < 80; i++) {
+        const iso = addDaysISO(this.today, i);
+        for (const it of this.agendaItemsFor(iso)) if (!it.done) out.push(it);
+      }
+      return out.slice(0, 80);
+    },
+    shiftAgendaDay(n) { this.pickCalDay(addDaysISO(this.selectedDay || this.today, n)); },
     get heroTask() { return this.todayTasks[0] || null; },
+    /* v2.35 نبض اليوم: نسبة حقيقية من اللي خلص النهاردة (مهام + عادات) */
+    get dayPulse() {
+      const doneTasks = (this.tasks || []).filter(t => !t.deletedAt && t.status === 'done' &&
+        localDayOf(t.completedAt || t.lastDoneAt) === this.today).length;
+      const openTasks = this.todayTasks.length;
+      const habitsTotal = (this.habits || []).length;
+      const habitsDone = this.habitsDoneToday;
+      const total = doneTasks + openTasks + habitsTotal;
+      const done = doneTasks + habitsDone;
+      return { pct: total ? Math.round(done * 100 / total) : 0,
+        tasksDone: doneTasks, tasksTotal: doneTasks + openTasks,
+        doneTotal: done, leftTotal: Math.max(0, total - done) };
+    },
+    get lifeSpaces() { return LIFE_SPACES; },
+    openSpace(sp) {
+      this.modePickerOpen = false;
+      if (sp.go) { if (this.settings.lifeMode !== 'kids') this.go(sp.go); return; }
+      if (sp.modes && sp.modes.length && !sp.modes.includes(this.settings.lifeMode)) this.setLifeMode(sp.modes[0]);
+      else this.go('today');
+    },
     get backupStale() {
       /* مفيش نسخة أصلًا = تحذير، مش حالة عادية */
       if (!this.settings.lastBackupAt) return true;
@@ -16546,12 +17244,14 @@ function appData() {
       if (item.openModes) { this.modePickerOpen = true; return; }
       if (item.mode) { this.setLifeMode(item.mode); return; }
       if (item.go) { this.go(item.go); return; }
+      if ((item.sub || 'today') !== this.modeSubTab || this.tab !== 'today') this.pushNav();
       this.modeSubTab = item.sub || 'today';
       this.go('today');
     },
     tapModePtab(pt) {
       if (!pt) return;
       if (pt.go) { this.go(pt.go); return; }
+      if (pt.k !== this.modeSubTab) this.pushNav();
       this.modeSubTab = pt.k;
     },
     get modeDateSub() {
@@ -16627,13 +17327,13 @@ function appData() {
       try {
         /* الحفظ الخام أولًا: لو الترتيب فشل أو التطبيق قفل، النص موجود في الوارد */
         capture = await this.saveVoiceCaptureFirst(txt);
-        const route = routeVoiceCapture(txt, this.settings.lifeMode);
+        const route = routeVoiceCapture(txt, this.voiceTargetMode || this.settings.lifeMode);
         if (route.kind === 'shopping' && route.items.length) {
           const before = this.settings.shoppingItems.slice();
           const added = [], existing = [];
           for (const x of route.items) {
             if (this.settings.shoppingItems.some(y => !y.done && !y.occasionId && y.name === x.name)) existing.push(x.name + (x.qty ? ' — ' + x.qty : ''));
-            else { this.settings.shoppingItems.push({ id: uid(), name: x.name, qty: x.qty || '', shop: '', price: 0, priority: 'مستعجل', photo: '', occasionId: '', corner: '', done: false, createdAt: new Date().toISOString() }); added.push(x.name + (x.qty ? ' — ' + x.qty : '')); }
+            else { const c = classifyShopping(x.name); this.settings.shoppingItems.push({ id: uid(), name: x.name, qty: x.qty || '', shop: '', cat: c.cat, price: 0, priority: 'مستعجل', photo: '', occasionId: '', corner: '', done: false, createdAt: new Date().toISOString() }); added.push(x.name + (x.qty ? ' — ' + x.qty : '') + ' ← ' + c.cat); }
           }
           const ok = await this.savePrefs();
           if (!ok) { this.settings.shoppingItems = before; throw new Error('shopping-save-failed'); }
@@ -16667,6 +17367,69 @@ function appData() {
       } finally { this.voiceBusy = false; }
     },
     get homeShopGroups() { return groupShoppingByShop(this.settings.shoppingItems); },
+    shopSub(it) { return shoppingItemSub(it) || this.priceHint(it.name); },
+    space20Open: '', space20Section: '', space20Draft: '',
+    get space20List() { return SPACE20; },
+    get space20Current() { return SPACE20.find(x => x.key === this.space20Open) || null; },
+    space20Items(key) { return (this.settings.spaces20 && this.settings.spaces20[key]) || []; },
+    space20OpenCount(key) { return this.space20Items(key).filter(x => !x.done).length; },
+    openSpace20(key) {
+      const sp = SPACE20.find(x => x.key === key);
+      if (!sp) return;
+      this.space20Open = key;
+      this.space20Section = sp.sections[0];
+      this.space20Draft = '';
+      this.modePickerOpen = false;
+    },
+    async addSpace20Item() {
+      const sp = this.space20Current;
+      const title = String(this.space20Draft || '').trim();
+      if (!sp || !title) return;
+      if (!this.settings.spaces20) this.settings.spaces20 = cleanSpaces20(null);
+      this.settings.spaces20[sp.key].push({ id: uid(), title, section: this.space20Section || sp.sections[0], done: false, createdAt: new Date().toISOString() });
+      this.space20Draft = '';
+      await this.savePrefs();
+      this.flash('اتضافت في «' + sp.label + '» — ' + (this.space20Section || sp.sections[0]));
+    },
+    async toggleSpace20Item(it) { it.done = !it.done; await this.savePrefs(); },
+    get space20HomeList() {
+      const prefs = cleanSpacePrefs(this.settings.spacePrefs);
+      const visible = SPACE20.filter(sp => !prefs.hidden.includes(sp.key));
+      const pinned = prefs.pinned.map(k => visible.find(sp => sp.key === k)).filter(Boolean);
+      const rest = visible.filter(sp => !prefs.pinned.includes(sp.key));
+      return pinned.concat(rest).slice(0, 8);
+    },
+    space20IsPinned(key) { return cleanSpacePrefs(this.settings.spacePrefs).pinned.includes(key); },
+    space20IsHidden(key) { return cleanSpacePrefs(this.settings.spacePrefs).hidden.includes(key); },
+    async toggleSpace20Pin(key) {
+      const prefs = cleanSpacePrefs(this.settings.spacePrefs);
+      prefs.pinned = prefs.pinned.includes(key) ? prefs.pinned.filter(k => k !== key) : prefs.pinned.concat(key);
+      prefs.hidden = prefs.hidden.filter(k => k !== key);
+      this.settings.spacePrefs = prefs;
+      await this.savePrefs();
+      this.flash(prefs.pinned.includes(key) ? 'اتثبتت في الرئيسية' : 'اتشال التثبيت');
+    },
+    async toggleSpace20Hidden(key) {
+      const prefs = cleanSpacePrefs(this.settings.spacePrefs);
+      prefs.hidden = prefs.hidden.includes(key) ? prefs.hidden.filter(k => k !== key) : prefs.hidden.concat(key);
+      if (prefs.hidden.includes(key)) prefs.pinned = prefs.pinned.filter(k => k !== key);
+      this.settings.spacePrefs = prefs;
+      await this.savePrefs();
+      this.flash(prefs.hidden.includes(key) ? 'اتخفت من الرئيسية — لسه موجودة هنا' : 'رجعت تظهر');
+    },
+    async toggleDashPref(key) {
+      const prefs = cleanSpacePrefs(this.settings.spacePrefs);
+      prefs[key] = !prefs[key];
+      this.settings.spacePrefs = prefs;
+      await this.savePrefs();
+    },
+    async removeSpace20Item(it) {
+      const sp = this.space20Current;
+      if (!sp) return;
+      this.settings.spaces20[sp.key] = this.space20Items(sp.key).filter(x => x.id !== it.id);
+      await this.savePrefs();
+    },
+    shopCat(it) { return shoppingCatOf(it); },
     get homeShopStats() {
       const items = (this.settings.shoppingItems || []).filter(x => !x.occasionId);
       const done = items.filter(x => x.done).length;
@@ -16698,10 +17461,11 @@ function appData() {
       const price = Math.max(0, bizNum(this.buyPriceDraft));
       const shop = String(this.buyShopDraft || '').trim().slice(0, 60);
       it.done = true;
+      it.cat = shoppingCatOf(it).cat;
       if (price > 0) it.price = price;
       if (shop) it.shop = shop;
-      if (price > 0 && shop) {
-        this.settings.priceMemory.push({ id: uid(), product: it.name, place: shop, price, date: this.today });
+      if (price > 0) {
+        this.settings.priceMemory.push({ id: uid(), product: it.name, place: shop || it.cat, price, date: this.today });
       }
       if (saveExpense && price > 0) {
         const now = new Date().toISOString();
@@ -16711,7 +17475,7 @@ function appData() {
       await this.savePrefs();
       await this.reload();
       this.syncWidget();
-      this.flash('اتعلّم كمُشترى واتحفظ في ذاكرة الأسعار');
+      this.flash('✓ ' + it.name + (price > 0 ? ' بـ' + price + ' ج.م' : '') + (shop ? ' من ' + shop : '') + ' — باينة في القائمة تحت ' + it.cat);
     },
     async submitSos() {
       const amt = bizNum(this.sosAmount);
@@ -16726,7 +17490,7 @@ function appData() {
     async addNeedItem() {
       const name = String(this.needDraft.name || '').trim();
       if (!name) return;
-      this.settings.shoppingItems.push({ id: uid(), name, qty: '', shop: String(this.needDraft.shop || '').trim(), price: Math.max(0, bizNum(this.needDraft.price)), priority: this.needDraft.priority || 'قريب', photo: this.needDraft.photo || '', occasionId: '', corner: '', done: false, createdAt: new Date().toISOString() });
+      this.settings.shoppingItems.push({ id: uid(), name, qty: '', shop: String(this.needDraft.shop || '').trim(), cat: classifyShopping(name).cat, price: Math.max(0, bizNum(this.needDraft.price)), priority: this.needDraft.priority || 'قريب', photo: this.needDraft.photo || '', occasionId: '', corner: '', done: false, createdAt: new Date().toISOString() });
       this.needDraft = { name: '', shop: '', price: '', priority: 'مستعجل', photo: '' };
       await this.savePrefs(); this.flash('اتضاف الطلب وبقى ظاهر في البيت كمان');
     },
@@ -18311,7 +19075,7 @@ function appData() {
     mkTaskRow(fields) {
       const now = new Date().toISOString();
       return Object.assign({
-        id: uid(), title: '', projectId: '', category: 'شغل', dueDate: '', priority: 'عادي',
+        id: uid(), title: '', note: '', projectId: '', category: 'شغل', dueDate: '', priority: 'عادي',
         energy: '', estimateMin: 0, status: 'open', postponeCount: 0,
         repeat: null, subtasks: [], doneLog: [], doneCount: 0,
         lastDoneAt: '', completedAt: '', snoozedUntil: '',
@@ -18463,7 +19227,7 @@ function appData() {
       this.clearErr('task');
       try {
         await db.tasks.put(this.mkTaskRow({
-          title, projectId: this.newTaskProject || '',
+          title, note: String(this.newTaskNote || '').trim().slice(0, 1000), projectId: this.newTaskProject || '',
           dueDate: this.newTaskDate || (repeat ? firstTaskOccurrence(repeat, this.today) : ''),
           time: this.newTaskTime || '', repeat,
           subtasks: this.cleanSubtasks(this.newTaskSubtasks),
@@ -18481,7 +19245,7 @@ function appData() {
             ? this.newTaskReviewDate : ''
         }));
       } catch (e) { this.flash(MSG.saveFailed); return; }
-      this.newTask = ''; this.newTaskDate = ''; this.newTaskTime = ''; this.newTaskEnergy = ''; this.newTaskEstimate = ''; this.newTaskProject = '';
+      this.newTask = ''; this.newTaskNote = ''; this.newTaskDate = ''; this.newTaskTime = ''; this.newTaskEnergy = ''; this.newTaskEstimate = ''; this.newTaskProject = '';
       this.newTaskPriority = 'عادي'; this.newTaskType = 'شغل';
       this.newTaskState = ''; this.newTaskDeferUntil = '';
       this.newTaskWaitingFor = ''; this.newTaskFollowUp = '';
@@ -18495,6 +19259,7 @@ function appData() {
     editTask(t) {
       this.editTaskId = t.id;
       this.newTask = t.title || '';
+      this.newTaskNote = t.note || '';
       this.newTaskProject = t.projectId || '';
       this.newTaskDate = t.dueDate || '';
       this.newTaskTime = t.time || '';
@@ -18514,7 +19279,7 @@ function appData() {
       this.menuFor = '';
     },
     cancelTaskEdit() {
-      this.editTaskId = ''; this.newTask = ''; this.newTaskProject = '';
+      this.editTaskId = ''; this.newTask = ''; this.newTaskNote = ''; this.newTaskProject = '';
       this.newTaskDate = ''; this.newTaskTime = ''; this.newTaskEnergy = ''; this.newTaskEstimate = '';
       this.newTaskPriority = 'عادي'; this.newTaskType = 'شغل'; this.clearErr('task');
       this.newTaskState = ''; this.newTaskDeferUntil = '';
@@ -18541,6 +19306,7 @@ function appData() {
       if (row) {
         const next = plain(row);
         next.title = title;
+        next.note = String(this.newTaskNote || '').trim().slice(0, 1000);
         next.projectId = this.newTaskProject || '';
         next.dueDate = this.newTaskDate || '';
         next.time = this.newTaskTime || '';
@@ -21561,9 +22327,9 @@ function appData() {
       const dump = {};
       for (const t of BACKUP_TABLES) dump[t] = await db[t].toArray();
       /* صف القفل (بصمة PIN) ما بيطلعش في النسخة الاحتياطية أبدًا،
-         وأي مفاتيح إعدادات غريبة بتترمي زي ما الاستيراد بيرميها */
+         والمعروف بيتنقى والمجهول بيتحفظ محروسًا زي الاستيراد بالظبط */
       dump.settings = cleanSettingsRows(dump.settings);
-      return { app: 'life-os', schemaVersion: SCHEMA_VERSION, build: APP_BUILD,
+      return { app: 'life-os', schemaVersion: EXPORT_SCHEMA_VERSION, build: APP_BUILD,
         exportedAt: new Date().toISOString(), deviceId: this.deviceId, data: dump };
     },
     downloadText(text, name) {
@@ -21576,7 +22342,7 @@ function appData() {
     async exportData() {
       const payload = await this.buildExportPayload();
       const text = JSON.stringify(payload, null, 2);
-      const name = 'life-os-' + this.today + '-v' + SCHEMA_VERSION + '.json';
+      const name = 'life-os-' + this.today + '-v' + EXPORT_SCHEMA_VERSION + '.json';
       let saved = false;
       if (window.showSaveFilePicker) {
         try {
@@ -21634,7 +22400,7 @@ function appData() {
         const payload = await this.buildExportPayload();
         const sealed = await encryptBackupText(JSON.stringify(payload), pw);
         this.downloadText(JSON.stringify(sealed, null, 2),
-          'life-os-' + this.today + '-v' + SCHEMA_VERSION + '-encrypted.json');
+          'life-os-' + this.today + '-v' + EXPORT_SCHEMA_VERSION + '-encrypted.json');
       } catch (e) {
         this.flash('مش قادر أشفّر النسخة — جرّب تاني');
         return false;
@@ -21790,6 +22556,10 @@ function appData() {
           if (r && r.photo && !/^data:image\//.test(String(r.photo))) delete r.photo;
         }
       }
+      /* قفل PIN بتاع الجهاز ده: مش في النسخة المستوردة أبدًا، وبيفضل
+         زي ما هو بعد الاستبدال زي معرّف الجهاز بالظبط */
+      let existingLock = null;
+      try { existingLock = await db.settings.get('lock'); } catch (e) {}
       try { await this.writeRescue(); }
       catch (e) { this.flash(MSG.importStoppedNoBackup); return false; }
       try {
@@ -21806,14 +22576,15 @@ function appData() {
       await this.reload();
       // الإعدادات والمسودات والاسم من القاعدة المستوردة، ومفتاح الجهاز بيفضل بتاعنا
       const prefsAfter = await db.settings.get('prefs');
-      this.settings = Object.assign({ zakatRate: 2.5, lastBackupAt: '', weekReviewAt: '', digits: 'latin', theme: 'dark', colorTheme: 'green', lifeMode: 'home', dayStartedAt: '', lastZakatAt: '', zakatCoveredUntil: '', notify: false, notified: {}, goldGrams: 0, goldPricePerGramMinor: 0, hawlStartDate: '', goldKarat: 24, starterDone: false, jars: [], catStyles: {}, focusSessions: [], focusState: null, currencyLabel: 'ج.م', checklistDismissed: false, updateLastCheckAt: '', updateSnoozeUntil: '', backupRemindSnoozeUntil: '', lastOpenAt: '', returnPending: null, hideOverdueUntil: '', smsRules: {}, dayClose: {}, reservoir: cleanReservoir(null), recon: {},
+      this.settings = Object.assign({ zakatRate: 2.5, lastBackupAt: '', weekReviewAt: '', digits: 'latin', theme: 'dark', colorTheme: 'copper', lifeMode: 'home', dayStartedAt: '', lastZakatAt: '', zakatCoveredUntil: '', notify: false, notified: {}, goldGrams: 0, goldPricePerGramMinor: 0, hawlStartDate: '', goldKarat: 24, starterDone: false, jars: [], catStyles: {}, focusSessions: [], focusState: null, currencyLabel: 'ج.م', checklistDismissed: false, updateLastCheckAt: '', updateSnoozeUntil: '', backupRemindSnoozeUntil: '', lastOpenAt: '', returnPending: null, hideOverdueUntil: '', smsRules: {}, dayClose: {}, reservoir: cleanReservoir(null), recon: {},
       zakatMethod: 'pure24', goldPriceSource: '', goldPriceDate: '',
       goldPieces: [], memoryEnabled: false, nuqut: [], documents: [],
       meds: [], coupons: [], taxRateEstimate: 0, reviewDraft: null,
       reminderTemplates: cleanReminderTemplates(null), reminderLog: {},
-      personTags: {}, heroMode: 'available', insightDismissals: {}, modeData: cleanModeData(null) },
-        (prefsAfter && prefsAfter.value) || {});
+      personTags: {}, heroMode: 'available', insightDismissals: {},
+      modeData: cleanModeData(null), healthMeasures: [], spaces20: cleanSpaces20(null), spacePrefs: cleanSpacePrefs(null) },        (prefsAfter && prefsAfter.value) || {});
       this.normalizeSettings();
+      if (existingLock) await db.settings.put(existingLock);
       await db.settings.put({ key: 'deviceId', value: this.deviceId });
       await this.loadProfile();
       await this.ensureAccount();
@@ -21871,7 +22642,7 @@ function appData() {
       if (!payload || payload.app !== 'life-os' || !payload.data) {
         this.flash(MSG.notOurBackup); return;
       }
-      if (Number(payload.schemaVersion) > SCHEMA_VERSION) {
+      if (Number(payload.schemaVersion) > EXPORT_SCHEMA_VERSION) {
         this.flash('النسخة أحدث من التطبيق — حدّث التطبيق الأول');
         return;
       }

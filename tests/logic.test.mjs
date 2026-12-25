@@ -67,7 +67,7 @@ vm.runInContext(src + `
   cleanAuditLog, appendAuditLog,
   evalMathExpr, cleanCoupons, couponStatus, hasDangerousKeys,
   cleanPriceHistory, appendPriceHistory, subscriptionRadar,
-  quickConfirmModel, MODULE_MAP, ALL_TASK_SOURCES, collectAllTasks, parseShoppingText, parseVoiceShoppingItems, routeVoiceCapture, VOICE_DRAFT_KEY, parseInvoiceLines, cleanPriceMemory, cleanBusiness, businessSummary, parseWhatsAppOrder, pricingCalc, walletUsage, splitCapital, cleanLifeWheel, lifeWheelPoints, safetyPlannerCalc, waMeUrl, renderQuickReply, cleanWellness, cleanYearPlan, DEFAULT_BIZ_TEMPLATES, cleanLifeSpace, waterCupAction, weekStripDays, LIFE_MODES, LIFE_MODE_ALIASES, cleanLifeMode, modeModulesFor, modePlaceholder, waterGlassAdd, waterGlassStats, DEFAULT_SUPPLEMENTS, sleepDialArc, dottedRingDash, habitWeekDots, cleanFeel, cleanModeData, groupShoppingByShop, sortNeedsByPriority, medsDueToday, outingsMonthSummary, occasionDaysLeft, bookFairSummary, overdueStudyLessons, DOCK_SHOW_MODE_BTN, vbarVisibleFor };`, ctx);
+  quickConfirmModel, MODULE_MAP, ALL_TASK_SOURCES, collectAllTasks, parseShoppingText, parseVoiceShoppingItems, routeVoiceCapture, VOICE_DRAFT_KEY, parseInvoiceLines, cleanPriceMemory, cleanBusiness, businessSummary, parseWhatsAppOrder, pricingCalc, walletUsage, splitCapital, cleanLifeWheel, lifeWheelPoints, safetyPlannerCalc, waMeUrl, renderQuickReply, cleanWellness, cleanHealthMeasures, LIFE_SPACES, cleanYearPlan, DEFAULT_BIZ_TEMPLATES, cleanLifeSpace, waterCupAction, weekStripDays, LIFE_MODES, LIFE_MODE_ALIASES, cleanLifeMode, modeModulesFor, modePlaceholder, waterGlassAdd, waterGlassStats, DEFAULT_SUPPLEMENTS, sleepDialArc, dottedRingDash, habitWeekDots, cleanFeel, cleanModeData, groupShoppingByShop, classifyShopping, shoppingCatOf, shoppingItemSub, bizNum, SPACE20, cleanSpaces20, cleanSpacePrefs, sortNeedsByPriority, medsDueToday, outingsMonthSummary, occasionDaysLeft, bookFairSummary, overdueStudyLessons, DOCK_SHOW_MODE_BTN, vbarVisibleFor, SCHEMA_VERSION, EXPORT_SCHEMA_VERSION, COLOR_THEMES, LIFE_MODE_KEYS_ALL, cleanShoppingItems, cleanMeds, mergeUnknownPrefs, guardedUnknownCopy, UNKNOWN_DROP, PREFS_KEYS };`, ctx);
 const X = ctx.__x;
 
 let passed = 0;
@@ -696,8 +696,7 @@ t('semver parse/compare', () => {
   assert.equal(X.compareSemver('2.2.0', '2.2.0'), 0);
   assert.equal(X.compareSemver('2.2.0', '2.11.0'), -1); /* رقمي مش نصي */
   assert.equal(X.compareSemver('x', '2.2.0'), null);
-  assert.equal(X.APP_VERSION, '2.26.0');
-});
+  assert.equal(X.APP_VERSION, '2.37.0');});
 t('cleanUpdateManifest accepts official, rejects tampered', () => {
   const good = { version: '2.3.0', notes: 'جديد',
     apkUrl: 'https://github.com/HossamAldeenHassan/Daftar/releases/download/v2.3.0/daftar-2.3.0.apk',
@@ -1882,8 +1881,7 @@ t('dataHealthCheck: read-only counts, deleted rows ignored', () => {
 });
 t('v2.7 markers present, version bumped, no cloud/serial surface', () => {
   const html = readFileSync(join(here, '..', 'index.html'), 'utf8');
-  assert.equal(X.APP_VERSION, '2.26.0');
-  assert.ok(html.includes('نظرة هادية'));
+  assert.equal(X.APP_VERSION, '2.37.0');  assert.ok(html.includes('نظرة هادية'));
   assert.ok(html.includes('quickAction('));
   assert.ok(html.includes('runHealthCheck()'));
   assert.ok(html.includes('أدنى رصيد متوقع'));
@@ -2093,8 +2091,7 @@ t('homeInsights: forgotten 15/30 joins calm card, 7 stays in clients', () => {
 });
 t('v2.8 markers present, manual whatsapp only, no cloud/serial surface', () => {
   const html = readFileSync(join(here, '..', 'index.html'), 'utf8');
-  assert.equal(X.APP_VERSION, '2.26.0');
-  for (const marker of ['منسي ومحتاج متابعة', 'عرض السعر', 'الربح الحقيقي',
+  assert.equal(X.APP_VERSION, '2.37.0');  for (const marker of ['منسي ومحتاج متابعة', 'عرض السعر', 'الربح الحقيقي',
     'محفظة العمولات', 'قائمة أسعارك', 'وحدات دفتر', 'سجل التغييرات',
     'سجل الطلب', 'سجل العميل', 'touchForgotten(', 'setQuoteState(',
     'settleCommission(', 'toggleModule(', 'logAudit(']) {
@@ -2481,4 +2478,237 @@ t('v2.26 spoken shopping list splits at every quantity',()=>{
   assert.equal(r.kind,'shopping');
   assert.equal(r.items.map(x=>x.name+'|'+x.qty).join(','),'موز|2 كيلو,طماطم|كيلو,بطاطس|كيلو,خيار|نص كيلو,فراوله|نص,يوسفي|كيلو,برتقال|كيلو,بسمه ملوخيه|,بسله ساده بدون جزر|كيس,باميه زيرو|كيس');
 });
+
+t('v2.35 health measures clean + life spaces cover ten modes',()=>{
+  const m=X.cleanHealthMeasures([
+    {id:'a',kind:'weight',value:' 80.5 ',note:'صباحًا',date:'2026-12-25'},
+    {id:'b',kind:'bogus',value:'1',date:'2026-12-25'},
+    {id:'c',kind:'sugar',value:'',date:'2026-12-25'},
+    {id:'d',kind:'pressure',value:'120/80',date:'not-a-date'},
+    'junk', null]);
+  assert.equal(m.length,1);
+  assert.equal(m[0].value,'80.5');
+  assert.equal(X.cleanHealthMeasures('nope').length,0);
+  assert.equal(X.LIFE_SPACES.length,5);
+  const covered=X.LIFE_SPACES.flatMap(sp=>sp.modes);
+  for (const k of X.LIFE_MODES.map(m=>m.key)) assert.ok(covered.includes(k), k);
+});
+t('v2.36 shopping auto-classification: Hossam examples literally',()=>{
+  assert.equal(X.classifyShopping('مكرونة').cat,'سوبرماركت');
+  assert.equal(X.classifyShopping('مكرونه كيلو').cat,'سوبرماركت');
+  assert.equal(X.classifyShopping('فراولة').cat,'فاكهة');
+  assert.equal(X.classifyShopping('فراوله').cat,'فاكهة');
+  assert.equal(X.classifyShopping('شريط بنادول').cat,'صيدلية');
+  assert.equal(X.classifyShopping('دوا كحة').cat,'صيدلية');
+  assert.equal(X.classifyShopping('علبة مناديل').cat,'صيدلية');
+  assert.equal(X.classifyShopping('كاري').cat,'عطار');
+  assert.equal(X.classifyShopping('كركم').cat,'عطار');
+  assert.equal(X.classifyShopping('رز').cat,'سوبرماركت');
+  assert.equal(X.classifyShopping('عصير').cat,'سوبرماركت');
+  assert.equal(X.classifyShopping('بسكوت').cat,'سوبرماركت');
+  assert.equal(X.classifyShopping('موز').cat,'فاكهة');
+  assert.equal(X.classifyShopping('طماطم').cat,'خضار');
+  assert.equal(X.classifyShopping('ملوخية').cat,'خضار');
+  assert.equal(X.classifyShopping('لبن').cat,'ألبان وبيض');
+  assert.equal(X.classifyShopping('فينو').cat,'مخبوزات');
+  /* البنود القديمة «عام» بتتصنف من اسمها */
+  const g=X.groupShoppingByShop([
+    {id:'1',name:'رز',qty:'كيلو',done:false},{id:'2',name:'مكرونه',qty:'كيلو',done:false},
+    {id:'3',name:'عصير',qty:'علبه',done:false},{id:'4',name:'بسكوت',qty:'2',done:false},
+    {id:'5',name:'فراوله',qty:'كيلو',done:false},{id:'6',name:'موز',qty:'كيلو',done:false}]);
+  assert.equal(g.map(x=>x.cat).sort().join(','),['سوبرماركت','فاكهة'].sort().join(','));
+  /* السعر والمحل باينين على البند بعد الشراء */
+  const sub=X.shoppingItemSub({name:'مكرونة',cat:'سوبرماركت',price:45,shop:'كارفور',done:true});
+  assert.ok(sub.includes('سوبرماركت')&&sub.includes('45')&&sub.includes('كارفور'),sub);
+  assert.equal(X.bizNum('50 جنيه'),50);
+  assert.equal(X.bizNum('1,000'),1000);
+  assert.equal(X.bizNum('١٢٫٥'.replace('٫',',')),12.5);
+});
+t('v2.36 twenty life spaces with sections, cleaned locally', () => {
+  const SPACE20 = X.SPACE20;
+  const cleanSpaces20 = X.cleanSpaces20;
+  assert.equal(SPACE20.length, 20);
+  assert.equal(SPACE20.map(x=>x.key).join(','),
+    'personal,home,work,student,events,health,money,interests,family,learning,journal,travel,wishlist,worship,documents,digital,vehicle,pets,wardrobe,assets');
+  for (const sp of SPACE20) assert.ok(sp.sections.length >= 3 && sp.label && sp.icon, sp.key);
+  const c = cleanSpaces20({ personal:[{title:'هدف السنة',section:'أهدافي'}], evil:[{title:'x'}], home:[{title:'تنظيف',section:'قسم غلط'}] });
+  assert.equal(c.personal[0].section, 'أهدافي');
+  assert.equal(c.home[0].section, 'جدول التنظيف');
+  assert.equal(c.evil, undefined);
+  assert.equal(Object.keys(c).length, 20);
+});
+
+t('v2.36 prompt audit: space activation/pin/hide + dashboard customize prefs', () => {
+  const c = X.cleanSpacePrefs({ pinned:['health','bogus','health'], hidden:['pets'], showPulse:false });
+  assert.equal(c.pinned.join(','), 'health');
+  assert.equal(c.hidden.join(','), 'pets');
+  assert.equal(c.showPulse, false);
+  assert.equal(c.showSpacesHome, true);
+  assert.equal(X.cleanSpacePrefs(null).pinned.length, 0);
+});
+/* ---- v2.37: شيم حماية البيانات — round-trip لبيانات 2.36 + مستقبلي ---- */
+const prefs236 = () => ({
+  zakatRate: 2.5, colorTheme: 'copper', lifeMode: 'needs',
+  modeData: {
+    lastModePromptDate: '2026-12-20', feel: { haptic: false, sound: true },
+    envelopes: { food: 2000, med: 800, other: 600, emergency: 900 },
+    outingMonthlyBudget: 1500,
+    personal: { steps: 7000, stepsDate: '2026-12-20',
+      meals: [{ id: 'meal1', kind: 'غدا', text: 'رز وخضار',
+        date: '2026-12-20', futureMealField: 'x' }],
+      books: [{ id: 'book1', title: 'كتاب', pct: 40, rating: 5, note: 'حلو',
+        done: false, focusMin: 30, futureBookField: 7 }],
+      series: [{ id: 'ser1', title: 'مسلسل', episode: '٣', rating: 4, done: false }] },
+    occasions: [{ id: 'occ1', title: 'عيد', kind: 'مناسبة', icon: '🎉',
+      place: 'البيت', fromDate: '2026-12-25', toDate: '2026-12-26',
+      budget: 1000, transportSpent: 100, reminder: true, jarName: 'حصالة العيد',
+      prep: [{ id: 'p1', item: 'هدايا', done: true }],
+      gifts: [{ id: 'g1', person: 'أمي', title: 'ورد', budget: 200, done: false }] }],
+    studyLessons: [{ id: 'st1', subject: 'رياضة', source: 'مدرسة',
+      teacher: 'أستاذ', required: 'واجب', dueDate: '2026-12-27',
+      done: false, focusMin: 20 }],
+    teachLessons: [{ id: 'te1', title: 'درس عربي', student: 'طالب',
+      date: '2026-12-21', prepped: true, correctionsLeft: 2, note: '', done: false }],
+    employee: { paydayDay: 28,
+      hoursLog: [{ id: 'h1', date: '2026-12-20', hours: 8, note: '' }] },
+    futureModeDataField: { nested: [1, 2, 3] } },
+  healthMeasures: [{ id: 'hm1', kind: 'weight', value: '80', note: 'صباحًا',
+    date: '2026-12-20', futureMeasure: 1 }],
+  spaces20: { home: [{ id: 'sp1', title: 'تصليح حنفية', section: 'صيانة',
+      done: false, createdAt: '2026-12-20T10:00:00.000Z', futureSpaceField: 'y' }],
+    futureSpace: [{ id: 'fs1', title: 'مساحة مستقبلية' }] },
+  spacePrefs: { pinned: ['home', 'health'], hidden: ['pets'],
+    showPulse: false, showSpacesHome: true, futurePref: 1 },
+  shoppingItems: [{ id: 'sh1', name: 'مكرونة', qty: '٢', shop: 'سوبرماركت',
+    price: 45.5, priority: 'مستعجل', photo: 'data:image/png;base64,AAAA',
+    occasionId: 'occ1', cat: 'سوبرماركت', corner: 'ركن المطبخ', done: false,
+    createdAt: '2026-12-20T10:00:00.000Z', futureShopField: { a: 1 } }],
+  meds: [{ id: 'med1', person: 'أنا', med: 'بنادول', schedule: 'بعد الأكل',
+    time: '08:30', everyDays: 2, lastTakenDate: '2026-12-20', price: 60,
+    refillDate: '2027-01-01', remindDays: 3, note: '', deletedAt: null,
+    futureMedField: 'z' }],
+  futurePrefsField: { deep: { list: ['أ', 'ب'], n: 3 }, flag: true },
+  futureScalar: 'قيمة مستقبلية' });
+t('v2.37 shim: 2.36 prefs + future fields survive clean round-trip', () => {
+  assert.equal(X.SCHEMA_VERSION, 2); /* Dexie ما اتغيرش */
+  assert.equal(X.EXPORT_SCHEMA_VERSION, 3);
+  assert.equal(X.SPACE20.length, 20);
+  for (const k of ['modeData', 'healthMeasures', 'spaces20', 'spacePrefs'])
+    assert.ok(X.PREFS_KEYS.includes(k), k);
+  const rows = X.cleanSettingsRows([
+    { key: 'prefs', value: prefs236() },
+    { key: 'lock', value: { enabled: true, salt: 'x', hash: 'y' } },
+    { key: 'futureRow', value: { x: 1, list: [{ y: 2 }] } },
+    { key: 'profile', value: { name: 'حسام', futureProfileField: 1 } }]);
+  assert.ok(!rows.some(r => r.key === 'lock'), 'lock never travels');
+  assert.deepEqual(JSON.parse(JSON.stringify(
+    rows.find(r => r.key === 'futureRow').value)), { x: 1, list: [{ y: 2 }] });
+  assert.equal(rows.find(r => r.key === 'profile').value.futureProfileField, 1);
+  const v = rows.find(r => r.key === 'prefs').value;
+  assert.equal(v.colorTheme, 'copper'); /* ما اتعادش كتابته */
+  assert.equal(v.lifeMode, 'needs');
+  assert.equal(v.modeData.envelopes.food, 2000);
+  assert.equal(v.modeData.feel.haptic, false);
+  assert.equal(v.modeData.personal.books[0].futureBookField, 7);
+  assert.equal(v.modeData.personal.meals[0].futureMealField, 'x');
+  assert.equal(v.modeData.occasions[0].gifts[0].title, 'ورد');
+  assert.equal(v.modeData.studyLessons[0].subject, 'رياضة');
+  assert.equal(v.modeData.teachLessons[0].prepped, true);
+  assert.equal(v.modeData.employee.hoursLog[0].hours, 8);
+  assert.deepEqual([...v.modeData.futureModeDataField.nested], [1, 2, 3]);
+  assert.equal(v.healthMeasures[0].futureMeasure, 1);
+  assert.equal(v.spaces20.home[0].section, 'صيانة');
+  assert.equal(v.spaces20.home[0].futureSpaceField, 'y');
+  assert.equal(v.spaces20.futureSpace[0].title, 'مساحة مستقبلية');
+  assert.deepEqual([...v.spacePrefs.pinned], ['home', 'health']);
+  assert.equal(v.spacePrefs.showPulse, false);
+  assert.equal(v.spacePrefs.futurePref, 1);
+  const sh = v.shoppingItems[0];
+  assert.equal(sh.shop, 'سوبرماركت'); assert.equal(sh.price, 45.5);
+  assert.equal(sh.priority, 'مستعجل'); assert.ok(sh.photo.startsWith('data:image/'));
+  assert.equal(sh.occasionId, 'occ1'); assert.equal(sh.cat, 'سوبرماركت');
+  assert.equal(sh.corner, 'ركن المطبخ'); assert.equal(sh.futureShopField.a, 1);
+  const md = v.meds[0];
+  assert.equal(md.time, '08:30'); assert.equal(md.everyDays, 2);
+  assert.equal(md.lastTakenDate, '2026-12-20'); assert.equal(md.price, 60);
+  assert.equal(md.futureMedField, 'z');
+  assert.deepEqual(JSON.parse(JSON.stringify(v.futurePrefsField)),
+    { deep: { list: ['أ', 'ب'], n: 3 }, flag: true });
+  assert.equal(v.futureScalar, 'قيمة مستقبلية');
+  /* دورة تانية كاملة (إقلاع + حفظ + تصدير) ثابتة */
+  const again = X.cleanSettingsRows(rows).find(r => r.key === 'prefs').value;
+  assert.equal(again.colorTheme, 'copper');
+  assert.equal(again.lifeMode, 'needs');
+  assert.equal(again.shoppingItems[0].futureShopField.a, 1);
+  assert.equal(again.meds[0].futureMedField, 'z');
+  assert.equal(again.modeData.personal.books[0].futureBookField, 7);
+  assert.equal(again.futureScalar, 'قيمة مستقبلية');
+});
+t('v2.37 shim: lifeMode union preserved, bogus rejected/normalized', () => {
+  /* بعد إعادة إدراج 2.22: الأسماء القديمة بتتحول لقانونية بالألياس من غير فقد،
+     والجديدة بتتحفظ زي ما هي */
+  const alias = { seller:'work', freelancer:'work', outings:'out', child:'kids',
+    student:'study', teacher:'teach', shopping:'needs', all:'home' };
+  for (const m of ['home', 'seller', 'outings', 'child', 'employee', 'student',
+                   'teacher', 'freelancer', 'shopping', 'all',
+                   'needs', 'personal', 'out', 'work', 'study', 'teach',
+                   'kids', 'occ']) {
+    const want = alias[m] || m;
+    assert.equal(X.cleanLifeMode(m), want, m);
+    const v = X.cleanSettingsRows([{ key: 'prefs',
+      value: { lifeMode: m, colorTheme: 'copper' } }])[0].value;
+    assert.equal(v.lifeMode, want, m);
+    assert.equal(v.colorTheme, 'copper');
+  }
+  assert.equal(X.cleanLifeMode('bogus'), 'home');
+  const p = goodPayload(); p.schemaVersion = 3;
+  p.data.settings = [{ key: 'prefs', value: prefs236() },
+    { key: 'futureRow', value: { x: 1 } }];
+  assert.equal(X.validateBackupData(p), '', 'schema 3 + 2.36 prefs validate');
+  p.schemaVersion = 2;
+  assert.equal(X.validateBackupData(p), '', 'schema 2 still accepted');
+  p.schemaVersion = 4;
+  assert.notEqual(X.validateBackupData(p), '', 'schema 4 rejected');
+  const q = goodPayload();
+  q.data.settings = [{ key: 'prefs', value: { lifeMode: 'bogus' } }];
+  assert.notEqual(X.validateBackupData(q), '', 'bogus lifeMode rejected');
+  q.data.settings = [{ key: 'prefs', value: { colorTheme: 'pink' } }];
+  assert.notEqual(X.validateBackupData(q), '', 'bogus colorTheme rejected');
+  q.data.settings = [{ key: 'prefs', value: { modeData: [] } }];
+  assert.notEqual(X.validateBackupData(q), '', 'modeData type rejected');
+});
+t('v2.37 shim: unknown preservation guards', () => {
+  const raw = JSON.parse('{"zakatRate":2.5,"__proto__":{"polluted":1},' +
+    '"constructor":{"x":1},"prototype":{"x":1},"apiToken":"sekret",' +
+    '"_runtime":1,"futureOk":{"keep":1,"__proto__":{"polluted":2},"token":"s"},' +
+    '"futureHuge":"' + 'x'.repeat(300000) + '"}');
+  const v = X.cleanSettingsRows([{ key: 'prefs', value: raw }])[0].value;
+  assert.ok(!Object.prototype.hasOwnProperty.call(v, '__proto__'));
+  assert.ok(!('constructor' in v) || typeof v.constructor === 'function');
+  assert.equal({}.polluted, undefined);
+  assert.equal(v.apiToken, undefined);
+  assert.equal(v._runtime, undefined);
+  assert.equal(v.futureOk.keep, 1);
+  assert.equal(v.futureOk.token, undefined);
+  assert.equal(v.futureHuge, undefined); /* فوق سقف الحجم */
+  const rows = X.cleanSettingsRows([
+    { key: 'lock', value: { hash: 'y' } },
+    { key: 'syncToken', value: 'sekret' },
+    { key: 'futureRow', value: 'قيمة' }]);
+  assert.deepEqual([...rows.map(r => r.key)], ['futureRow']);
+  /* المجهول ما يزوّرش قيمة معروفة منقّاة */
+  const merged = X.mergeUnknownPrefs(
+    { lifeMode: 'home', shoppingItems: [{ id: 'a', price: 0 }] },
+    { lifeMode: 'needs', shoppingItems: [{ id: 'a', price: 999, future: 1 }] });
+  assert.equal(merged.lifeMode, 'home');
+  assert.equal(merged.shoppingItems[0].price, 0);
+  assert.equal(merged.shoppingItems[0].future, 1);
+  /* منظّفات العناصر نفسها تحفظ المجهول */
+  assert.equal(X.cleanShoppingItems(prefs236().shoppingItems)[0].futureShopField.a, 1);
+  assert.equal(X.cleanMeds(prefs236().meds)[0].futureMedField, 'z');
+  assert.equal(X.guardedUnknownCopy('x'.repeat(300000), { left: 1048576 }),
+    X.UNKNOWN_DROP);
+});
+
 console.log(`\n${passed} tests passed`);
+
