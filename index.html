@@ -14397,7 +14397,18 @@ function appData() {
       this.settings.healthMeasures = cleanHealthMeasures(this.settings.healthMeasures);
       this.settings.spaces20 = cleanSpaces20(this.settings.spaces20);
       this.settings.spacePrefs = cleanSpacePrefs(this.settings.spacePrefs);
-      mergeUnknownPrefs(this.settings, rawPrefs);        lifeMode: cleanLifeMode(this.settings.lifeMode),
+      mergeUnknownPrefs(this.settings, rawPrefs);
+    },
+    prefsValue() {
+      const r = parseZakatRate(this.settings.zakatRate);
+      const v = {
+        zakatRate: (r == null ? (this._lastValidZakatRate != null ? this._lastValidZakatRate : 2.5) : r),
+        lastBackupAt: this.settings.lastBackupAt,
+        weekReviewAt: this.settings.weekReviewAt,
+        digits: this.settings.digits,
+        theme: ['auto', 'auto-time', 'light', 'dark'].includes(this.settings.theme) ? this.settings.theme : 'auto',
+        colorTheme: COLOR_THEMES.includes(this.settings.colorTheme) ? this.settings.colorTheme : 'green',
+        lifeMode: cleanLifeMode(this.settings.lifeMode),
         uiFont: Math.min(20, Math.max(14, Math.round(Number(this.settings.uiFont) || 15))),
         dayStartedAt: this.settings.dayStartedAt || '',
         lastZakatAt: this.settings.lastZakatAt || '',

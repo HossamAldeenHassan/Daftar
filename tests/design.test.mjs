@@ -11,6 +11,12 @@ const pkg = JSON.parse(readFileSync(join(here, '..', 'package.json'), 'utf8'));
 const sw = readFileSync(join(here, '..', 'sw.js'), 'utf8');
 let passed = 0;
 const t = (name, fn) => { fn(); passed++; console.log('ok -', name); };
+t('all inline scripts parse (no syntax errors)', () => {
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+  assert.ok(scripts.length >= 3);
+  for (const s of scripts) new Function(s);
+});
+
 
 t('version files agree on 2.37.0 and apk stays unpublished', () => {
   assert.equal(version.version, '2.37.0');
