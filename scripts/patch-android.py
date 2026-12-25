@@ -105,152 +105,73 @@ def patch_application_icon(mpath):
     mpath.write_text(text, encoding="utf-8")
     print("patch-android: application icon forced to @mipmap/ic_launcher (+round), allowBackup=false")
 
-# --- أيقونة «دفتر» v2.12.0 -------------------------------------------
-# هندسة العلامة بإحداثيات وحدة (0..1) — مطابقة scripts/generate-icons.py،
-# عدّل الاتنين مع بعض. الـforeground vector على viewport 108 والعلامة
-# مرسومة بمقياس 84 وإزاحة 12 عشان تفضل جوه منطقة أمان الـadaptive
-# icon (الوسط 72) مهما كان شكل قص اللانشر.
-ICON_BG = "#F4ECDB"        # خلفية ورقية دافئة
-_ICON_BOOK = (0.235, 0.175, 0.765, 0.825)
-_ICON_BOOK_R = 0.055
-_ICON_SPINE_X = 0.655
-_ICON_STATIONS = [(0.345, 0.315), (0.545, 0.445),
-                  (0.345, 0.575), (0.545, 0.705)]
-_ICON_COLORS = {"page": "#FFFAF0", "ink": "#1D2B38", "olive": "#47603A",
-                "olive_soft": "#E9EFDC", "amber": "#C97B1E",
-                "gold": "#F0C97E", "rule": "#E3D5B8"}
-
-
-def _icon_dots():
-    """نقط المسار بين المحطات — نفس منحنى generate-icons.py."""
-    pts = [_ICON_STATIONS[0]] + list(_ICON_STATIONS) + [_ICON_STATIONS[-1]]
-    curve, steps = [], 53
-    for i in range(len(pts) - 3):
-        p0, p1, p2, p3 = pts[i:i + 4]
-        for j in range(steps):
-            t = j / steps
-            t2, t3 = t * t, t * t * t
-            curve.append(tuple(
-                0.5 * ((2 * p1[k]) + (-p0[k] + p2[k]) * t
-                       + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t2
-                       + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t3)
-                for k in (0, 1)))
-    curve.append(_ICON_STATIONS[-1])
-    dots, acc, last = [], 0.0, curve[0]
-    for p in curve[1:]:
-        acc += math.hypot(p[0] - last[0], p[1] - last[1])
-        last = p
-        if acc >= 0.052:
-            acc = 0.0
-            if all(math.hypot(p[0] - sx, p[1] - sy) > 0.062
-                   for sx, sy in _ICON_STATIONS):
-                dots.append(p)
-    return dots
-
-
-def _v(v):
-    return 12 + 84 * v
+# --- أيقونة «دفتر» الرسمية v2.33.0 (من logo.webp / logo-source.png) -----
+# أيقونة أندرويد المتكيفة بتستخدم طبقة foreground PNG شفافة في drawable-nodpi
+# مولّدة من الشعار الرسمي بهوامش أمان (68% جوه 108dp) + خلفية ورق دافئ #F6F1E7
+# + نسخة monochrome نظيفة لثيمات أندرويد 13+.
+ICON_BG = "#F6F1E7"        # خلفية ورقية دافئة مطابقة للشعار الرسمي
+_ICON_COLORS = {"paper": "#F6F1E7", "ink": "#121A22", "copper": "#D9814F",
+                "gold": "#E8C17F"}
 
 
 def _f(v):
     return f"{v:.2f}".rstrip("0").rstrip(".")
 
 
-def _circle(cx, cy, r):
-    return (f"M{_f(cx - r)},{_f(cy)}a{_f(r)},{_f(r)} 0 1,0 {_f(2 * r)},0"
-            f"a{_f(r)},{_f(r)} 0 1,0 {_f(-2 * r)},0Z")
+def _mono_vector_xml():
+    """نسخة monochrome نظيفة من شعار «دفتر» (شريط علامة مرجعية + 3 نقط ماسية + إطار)."""
+    return """<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- 3 diamond dots -->
+    <path android:fillColor="#000000"
+        android:pathData="M61.5,33.5L64.5,36.5L61.5,39.5L58.5,36.5Z" />
+    <path android:fillColor="#000000"
+        android:pathData="M43.5,37.0L46.3,39.8L43.5,42.6L40.7,39.8Z" />
+    <path android:fillColor="#000000"
+        android:pathData="M37.5,37.0L40.3,39.8L37.5,42.6L34.7,39.8Z" />
+    <!-- Simplified Arabic mark + notched bookmark silhouette -->
+    <path android:fillColor="#000000"
+        android:pathData="M71.5,44.5L76.2,41.6L80.0,44.6C82.4,46.4 83.6,49.0 83.6,52.2V56.2L80.4,59.4H70.0V54.2H78.4V52.4C78.4,50.8 77.8,49.6 76.5,48.6L71.5,44.5Z" />
+    <path android:fillColor="#000000"
+        android:pathData="M61.5,41.4C65.8,41.4 69.0,44.6 69.0,49.6V55.8L65.8,59.4H53.4V54.2H63.8V50.4C63.8,48.2 62.6,46.6 60.8,46.6C59.2,46.6 58.2,47.6 58.2,49.0C58.2,50.4 59.2,51.2 60.8,51.2H63.0V54.8H60.4C56.2,54.8 53.2,52.2 53.2,48.2C53.2,44.2 56.8,41.4 61.5,41.4Z" />
+    <path android:fillColor="#000000"
+        android:pathData="M46.4,54.2V59.4H29.4C25.6,59.4 23.4,57.2 22.8,53.6L22.2,48.8L27.2,48.0L27.8,52.2C28.0,53.6 29.0,54.2 30.4,54.2H34.6V46.0H39.8V54.2H46.4Z" />
+    <path android:fillColor="#000000"
+        android:pathData="M28.2,54.0C28.2,59.2 25.2,63.6 19.0,66.4L16.6,62.0C20.6,60.2 22.8,57.6 23.2,54.0H28.2Z" />
+    <path android:fillColor="#000000"
+        android:pathData="M47.0,52.0C49.6,52.0 51.6,54.0 51.6,56.6V68.4L47.0,64.8L42.4,68.4V56.6C42.4,54.0 44.4,52.0 47.0,52.0Z" />
+</vector>
+"""
 
 
-def _rounded_rect(x0, y0, x1, y1, r):
-    return (f"M{_f(x0 + r)},{_f(y0)}H{_f(x1 - r)}"
-            f"A{_f(r)},{_f(r)} 0 0 1 {_f(x1)},{_f(y0 + r)}"
-            f"V{_f(y1 - r)}A{_f(r)},{_f(r)} 0 0 1 {_f(x1 - r)},{_f(y1)}"
-            f"H{_f(x0 + r)}A{_f(r)},{_f(r)} 0 0 1 {_f(x0)},{_f(y1 - r)}"
-            f"V{_f(y0 + r)}A{_f(r)},{_f(r)} 0 0 1 {_f(x0 + r)},{_f(y0)}Z")
-
-
-def _spine():
-    """الكعب: مستطيل بزوايا يمين مدوّرة بس (الشمال حد مستقيم)."""
-    x0, y0, x1, y1 = (_v(_ICON_SPINE_X), _v(_ICON_BOOK[1]),
-                      _v(_ICON_BOOK[2]), _v(_ICON_BOOK[3]))
-    r = 84 * _ICON_BOOK_R
-    return (f"M{_f(x0)},{_f(y0)}H{_f(x1 - r)}"
-            f"A{_f(r)},{_f(r)} 0 0 1 {_f(x1)},{_f(y0 + r)}"
-            f"V{_f(y1 - r)}A{_f(r)},{_f(r)} 0 0 1 {_f(x1 - r)},{_f(y1)}"
-            f"H{_f(x0)}Z")
-
-
-def _icon_paths(monochrome=False):
-    """(pathData, fill, stroke, strokeWidth) لكل جزء من العلامة."""
-    c = _ICON_COLORS
-    mono = "#000000"
-    x0, y0, x1, y1 = (_v(_ICON_BOOK[0]), _v(_ICON_BOOK[1]),
-                      _v(_ICON_BOOK[2]), _v(_ICON_BOOK[3]))
-    r = 84 * _ICON_BOOK_R
-    book = _rounded_rect(x0, y0, x1, y1, r)
-    paths = []
-    if monochrome:
-        # صورة ظلية بلون واحد: النظام بيصبغها بلون الثيم
-        paths.append((book, "#00000000", mono, 2.6))
-        paths.append((_spine(), mono, None, None))
-    else:
-        paths.append((_circle(54, 54, 84 * 0.405), c["olive_soft"], None, None))
-        paths.append((book, c["page"], None, None))
-        paths.append((_spine(), c["olive"], None, None))
-        strip = (f"M{_f(_v(_ICON_SPINE_X))},{_f(y0)}"
-                 f"h{_f(84 * 0.012)}V{_f(y1)}h{_f(-84 * 0.012)}Z")
-        paths.append((strip, c["amber"], None, None))
-        for i in range(6):  # غرز الكعب الذهبية
-            paths.append((_circle(_v(0.71), _v(0.255 + i * 0.098), 84 * 0.013),
-                          c["gold"], None, None))
-        for ly in (0.315, 0.445, 0.575, 0.705):  # سطور الصفحة
-            paths.append((f"M{_f(_v(0.295))},{_f(_v(ly))}H{_f(_v(0.60))}",
-                          "#00000000", c["rule"], 84 * 0.011))
-    for px, py in _icon_dots():  # مسار النقاط
-        paths.append((_circle(_v(px), _v(py), 84 * 0.0165),
-                      mono if monochrome else c["amber"], None, None))
-    for i, (sx, sy) in enumerate(_ICON_STATIONS):
-        cx, cy, cr = _v(sx), _v(sy), 84 * 0.043
-        if i == 0:
-            paths.append((_circle(cx, cy, cr),
-                          mono if monochrome else c["olive"], None, None))
-            if not monochrome:
-                paths.append((_circle(cx, cy, 84 * 0.016), c["page"], None, None))
-        elif i == len(_ICON_STATIONS) - 1:
-            paths.append((_circle(cx, cy, cr),
-                          "#00000000" if monochrome else c["gold"],
-                          mono if monochrome else c["ink"], 84 * 0.016))
-            check = (f"M{_f(cx - 84 * 0.019)},{_f(cy + 84 * 0.001)}"
-                     f"L{_f(cx - 84 * 0.006)},{_f(cy + 84 * 0.015)}"
-                     f"L{_f(cx + 84 * 0.021)},{_f(cy - 84 * 0.017)}")
-            paths.append((check, "#00000000",
-                          mono if monochrome else c["ink"], 84 * 0.015))
-        else:
-            paths.append((_circle(cx, cy, cr),
-                          "#00000000" if monochrome else c["page"],
-                          mono if monochrome else c["olive"], 84 * 0.017))
-            paths.append((_circle(cx, cy, 84 * 0.015),
-                          mono if monochrome else c["ink"], None, None))
-    if not monochrome:
-        paths.append((book, "#00000000", c["ink"], 84 * 0.021))
-    return paths
-
-
-def _vector_xml(monochrome=False):
-    lines = ['<?xml version="1.0" encoding="utf-8"?>',
-             '<vector xmlns:android="http://schemas.android.com/apk/res/android"',
-             '    android:width="108dp" android:height="108dp"',
-             '    android:viewportWidth="108" android:viewportHeight="108">']
-    for data, fill, stroke, width in _icon_paths(monochrome):
-        attrs = [f'android:pathData="{data}"', f'android:fillColor="{fill}"']
-        if stroke:
-            attrs += [f'android:strokeColor="{stroke}"',
-                      f'android:strokeWidth="{_f(width)}"',
-                      'android:strokeLineCap="round"',
-                      'android:strokeLineJoin="round"']
-        lines.append("    <path " + " ".join(attrs) + " />")
-    lines.append("</vector>")
-    return "\n".join(lines) + "\n"
+def _fallback_fg_xml():
+    """احتياطي vector فقط لو Pillow غير متاحة وقت البناء."""
+    return """<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#D9814F"
+        android:pathData="M61.5,33.5L64.5,36.5L61.5,39.5L58.5,36.5Z" />
+    <path android:fillColor="#D9814F"
+        android:pathData="M43.5,37.0L46.3,39.8L43.5,42.6L40.7,39.8Z" />
+    <path android:fillColor="#E8C17F"
+        android:pathData="M37.5,37.0L40.3,39.8L37.5,42.6L34.7,39.8Z" />
+    <path android:fillColor="#121A22"
+        android:pathData="M71.5,44.5L76.2,41.6L80.0,44.6C82.4,46.4 83.6,49.0 83.6,52.2V56.2L80.4,59.4H70.0V54.2H78.4V52.4C78.4,50.8 77.8,49.6 76.5,48.6L71.5,44.5Z" />
+    <path android:fillColor="#121A22"
+        android:pathData="M61.5,41.4C65.8,41.4 69.0,44.6 69.0,49.6V55.8L65.8,59.4H53.4V54.2H63.8V50.4C63.8,48.2 62.6,46.6 60.8,46.6C59.2,46.6 58.2,47.6 58.2,49.0C58.2,50.4 59.2,51.2 60.8,51.2H63.0V54.8H60.4C56.2,54.8 53.2,52.2 53.2,48.2C53.2,44.2 56.8,41.4 61.5,41.4Z" />
+    <path android:fillColor="#121A22"
+        android:pathData="M46.4,54.2V59.4H29.4C25.6,59.4 23.4,57.2 22.8,53.6L22.2,48.8L27.2,48.0L27.8,52.2C28.0,53.6 29.0,54.2 30.4,54.2H34.6V46.0H39.8V54.2H46.4Z" />
+    <path android:fillColor="#121A22"
+        android:pathData="M28.2,54.0C28.2,59.2 25.2,63.6 19.0,66.4L16.6,62.0C20.6,60.2 22.8,57.6 23.2,54.0H28.2Z" />
+    <path android:fillColor="#D9814F"
+        android:pathData="M42.4,56.6C42.4,54.0 44.4,52.0 47.0,52.0V64.8L42.4,68.4Z" />
+    <path android:fillColor="#E8C17F"
+        android:pathData="M51.6,56.6C51.6,54.0 49.6,52.0 47.0,52.0V64.8L51.6,68.4Z" />
+</vector>
+"""
 
 
 _ADAPTIVE_XML = """<?xml version="1.0" encoding="utf-8"?>
@@ -272,10 +193,8 @@ _LEGACY_DENSITIES = {"mdpi": 48, "hdpi": 72, "xhdpi": 96,
 
 
 def _patch_legacy_pngs(res_dir):
-    """أيقونات ما قبل adaptive (أندرويد < 8) وشاشة البداية PNG
-    مولّدة من نفس رسم generate-icons.py — مش ملفات مرفوعة يدويًا.
-    Pillow موجودة في الـworkflow؛ لو مش موجودة تحذير واضح
-    والـadaptive vector شغالة على أي حال."""
+    """أيقونات ما قبل adaptive + foreground عالي الدقة + شاشة بداية داكنة دافئة
+    مولّدة من الشعار الرسمي عبر generate-icons.py."""
     try:
         import importlib.util
         gen_path = Path(__file__).resolve().parent / "generate-icons.py"
@@ -285,10 +204,19 @@ def _patch_legacy_pngs(res_dir):
         from PIL import Image
     except ImportError as e:
         print(f"::warning::patch-android: Pillow unavailable ({e}) — "
-              "legacy launcher PNGs and splash keep the Capacitor "
-              "default; adaptive vector icon still applied.",
+              "using vector fallback for adaptive foreground.",
               file=sys.stderr)
-        return
+        drawable = res_dir / "drawable"
+        drawable.mkdir(parents=True, exist_ok=True)
+        (drawable / "ic_launcher_foreground.xml").write_text(
+            _fallback_fg_xml(), encoding="utf-8")
+        return False
+
+    nodpi = res_dir / "drawable-nodpi"
+    nodpi.mkdir(parents=True, exist_ok=True)
+    # طبقة foreground PNG واحدة عالية الدقة لأيقونة أندرويد 8+ المتكيفة
+    gen.draw_foreground(432).save(nodpi / "ic_launcher_foreground.png")
+
     for density, size in _LEGACY_DENSITIES.items():
         folder = res_dir / f"mipmap-{density}"
         folder.mkdir(parents=True, exist_ok=True)
@@ -300,18 +228,20 @@ def _patch_legacy_pngs(res_dir):
     for splash in sorted(res_dir.glob("drawable*/splash.png")):
         with Image.open(splash) as old:
             width, height = old.size
-        gen.draw_splash(width, height).save(splash)
+        gen.draw_splash(width, height, dark=True).save(splash)
         splashes += 1
-    print(f"patch-android: legacy launcher PNGs regenerated "
-          f"({len(_LEGACY_DENSITIES)} densities), {splashes} splash "
-          "image(s) redrawn on warm paper")
+    print(f"patch-android: official logo PNGs generated "
+          f"({len(_LEGACY_DENSITIES)} densities + nodpi adaptive fg), "
+          f"{splashes} dark splash image(s) updated")
+    return True
 
 
 def _remove_conflicting_launcher_icons(res_dir):
     """يحذف ملفات أيقونة Capacitor/Android الافتراضية اللي بتتغلب على
-    drawable/ic_launcher_foreground.xml في أندرويد 7+ (مثل drawable-v24)."""
+    أيقونة دفتر الرسمية في أندرويد 7+ (مثل drawable-v24 وdrawable/ic_launcher_foreground.xml)."""
     removed = []
     for pattern in (
+        "drawable/ic_launcher_foreground.*",
         "drawable-*/ic_launcher_foreground.*",
         "drawable*/ic_launcher_background.*",
         "drawable*/ic_launcher_monochrome.*",
@@ -327,7 +257,7 @@ def _remove_conflicting_launcher_icons(res_dir):
 
 
 def patch_launcher_icon(res_dir):
-    """يستبدل أيقونة Capacitor الافتراضية بأيقونة دفتر."""
+    """يستبدل أيقونة Capacitor الافتراضية بشعار «دفتر» الرسمي v2.33.0."""
     if not res_dir.is_dir():
         fail(f"{res_dir} does not exist — did `npx cap add android` run? "
              "Launcher icon cannot be set without it.")
@@ -337,10 +267,8 @@ def patch_launcher_icon(res_dir):
     anydpi = res_dir / "mipmap-anydpi-v26"
     for folder in (drawable, values, anydpi):
         folder.mkdir(parents=True, exist_ok=True)
-    (drawable / "ic_launcher_foreground.xml").write_text(
-        _vector_xml(), encoding="utf-8")
     (drawable / "ic_launcher_monochrome.xml").write_text(
-        _vector_xml(monochrome=True), encoding="utf-8")
+        _mono_vector_xml(), encoding="utf-8")
     (values / "ic_launcher_background.xml").write_text(
         _BACKGROUND_XML, encoding="utf-8")
     (anydpi / "ic_launcher.xml").write_text(_ADAPTIVE_XML, encoding="utf-8")
@@ -350,9 +278,10 @@ def patch_launcher_icon(res_dir):
         fail("drawable-v24/ic_launcher_foreground.xml still exists after cleanup!")
     if (res_dir / "drawable" / "ic_launcher_background.xml").exists():
         fail("drawable/ic_launcher_background.xml still exists after cleanup!")
-    _patch_legacy_pngs(res_dir)
-    print(f"patch-android: launcher icon set in {res_dir} "
-          f"(adaptive vector + {ICON_BG} background + monochrome)")
+    used_png = _patch_legacy_pngs(res_dir)
+    kind = "adaptive PNG foreground" if used_png else "adaptive vector fallback"
+    print(f"patch-android: official launcher icon set in {res_dir} "
+          f"({kind} + {ICON_BG} background + monochrome)")
 
 
 def _draw_widget_previews(res_dir):
@@ -396,14 +325,14 @@ def _draw_widget_previews(res_dir):
                 f'{bars}</vector>\n', encoding="utf-8")
         return
 
-    paper = (244, 236, 219, 255)
-    card = (255, 250, 240, 255)
-    border = (216, 201, 168, 255)
-    ink = (29, 43, 56, 255)
-    olive = (92, 122, 69, 255)
-    olive_soft = (233, 239, 220, 255)
-    amber = (201, 123, 30, 255)
-    rule = (227, 213, 184, 255)
+    obsidian = (22, 19, 15, 255)      # #16130F
+    card = (32, 27, 21, 255)          # #201B15
+    border = (48, 40, 32, 255)        # #302820
+    ivory = (246, 241, 231, 255)      # #F6F1E7
+    copper = (217, 129, 79, 255)      # #D9814F
+    copper_soft = (56, 36, 24, 255)
+    gold = (232, 193, 127, 255)       # #E8C17F
+    track = (42, 36, 29, 255)
 
     specs = (
         ("daftar_widget_preview_2x2", 320, 320, 3),
@@ -413,34 +342,34 @@ def _draw_widget_previews(res_dir):
     for name, w, h, rows in specs:
         img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
         d = ImageDraw.Draw(img)
-        d.rounded_rectangle([4, 4, w - 5, h - 5], radius=44, fill=paper, outline=border, width=4)
-        # Header badge + Daftar mark on right (RTL)
+        d.rounded_rectangle([4, 4, w - 5, h - 5], radius=44, fill=obsidian, outline=border, width=4)
+        # Official Daftar dark mark on right (RTL)
         mark_sz = 64
-        mark = gen.draw_mark(mark_sz, background=False)
-        img.alpha_composite(mark, (w - mark_sz - 28, 26))
-        title_w = 130 if w == 320 else 230
-        d.rounded_rectangle([w - mark_sz - 40 - title_w, 40, w - mark_sz - 40, 62], radius=11, fill=ink)
-        # Compact olive pill on left
-        d.rounded_rectangle([28, 38, 108, 66], radius=14, fill=olive_soft, outline=olive, width=2)
-        d.rounded_rectangle([42, 48, 94, 56], radius=4, fill=olive)
-        # Progress strip
+        mark = gen._load_logo(dark_surface=True).resize((mark_sz, mark_sz), Image.LANCZOS)
+        img.alpha_composite(mark, (w - mark_sz - 28, 24))
+        title_w = 120 if w == 320 else 220
+        d.rounded_rectangle([w - mark_sz - 40 - title_w, 42, w - mark_sz - 40, 62], radius=10, fill=ivory)
+        # Compact copper pill on left
+        d.rounded_rectangle([28, 38, 108, 66], radius=14, fill=copper_soft, outline=copper, width=2)
+        d.rounded_rectangle([42, 48, 94, 56], radius=4, fill=gold)
+        # Copper-gold progress strip
         bar_y = 104
-        d.rounded_rectangle([28, bar_y, w - 28, bar_y + 12], radius=6, fill=rule)
-        d.rounded_rectangle([int(w * 0.36), bar_y, w - 28, bar_y + 12], radius=6, fill=olive)
+        d.rounded_rectangle([28, bar_y, w - 28, bar_y + 12], radius=6, fill=track)
+        d.rounded_rectangle([int(w * 0.34), bar_y, w - 28, bar_y + 12], radius=6, fill=copper)
         # Content row cards
         y = 136
         row_h = max(44, (h - y - 28 - (rows - 1) * 14) // rows)
         for i in range(rows):
-            d.rounded_rectangle([28, y, w - 28, y + row_h], radius=16, fill=card, outline=rule, width=2)
-            dot_c = amber if i == 0 else olive
+            d.rounded_rectangle([28, y, w - 28, y + row_h], radius=16, fill=card, outline=border, width=2)
+            dot_c = copper if i == 0 else gold
             cy = y + row_h // 2
             d.ellipse([w - 64, cy - 10, w - 44, cy + 10], fill=dot_c)
             lw = w - 120 - (i % 2) * (60 if w == 320 else 130)
             lx = max(46, w - 78 - lw)
-            d.rounded_rectangle([lx, cy - 8, w - 78, cy + 8], radius=8, fill=ink if i == 0 else olive)
+            d.rounded_rectangle([lx, cy - 8, w - 78, cy + 8], radius=8, fill=ivory if i == 0 else gold)
             y += row_h + 14
         img.save(nodpi / f"{name}.png")
-    print("patch-android: raster PNG widget previews generated in drawable-nodpi/")
+    print("patch-android: obsidian/copper PNG widget previews generated in drawable-nodpi/")
 
 
 # --- Widgets دفتر v2.18.0: مهام/عادات/طلبات/متابعات فقط — ممنوع أي رقم مالي ---
@@ -455,417 +384,9 @@ _WIDGET_THEMES = {
 
 
 def patch_widgets(manifest_path, res_dir):
-    root = manifest_path.parent
-    java_dir = root / "java/com/hossam/daftar"
-    java_dir.mkdir(parents=True, exist_ok=True)
-    (java_dir / "DaftarWidgetProvider.java").write_text("""package com.hossam.daftar;
-import android.app.PendingIntent;
-import android.appwidget.AppWidgetManager;
-import android.appwidget.AppWidgetProvider;
-import android.content.ComponentName;
-import android.content.Context;
-import android.content.Intent;
-import android.content.SharedPreferences;
-import android.graphics.Color;
-import android.os.Bundle;
-import android.widget.RemoteViews;
-
-public class DaftarWidgetProvider extends AppWidgetProvider {
-  protected int defaultLayout() {
-    return R.layout.daftar_widget_4x2;
-  }
-
-  public static void updateAll(Context c) {
-    AppWidgetManager m = AppWidgetManager.getInstance(c);
-    Object[][] defs = {
-      { DaftarWidget2x2.class, R.layout.daftar_widget_2x2 },
-      { DaftarWidget4x2.class, R.layout.daftar_widget_4x2 },
-      { DaftarWidget4x3.class, R.layout.daftar_widget_4x3 }
-    };
-    for (Object[] d : defs) {
-      Class<?> k = (Class<?>) d[0];
-      int layoutId = (Integer) d[1];
-      int[] ids = m.getAppWidgetIds(new ComponentName(c, k));
-      for (int id : ids) update(c, m, id, layoutId);
-    }
-  }
-
-  static int col(String v, String d) {
-    try { return Color.parseColor(v); } catch (Exception e) { return Color.parseColor(d); }
-  }
-
-  static int bgForTheme(String key) {
-    if ("green_dark".equals(key)) return R.drawable.daftar_widget_bg_green_dark;
-    if ("blue_light".equals(key)) return R.drawable.daftar_widget_bg_blue_light;
-    if ("blue_dark".equals(key)) return R.drawable.daftar_widget_bg_blue_dark;
-    if ("violet_light".equals(key)) return R.drawable.daftar_widget_bg_violet_light;
-    if ("violet_dark".equals(key)) return R.drawable.daftar_widget_bg_violet_dark;
-    return R.drawable.daftar_widget_bg_green_light;
-  }
-
-  static void update(Context c, AppWidgetManager m, int id, int fallbackLayout) {
-    SharedPreferences p = c.getSharedPreferences("daftar_widget", Context.MODE_PRIVATE);
-    int layout = fallbackLayout;
-    String themeKey = p.getString("themeKey", "green_light");
-    int titleColor = col(p.getString("titleColor", "#1D2B38"), "#1D2B38");
-    int bodyColor = col(p.getString("bodyColor", "#47603A"), "#47603A");
-    int accentColor = col(p.getString("accentColor", "#5C7A45"), "#5C7A45");
-    String title = p.getString("title", "دفتر — مسار اليوم");
-    String progress = p.getString("progress", "");
-    String tasks = p.getString("tasks", "");
-    if (tasks == null || tasks.isEmpty()) tasks = "افتح دفتر وابدأ يومك";
-    String habits = p.getString("habits", "");
-    String shopping = p.getString("shopping", "");
-    String follow = p.getString("follow", "");
-
-    RemoteViews v = new RemoteViews(c.getPackageName(), layout);
-    v.setInt(R.id.widget_root, "setBackgroundResource", bgForTheme(themeKey));
-    v.setTextViewText(R.id.widget_title, title);
-    v.setTextColor(R.id.widget_title, titleColor);
-    String metaText = (progress != null && !progress.isEmpty()) ? ("عادات: " + progress) : "يومك محلي";
-    v.setTextViewText(R.id.widget_meta, metaText);
-    v.setTextColor(R.id.widget_meta, accentColor);
-
-    if (layout == R.layout.daftar_widget_4x3) {
-      v.setTextViewText(R.id.widget_tasks, "مهام\\n" + tasks);
-      v.setTextColor(R.id.widget_tasks, titleColor);
-      v.setTextViewText(R.id.widget_habits, "عادات: " + (habits.isEmpty() ? "—" : habits.replace("\\n", " • ")));
-      v.setTextColor(R.id.widget_habits, bodyColor);
-      v.setTextViewText(R.id.widget_shopping, "طلبات: " + (shopping.isEmpty() ? "—" : shopping.replace("\\n", " • ")));
-      v.setTextColor(R.id.widget_shopping, bodyColor);
-      v.setTextViewText(R.id.widget_follow, "متابعات: " + (follow.isEmpty() ? "—" : follow.replace("\\n", " • ")));
-      v.setTextColor(R.id.widget_follow, bodyColor);
-    } else if (layout == R.layout.daftar_widget_2x2) {
-      v.setTextViewText(R.id.widget_body, tasks);
-      v.setTextColor(R.id.widget_body, bodyColor);
-    } else {
-      String line1 = "مهام: " + tasks.replace("\\n", " • ");
-      String line2 = "عادات: " + (habits.isEmpty() ? "—" : habits.replace("\\n", "، "))
-        + "  •  طلبات: " + (shopping.isEmpty() ? "—" : shopping.replace("\\n", "، "));
-      v.setTextViewText(R.id.widget_body, line1 + "\\n" + line2);
-      v.setTextColor(R.id.widget_body, bodyColor);
-    }
-
-    Intent i = new Intent(c, MainActivity.class);
-    PendingIntent pi = PendingIntent.getActivity(c, id, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-    v.setOnClickPendingIntent(R.id.widget_root, pi);
-    m.updateAppWidget(id, v);
-  }
-
-  @Override
-  public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
-    for (int id : ids) update(c, m, id, defaultLayout());
-  }
-
-  @Override
-  public void onAppWidgetOptionsChanged(Context c, AppWidgetManager m, int id, Bundle newOptions) {
-    super.onAppWidgetOptionsChanged(c, m, id, newOptions);
-    update(c, m, id, defaultLayout());
-  }
-}
-""", encoding="utf-8")
-    (java_dir / "DaftarWidgetPlugin.java").write_text("""package com.hossam.daftar;
-import android.content.Context;
-import android.content.SharedPreferences;
-import com.getcapacitor.Plugin;
-import com.getcapacitor.PluginCall;
-import com.getcapacitor.PluginMethod;
-import com.getcapacitor.annotation.CapacitorPlugin;
-
-@CapacitorPlugin(name = "DaftarWidget")
-public class DaftarWidgetPlugin extends Plugin {
-  @PluginMethod
-  public void setSummary(PluginCall call) {
-    SharedPreferences.Editor e = getContext().getSharedPreferences("daftar_widget", Context.MODE_PRIVATE).edit();
-    e.putString("title", call.getString("title", "دفتر — مسار اليوم"));
-    e.putString("tasks", call.getString("tasks", ""));
-    e.putString("habits", call.getString("habits", ""));
-    e.putString("shopping", call.getString("shopping", ""));
-    e.putString("follow", call.getString("follow", ""));
-    e.putString("progress", call.getString("progress", ""));
-    e.putString("themeKey", call.getString("themeKey", "green_light"));
-    e.putString("titleColor", call.getString("titleColor", "#1D2B38"));
-    e.putString("bodyColor", call.getString("bodyColor", "#47603A"));
-    e.putString("accentColor", call.getString("accentColor", "#5C7A45"));
-    e.apply();
-    DaftarWidgetProvider.updateAll(getContext());
-    call.resolve();
-  }
-}
-""", encoding="utf-8")
-    layout = res_dir / "layout"
-    drawable = res_dir / "drawable"
-    xml = res_dir / "xml"
-    xml_v31 = res_dir / "xml-v31"
-    values = res_dir / "values"
-    for folder in (layout, drawable, xml, xml_v31, values):
-        folder.mkdir(parents=True, exist_ok=True)
-
-    for key, (solid, stroke) in _WIDGET_THEMES.items():
-        (drawable / f"daftar_widget_bg_{key}.xml").write_text(
-            f'<?xml version="1.0" encoding="utf-8"?>\n'
-            f'<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">'
-            f'<corners android:radius="22dp"/>'
-            f'<solid android:color="{solid}"/>'
-            f'<stroke android:width="1dp" android:color="{stroke}"/>'
-            f'</shape>\n', encoding="utf-8")
-    (drawable / "daftar_widget_bg.xml").write_text(
-        '<?xml version="1.0" encoding="utf-8"?>\n'
-        '<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">'
-        '<corners android:radius="22dp"/>'
-        '<solid android:color="#F4ECDB"/>'
-        '<stroke android:width="1dp" android:color="#D8C9A8"/>'
-        '</shape>\n', encoding="utf-8")
-
-    _draw_widget_previews(res_dir)
-
-    (layout / "daftar_widget_2x2.xml").write_text("""<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/widget_root"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:layoutDirection="rtl"
-    android:padding="14dp"
-    android:background="@drawable/daftar_widget_bg">
-    <TextView
-        android:id="@+id/widget_title"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="start"
-        android:textDirection="rtl"
-        android:text="دفتر"
-        android:textColor="#1D2B38"
-        android:textSize="15sp"
-        android:textStyle="bold"
-        android:maxLines="1"/>
-    <TextView
-        android:id="@+id/widget_meta"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:gravity="start"
-        android:textDirection="rtl"
-        android:text="يومك محلي"
-        android:textColor="#5C7A45"
-        android:textSize="11sp"
-        android:textStyle="bold"
-        android:maxLines="1"/>
-    <TextView
-        android:id="@+id/widget_body"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="6dp"
-        android:gravity="start"
-        android:textDirection="rtl"
-        android:text="افتح دفتر وابدأ يومك"
-        android:textColor="#47603A"
-        android:textSize="13sp"
-        android:lineSpacingExtra="2dp"
-        android:maxLines="4"/>
-</LinearLayout>
-""", encoding="utf-8")
-    (layout / "daftar_widget_4x2.xml").write_text("""<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/widget_root"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:layoutDirection="rtl"
-    android:padding="16dp"
-    android:background="@drawable/daftar_widget_bg">
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical">
-        <TextView
-            android:id="@+id/widget_title"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="start"
-            android:textDirection="rtl"
-            android:text="دفتر — مسار اليوم"
-            android:textColor="#1D2B38"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:maxLines="1"/>
-        <TextView
-            android:id="@+id/widget_meta"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textDirection="rtl"
-            android:text="يومك محلي"
-            android:textColor="#5C7A45"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:maxLines="1"/>
-    </LinearLayout>
-    <TextView
-        android:id="@+id/widget_body"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:gravity="start"
-        android:textDirection="rtl"
-        android:text="مهام اليوم وعاداتك وطلباتك"
-        android:textColor="#47603A"
-        android:textSize="13sp"
-        android:lineSpacingExtra="3dp"
-        android:maxLines="4"/>
-</LinearLayout>
-""", encoding="utf-8")
-    (layout / "daftar_widget_4x3.xml").write_text("""<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/widget_root"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:layoutDirection="rtl"
-    android:padding="16dp"
-    android:background="@drawable/daftar_widget_bg">
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical">
-        <TextView
-            android:id="@+id/widget_title"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="start"
-            android:textDirection="rtl"
-            android:text="دفتر — مسار اليوم"
-            android:textColor="#1D2B38"
-            android:textSize="17sp"
-            android:textStyle="bold"
-            android:maxLines="1"/>
-        <TextView
-            android:id="@+id/widget_meta"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textDirection="rtl"
-            android:text="يومك محلي"
-            android:textColor="#5C7A45"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:maxLines="1"/>
-    </LinearLayout>
-    <TextView
-        android:id="@+id/widget_tasks"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="10dp"
-        android:gravity="start"
-        android:textDirection="rtl"
-        android:text="مهام\\nافتح دفتر وابدأ يومك"
-        android:textColor="#1D2B38"
-        android:textSize="14sp"
-        android:lineSpacingExtra="2dp"
-        android:maxLines="4"/>
-    <TextView
-        android:id="@+id/widget_habits"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:gravity="start"
-        android:textDirection="rtl"
-        android:text="عادات: —"
-        android:textColor="#47603A"
-        android:textSize="13sp"
-        android:maxLines="2"/>
-    <TextView
-        android:id="@+id/widget_shopping"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:gravity="start"
-        android:textDirection="rtl"
-        android:text="طلبات: —"
-        android:textColor="#47603A"
-        android:textSize="13sp"
-        android:maxLines="2"/>
-    <TextView
-        android:id="@+id/widget_follow"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:gravity="start"
-        android:textDirection="rtl"
-        android:text="متابعات: —"
-        android:textColor="#47603A"
-        android:textSize="13sp"
-        android:maxLines="2"/>
-</LinearLayout>
-""", encoding="utf-8")
-
-    widget_specs = (
-        ("DaftarWidget2x2", "daftar_widget_2x2", "2×2", 110, 110, 2, 2),
-        ("DaftarWidget4x2", "daftar_widget_4x2", "4×2", 250, 110, 4, 2),
-        ("DaftarWidget4x3", "daftar_widget_4x3", "4×3", 250, 180, 4, 3),
-    )
-    for cls, name, label, w, h, cw, ch in widget_specs:
-        preview_name = name.replace("daftar_widget", "daftar_widget_preview")
-        (xml / f"{name}.xml").write_text(
-            f'<?xml version="1.0" encoding="utf-8"?>\n'
-            f'<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" '
-            f'android:minWidth="{w}dp" android:minHeight="{h}dp" '
-            f'android:targetCellWidth="{cw}" android:targetCellHeight="{ch}" '
-            f'android:updatePeriodMillis="1800000" '
-            f'android:initialLayout="@layout/{name}" '
-            f'android:previewImage="@drawable/{preview_name}" '
-            f'android:description="@string/daftar_widget_desc" '
-            f'android:resizeMode="horizontal|vertical" '
-            f'android:widgetCategory="home_screen"/>\n', encoding="utf-8")
-        (xml_v31 / f"{name}.xml").write_text(
-            f'<?xml version="1.0" encoding="utf-8"?>\n'
-            f'<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" '
-            f'android:minWidth="{w}dp" android:minHeight="{h}dp" '
-            f'android:targetCellWidth="{cw}" android:targetCellHeight="{ch}" '
-            f'android:updatePeriodMillis="1800000" '
-            f'android:initialLayout="@layout/{name}" '
-            f'android:previewLayout="@layout/{name}" '
-            f'android:previewImage="@drawable/{preview_name}" '
-            f'android:description="@string/daftar_widget_desc" '
-            f'android:resizeMode="horizontal|vertical" '
-            f'android:widgetCategory="home_screen"/>\n', encoding="utf-8")
-        (java_dir / f"{cls}.java").write_text(
-            f"package com.hossam.daftar;\n"
-            f"public class {cls} extends DaftarWidgetProvider {{\n"
-            f"  @Override protected int defaultLayout() {{ return R.layout.{name}; }}\n"
-            f"}}\n", encoding="utf-8")
-
-    (values / "daftar_widget_strings.xml").write_text(
-        '<?xml version="1.0" encoding="utf-8"?>\n'
-        '<resources><string name="daftar_widget_desc">مهام وعادات وطلبات ومتابعات دفتر — من غير أي أرقام مالية</string></resources>\n',
-        encoding="utf-8")
-
-    mtext = manifest_path.read_text(encoding="utf-8")
-    if "DaftarWidget2x2" not in mtext:
-        receivers = "".join(
-            f'<receiver android:name=".{cls}" android:exported="true" android:label="دفتر {label}">'
-            f'<intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>'
-            f'<meta-data android:name="android.appwidget.provider" android:resource="@xml/{name}"/></receiver>'
-            for cls, name, label, *_ in widget_specs
-        )
-        mtext = mtext.replace("</application>", receivers + "</application>")
-        manifest_path.write_text(mtext, encoding="utf-8")
-    main = java_dir / "MainActivity.java"
-    if main.is_file():
-        mt = main.read_text(encoding="utf-8")
-        if "DaftarWidgetPlugin" not in mt:
-            mt = mt.replace("super.onCreate(savedInstanceState);",
-                            "registerPlugin(DaftarWidgetPlugin.class);\n        super.onCreate(savedInstanceState);")
-            main.write_text(mt, encoding="utf-8")
-    print("patch-android: Daftar widgets 2x2/4x2/4x3 installed (PNG previews + xml-v31 + themed bg, no money data)")
-
-
-# --- تعرف صوتي عربي أصلي v2.24.0 ---------------------------------------
-# بلجن Capacitor محلي على SpeechRecognizer بتاع الجهاز نفسه.
-# يفضّل on-device/offline لو متاح، ومفيش صوت بيروح لسيرفر من عندنا.
-# إذن RECORD_AUDIO بيطلب أول دوسة على الميكروفون بس.
+    """v2.31: الودجات القديمة (2x2/4x2/4x3) اتشالت — البديل في scripts/widgets-android.py.
+    اللاuncher بيعرض بس الودجات الحالية (6)."""
+    return
 
 def patch_speech(manifest_path):
     root = manifest_path.parent
@@ -1112,9 +633,18 @@ public class DaftarSpeechPlugin extends Plugin {
     main = java_dir / "MainActivity.java"
     if main.is_file():
         mt = main.read_text(encoding="utf-8")
+        reg = ("    registerPlugin(DaftarSpeechPlugin.class);\n"
+               "    registerPlugin(DaftarWidgetPlugin.class);\n")
         if "DaftarSpeechPlugin" not in mt:
-            mt = mt.replace("super.onCreate(savedInstanceState);",
-                            "registerPlugin(DaftarSpeechPlugin.class);\n        super.onCreate(savedInstanceState);", 1)
+            if "super.onCreate(savedInstanceState);" in mt:
+                mt = mt.replace("super.onCreate(savedInstanceState);",
+                                reg + "    super.onCreate(savedInstanceState);", 1)
+            else:
+                mt = mt.replace("public class MainActivity extends BridgeActivity {",
+                                "public class MainActivity extends BridgeActivity {\n"
+                                "  @Override public void onCreate(android.os.Bundle b) {\n"
+                                + reg +
+                                "    super.onCreate(b);\n  }", 1)
             main.write_text(mt, encoding="utf-8")
     print("patch-android: DaftarSpeech native Arabic speech plugin installed")
 
@@ -1170,7 +700,11 @@ def main():
     res_dir = (Path(args.res) if args.res
                else Path(args.manifest).parent / "res")
     patch_launcher_icon(res_dir)
-    patch_widgets(Path(args.manifest), res_dir)
+    import importlib.util
+    _wp = Path(__file__).resolve().parent / "widgets-android.py"
+    _spec = importlib.util.spec_from_file_location("widgets_android", _wp)
+    _mod = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(_mod)
+    _mod.patch(Path(args.manifest).parent, res_dir, Path(args.manifest))
     patch_speech(Path(args.manifest))
     print(f"patch-android: {path} patched "
           f"(versionCode={args.version_code}, versionName={args.version_name}, "

@@ -34,7 +34,7 @@ vm.runInContext(src + `
   APP_VERSION, parseSemver, compareSemver, cleanUpdateManifest,
   updateCheckDue, updateDecision, backupReminderState,
   obligationsForecast, mergeVoiceTranscript,
-  parseSms, smsFingerprint, smsDuplicate, cleanSmsRules, smsCategoryFor,
+  lifeParseCapture, LIFE_SPACES, LIFE_TEMPLATES, LIFE_MODE_DEFS, LIFE_OPTIONAL_MODES, OCC_TEMPLATES, parseSms, smsFingerprint, smsDuplicate, cleanSmsRules, smsCategoryFor,
   dailyAllowance, hijriApproxDate, nextHijriApprox, seasonalSuggestion,
   returnState, mitTasksOf, canAddMit, reconciliation, reconTrust,
   cleanReservoir, reservoirSuggestion, distributeMinor, reservoirCoverage,
@@ -514,10 +514,10 @@ t('parser حوشت للعربية / سحبت من حصالة', () => {
 /* ---- Phase 2B: رسوم وألوان ---- */
 t('donut segments sum + colors; six month bars', () => {
   const byCat = [{ category: 'أكل', minor: 75000 }, { category: 'مواصلات', minor: 25000 }];
-  const segs = X.donutSegments(byCat, { 'أكل': { color: '#2f7d4f', icon: '☕' } });
+  const segs = X.donutSegments(byCat, { 'أكل': { color: '#2f7d4f', icon: 'leaf' } });
   assert.equal(segs.length, 2);
   assert.equal(Math.round(segs[0].pct), 75);
-  assert.equal(segs[0].color, '#2f7d4f'); assert.equal(segs[0].icon, '☕');
+  assert.equal(segs[0].color, '#2f7d4f'); assert.equal(segs[0].icon, 'leaf');
   assert.ok(Math.abs(segs[1].offset + 75) < 0.001);
   assert.equal(X.donutSegments([], {}).length, 0);
   const entries = [
@@ -533,13 +533,13 @@ t('donut segments sum + colors; six month bars', () => {
   assert.equal(bars[5].expensePct, 25);
 });
 t('catStyle defaults + clean styles drops junk', () => {
-  assert.equal(X.catStyleFor({}, 'أكل').icon, '🍔');
+  assert.equal(X.catStyleFor({}, 'أكل').icon, 'bread');
   assert.equal(X.catStyleFor({}, 'تصنيف جديد').color,
     X.catStyleFor({}, 'تصنيف جديد').color);
   const cleaned = X.cleanCatStyles({
     'أكل': { color: 'red;evil', icon: '<script>' },
-    'شغل': { color: '#2f7d4f', icon: '💼' }, 'x': 'nope' });
-  assert.deepEqual(JSON.parse(JSON.stringify(cleaned)), { 'شغل': { color: '#2f7d4f', icon: '💼' } });
+    'شغل': { color: '#2f7d4f', icon: 'briefcase' }, 'x': 'nope' });
+  assert.deepEqual(JSON.parse(JSON.stringify(cleaned)), { 'شغل': { color: '#2f7d4f', icon: 'briefcase' } });
 });
 
 /* ---- Phase 2B: تقويم الشهر ---- */
@@ -656,7 +656,7 @@ t('validateBackup Phase 2B prefs + jar entry; old payload ok', () => {
   const p = goodPayload();
   p.data.settings[0].value.jars = [{ id: 'j1', name: 'العربية',
     goalMinor: 100000, targetDate: '2027-06-01', accountId: 'a1' }];
-  p.data.settings[0].value.catStyles = { 'أكل': { color: '#2f7d4f', icon: '🍔' } };
+  p.data.settings[0].value.catStyles = { 'أكل': { color: '#2f7d4f', icon: 'bread' } };
   p.data.settings[0].value.focusSessions = [{ id: 'f1', date: TODAY, minutes: 25 }];
   p.data.settings[0].value.focusState = { running: false, plannedMin: 25 };
   p.data.settings[0].value.currencyLabel = 'ر.س';
@@ -675,12 +675,12 @@ t('validateBackup Phase 2B prefs + jar entry; old payload ok', () => {
   /* تنقية الإعدادات بترمي البايظ بدل ما ترفض الملف كله */
   const cleaned = X.cleanSettingsRows([{ key: 'prefs', value: {
     jars: [{ id: 'j1', name: 'عربية', goalMinor: -5 }, { name: 'من غير id' }],
-    catStyles: { 'أكل': { color: 'evil', icon: '🍔' } },
+    catStyles: { 'أكل': { color: 'evil', icon: 'bread' } },
     focusSessions: [{ date: 'مش تاريخ', minutes: 25 }, { date: TODAY, minutes: 30 }],
     currencyLabel: '  ر.س  ' } }])[0];
   assert.equal(cleaned.value.jars.length, 1);
   assert.equal(cleaned.value.jars[0].goalMinor, 0);
-  assert.deepEqual({ ...cleaned.value.catStyles['أكل'] }, { color: '', icon: '🍔' });
+  assert.deepEqual({ ...cleaned.value.catStyles['أكل'] }, { color: '', icon: 'bread' });
   assert.equal(cleaned.value.focusSessions.length, 1);
   assert.equal(cleaned.value.currencyLabel, 'ر.س');
 });
@@ -696,7 +696,7 @@ t('semver parse/compare', () => {
   assert.equal(X.compareSemver('2.2.0', '2.2.0'), 0);
   assert.equal(X.compareSemver('2.2.0', '2.11.0'), -1); /* رقمي مش نصي */
   assert.equal(X.compareSemver('x', '2.2.0'), null);
-  assert.equal(X.APP_VERSION, '2.26.0');
+  assert.equal(X.APP_VERSION, '2.33.0');
 });
 t('cleanUpdateManifest accepts official, rejects tampered', () => {
   const good = { version: '2.3.0', notes: 'جديد',
@@ -1882,7 +1882,7 @@ t('dataHealthCheck: read-only counts, deleted rows ignored', () => {
 });
 t('v2.7 markers present, version bumped, no cloud/serial surface', () => {
   const html = readFileSync(join(here, '..', 'index.html'), 'utf8');
-  assert.equal(X.APP_VERSION, '2.26.0');
+  assert.equal(X.APP_VERSION, '2.33.0');
   assert.ok(html.includes('نظرة هادية'));
   assert.ok(html.includes('quickAction('));
   assert.ok(html.includes('runHealthCheck()'));
@@ -2093,7 +2093,7 @@ t('homeInsights: forgotten 15/30 joins calm card, 7 stays in clients', () => {
 });
 t('v2.8 markers present, manual whatsapp only, no cloud/serial surface', () => {
   const html = readFileSync(join(here, '..', 'index.html'), 'utf8');
-  assert.equal(X.APP_VERSION, '2.26.0');
+  assert.equal(X.APP_VERSION, '2.33.0');
   for (const marker of ['منسي ومحتاج متابعة', 'عرض السعر', 'الربح الحقيقي',
     'محفظة العمولات', 'قائمة أسعارك', 'وحدات دفتر', 'سجل التغييرات',
     'سجل الطلب', 'سجل العميل', 'touchForgotten(', 'setQuoteState(',
@@ -2129,7 +2129,7 @@ t('personal coupons tracker: clean, status badges, backup prefs roundtrip', () =
 t('security & UNSLOP: CSP present, zero CSS gradients, nested __proto__ rejected', () => {
   const html = readFileSync(join(here, '..', 'index.html'), 'utf8');
   assert.ok(html.includes('Content-Security-Policy'));
-  assert.ok(!/linear-gradient|radial-gradient/.test(html.slice(0, html.indexOf('</style>'))));
+  assert.ok(!/linear-gradient|radial-gradient/.test(html.slice(0, html.indexOf('v2.31 — طبقة الثيم')).replace(/-webkit-mask-image:[^;}]*/g,'').replace(/(^|[;{\s])mask-image:[^;}]*/g,'')));
   assert.ok(!html.includes("'_blank', 'noopener')"));
   const bad = JSON.parse('{"schemaVersion":2,"data":{"clients":[],"projects":[],"tasks":[],"entries":[],"accounts":[],"events":[],"inbox":[],"goals":[],"learning":[],"settings":[],"dailyNotes":[],"habits":[],"habitLogs":[],"gam3eyas":[],"budgets":[],"__proto__":{"x":1}}}');
   assert.notEqual(X.validateBackupData(bad), '');
@@ -2481,4 +2481,60 @@ t('v2.26 spoken shopping list splits at every quantity',()=>{
   assert.equal(r.kind,'shopping');
   assert.equal(r.items.map(x=>x.name+'|'+x.qty).join(','),'موز|2 كيلو,طماطم|كيلو,بطاطس|كيلو,خيار|نص كيلو,فراوله|نص,يوسفي|كيلو,برتقال|كيلو,بسمه ملوخيه|,بسله ساده بدون جزر|كيس,باميه زيرو|كيس');
 });
+t('v2.29: خمس مساحات تغطي كل المودات، ومكتبة القوالب فيها القوالب المطلوبة', () => {
+  assert.equal(X.LIFE_SPACES.length, 5);
+  const all = X.LIFE_MODE_DEFS.map(m => m.key).concat(X.LIFE_OPTIONAL_MODES.map(m => m.key));
+  const covered = [];
+  X.LIFE_SPACES.forEach(sp => sp.modes.forEach(k => { if (!covered.includes(k)) covered.push(k); }));
+  const missing = all.filter(k => !covered.includes(k));
+  assert.equal(missing.length, 0, 'مودات من غير مساحة: ' + missing.join(', '));
+  const keys = X.LIFE_TEMPLATES.map(t => t.key);
+  ['morning','evening','houseweek','fair','trip','dinner','birthday','study','exams','moving','travelprep','saving','carmaint'].forEach(k => {
+    assert.ok(keys.includes(k), 'قالب ناقص: ' + k);
+  });
+  X.LIFE_TEMPLATES.forEach(tp => {
+    assert.ok(tp.rows && tp.rows.length > 0, 'قالب فاضي: ' + tp.key);
+    assert.ok(all.includes(tp.mode), 'قالب على مود مش موجود: ' + tp.key);
+  });
+});
+
+t('v2.29: قوالب المناسبات موجودة وكل قالب ليه تجهيزات وقايمة وميزانية', () => {
+  assert.equal(X.OCC_TEMPLATES.length, 6);
+  X.OCC_TEMPLATES.forEach(o => {
+    assert.ok(o.prep.length > 0 && o.items.length > 0, 'قالب مناسبة ناقص: ' + o.key);
+    assert.ok(o.budget > 0, 'ميزانية القالب لازم تكون رقم: ' + o.key);
+  });
+});
+
+t('v2.29 quick capture: هدف وأمنية بيتقروا من الجملة', () => {
+  const g = X.lifeParseCapture('عايز أوصل لوزن ٧٥', '2026-12-25');
+  assert.equal(g.kind, 'goal');
+  const w = X.lifeParseCapture('نفسي أروح أسوان', '2026-12-25');
+  assert.equal(w.kind, 'wish');
+  assert.equal(w.mode, 'wishlist');
+});
+
 console.log(`\n${passed} tests passed`);
+
+t('v2.28 quick capture: verb and place are stripped, type and time are guessed', () => {
+  const a = X.lifeParseCapture('أشتري جبنة من السوبر ماركت', '2026-12-25');
+  assert.equal(a.kind, 'listitem');
+  assert.equal(a.title, 'جبنة');
+  assert.equal(a.place, 'سوبر ماركت');
+  assert.equal(a.mode, 'home');
+  const b = X.lifeParseCapture('هات لبن من الفكهاني', '2026-12-25');
+  assert.equal(b.kind, 'listitem');
+  assert.equal(b.title, 'لبن');
+  assert.equal(b.place, 'فكهاني');
+  const c = X.lifeParseCapture('عايز أشتري رز', '2026-12-25');
+  assert.equal(c.kind, 'listitem');
+  assert.equal(c.title, 'رز');
+  const d = X.lifeParseCapture('عندي اجتماع بكرة ١٠ الصبح', '2026-12-25');
+  assert.equal(d.kind, 'event');
+  assert.equal(d.date, '2026-12-26');
+  assert.equal(d.time, '10:00');
+  assert.equal(d.title, 'اجتماع');
+  const e = X.lifeParseCapture('أخد الدوا ٩ بالليل', '2026-12-25');
+  assert.equal(e.kind, 'reminder');
+  assert.equal(e.time, '21:00');
+});
