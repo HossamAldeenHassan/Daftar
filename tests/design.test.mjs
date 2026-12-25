@@ -213,4 +213,19 @@ t('v2.21 user-review fixes', () => {
   assert.ok(html.includes('@click="editTask(t)">تعديل</button>'), 'visible task edit');
   assert.ok(html.includes('تقدم الهدف') && html.includes('تقدم تحصيل المشروع'), 'goal/project rings');
 });
+
+t('v2.23 kids mode hides adult navigation, exit stays via mode switcher', () => {
+  const K = 'x-show="settings.lifeMode!==\'kids\'"';
+  assert.ok(html.includes('<nav class="tabs" role="tablist" aria-label="أقسام دفتر" ' + K + '>'), 'top tabs hidden in kids');
+  assert.ok(html.includes('privacyeye" ' + K), 'privacy eye hidden in kids');
+  assert.ok(html.includes('search-btn-top" ' + K), 'search hidden in kids');
+  assert.ok(html.includes('chip backup-top" ' + K), 'backup chip hidden in kids');
+  assert.ok(html.includes('settings-btn" ' + K), 'settings gear hidden in kids');
+  assert.ok(html.includes('<aside class="rail" ' + K + '>'), 'rail hidden in kids');
+  assert.ok(!html.includes("{k:'settings',i:'⚙️',l:'إعدادات',go:'backup'}"), 'kids dock has no settings entry');
+  assert.ok(html.includes("if (this.settings.lifeMode === 'kids' && tab !== 'today')"), 'go() guard');
+  assert.ok(html.includes("if (this.settings.lifeMode === 'kids') return;"), 'palette guard');
+  assert.ok(html.includes('class="pillmode" @click="modePickerOpen=true"'), 'mode switcher pill remains the exit');
+  assert.ok(html.includes('لسه مفيش كتب في القايمة'), 'book-fair empty state');
+});
 console.log(`\n${passed} design tests passed`);

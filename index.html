@@ -1986,11 +1986,12 @@
         <div class="hello" x-text="greeting || 'أهلاً'"></div>
         <div class="name" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
           <span x-text="userName"></span>
-          <span class="verbadge" dir="ltr">v2.37.0</span>        </div>
+          <span class="verbadge" dir="ltr">v2.37.0</span>
+        </div>
       </div>
     </div>
 
-    <nav class="tabs" role="tablist" aria-label="أقسام دفتر">
+    <nav class="tabs" role="tablist" aria-label="أقسام دفتر" x-show="settings.lifeMode!=='kids'">
       <button role="tab" :aria-selected="tab==='today'" :class="tab==='today'?'on':''" @click="go('today')">النهاردة</button>
       <button role="tab" x-show="modeShowsLife()" :aria-selected="tab==='life'" :class="tab==='life'?'on':''" @click="go('life')" x-text="lifeTabLabel"></button>
       <button role="tab" x-show="moduleOn('agenda')" :aria-selected="tab==='agenda'" :class="tab==='agenda'?'on':''" @click="go('agenda')">الأجندة</button>
@@ -2008,17 +2009,17 @@
         <span x-text="currentLifeMode.icon"></span>
         <span x-text="currentLifeMode.label + ' ▾'"></span>
       </button>
-      <button type="button" class="btn sm ghost privacyeye" :aria-pressed="settings.business.privacy.hideNumbers"
+      <button type="button" class="btn sm ghost privacyeye" x-show="settings.lifeMode!=='kids'" :aria-pressed="settings.business.privacy.hideNumbers"
               :aria-label="settings.business.privacy.hideNumbers ? 'إظهار الأرقام المالية' : 'إخفاء الأرقام المالية بسرعة'"
               :title="settings.business.privacy.hideNumbers ? 'إظهار الأرقام' : 'إخفاء الأرقام'"
               @click="toggleHideNumbers()">
         <svg x-show="!settings.business.privacy.hideNumbers" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
         <svg x-show="settings.business.privacy.hideNumbers" x-cloak width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 3l18 18"/><path d="M10.6 10.6A2.5 2.5 0 0 0 13.4 13.4"/><path d="M6.4 6.6C3.8 8.3 2 12 2 12s3.6 6.5 10 6.5c1.9 0 3.6-.5 5-1.3"/><path d="M9.9 5.7A10 10 0 0 1 12 5.5C18.4 5.5 22 12 22 12a16 16 0 0 1-2.8 3.6"/></svg>
       </button>
-      <button class="btn sm ghost search-btn-top" @click="openPalette()">بحث <span class="muted ltr">⌘K</span></button>
-      <button type="button" class="chip backup-top" :class="backupTone" @click="go('backup')"
+      <button class="btn sm ghost search-btn-top" x-show="settings.lifeMode!=='kids'" @click="openPalette()">بحث <span class="muted ltr">⌘K</span></button>
+      <button type="button" class="chip backup-top" x-show="settings.lifeMode!=='kids'" :class="backupTone" @click="go('backup')"
             x-text="settings.lastBackupAt ? ('نسخة ' + daysAgoLabel(backupDays)) : 'مفيش نسخة'"></button>
-      <button type="button" class="btn sm ghost settings-btn" @click="go('backup')" aria-label="الإعدادات والنسخة الاحتياطية">
+      <button type="button" class="btn sm ghost settings-btn" x-show="settings.lifeMode!=='kids'" @click="go('backup')" aria-label="الإعدادات والنسخة الاحتياطية">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>
       </button>
     </div>
@@ -2044,7 +2045,7 @@
 
   <div class="layout">
     <!-- ===== العمود الجانبي ===== -->
-    <aside class="rail">
+    <aside class="rail" x-show="settings.lifeMode!=='kids'">
       <div class="clockcard">
         <div class="row1">
           <div>
@@ -2552,6 +2553,10 @@
             </div>
             <div class="mh-sec"><span>الكتب اللي عايزها</span><b x-text="fmtPlain(bookFairStats.books.length)+' كتب · '+fmtPlain(bookFairStats.booksTotal)"></b></div>
             <div class="mcard">
+              <div class="mline" x-show="!bookFairStats.books.length">
+                <span class="mic-tile" aria-hidden="true">📚</span>
+                <div class="b"><div class="t">لسه مفيش كتب في القايمة</div><div class="s">اكتب أول كتاب نفسك فيه تحت — اسمه والركن وسعره — وهيتحسب من ميزانية المعرض على طول.</div></div>
+              </div>
               <template x-for="b in bookFairStats.books" :key="'bf-'+b.id">
                 <div class="mline tap" :class="b.done?'is-done':''" @click="tapHomeShopping(b)">
                   <span class="tick" :class="b.done?'done':''"><svg viewBox="0 0 24 24"><path d="M5 12.6l4.2 4.2L19 7"/></svg></span>
@@ -7134,8 +7139,8 @@
           <button type="button" class="frow" @click="toggleFeel('sound')"><span>صوت تكتكة خفيف</span><span class="sw" :class="feel.sound?'on':''"></span></button>
         </div>
         <div class="inline" style="margin-top:10px;gap:8px;flex-wrap:wrap">
-          <button type="button" class="btn sm" @click="modePickerOpen=false; go('tasks')">كل المهام من كل حتة</button>
-          <button type="button" class="btn sm" @click="modePickerOpen=false; go('backup')">⚙️ الإعدادات</button>
+          <button type="button" class="btn sm" x-show="settings.lifeMode!=='kids'" @click="modePickerOpen=false; go('tasks')">كل المهام من كل حتة</button>
+          <button type="button" class="btn sm" x-show="settings.lifeMode!=='kids'" @click="modePickerOpen=false; go('backup')">⚙️ الإعدادات</button>
           <button type="button" class="btn sm ghost" @click="modePickerOpen=false">إغلاق</button>
         </div>
       </div>
@@ -7628,7 +7633,8 @@ const MAX_ICS_BYTES = 5 * 1024 * 1024;
 const MAX_ICS_EVENTS = 2000;
 const MAX_MINOR = 1000000000000;               /* ١٠ مليار جنيه بالقروش — سقف أي مبلغ */
 
-const APP_VERSION = '2.37.0';const APP_BUILD = 'v' + APP_VERSION;
+const APP_VERSION = '2.37.0';
+const APP_BUILD = 'v' + APP_VERSION;
 /* ملف الإصدار على GitHub: الفحص بيقراه بس، وما بيبعتش أي بيانات أو معرّفات */
 const UPDATE_MANIFEST_URL =
   'https://raw.githubusercontent.com/HossamAldeenHassan/Daftar/main/version.json';
@@ -12083,7 +12089,7 @@ const LIFE_MODES = [
   { key:'employee', icon:'👔', label:'الموظف', hint:'ساعات شغل ومهام ومرتب', tab:'today', work:false, lifeTab:'', lifeView:'', color:'#4ade80', modules:{agenda:true,clients:false,growth:true,commissions:false,catalog:false,reservoir:true,tax:false}, ptabs:[{k:'today',l:'النهاردة'},{k:'hours',l:'الساعات'},{k:'tasks',l:'المهام',go:'tasks'},{k:'money',l:'المرتب',go:'money'}], dock:[{k:'today',i:'◉',l:'النهاردة',sub:'today'},{k:'hours',i:'⏱',l:'الساعات',sub:'hours'},{k:'tasks',i:'✓',l:'المهام',go:'tasks'},{k:'money',i:'💵',l:'المرتب',go:'money'}] },
   { key:'study', icon:'📚', label:'الطالب', hint:'دروس وواجب ومتأخر وتركيز', tab:'today', work:false, lifeTab:'', lifeView:'', color:'#4ade80', modules:{agenda:true,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false}, ptabs:[{k:'lessons',l:'دروسي'},{k:'hw',l:'الواجب'},{k:'late',l:'متأخر'}], dock:[{k:'lessons',i:'◉',l:'النهاردة',sub:'lessons'},{k:'hw',i:'✍️',l:'الواجب',sub:'hw'},{k:'late',i:'⚠️',l:'متأخر',sub:'late'},{k:'goals',i:'🎯',l:'أهدافي',go:'growth'}] },
   { key:'teach', icon:'🧑‍🏫', label:'المعلم', hint:'تحضير وتصحيح ومتابعة طلاب', tab:'today', work:false, lifeTab:'', lifeView:'', color:'#4ade80', modules:{agenda:true,clients:true,growth:true,commissions:true,catalog:true,reservoir:true,tax:false}, ptabs:[{k:'today',l:'النهاردة'},{k:'prep',l:'التحضير'},{k:'subs',l:'الاشتراكات',go:'money'}], dock:[{k:'today',i:'◉',l:'النهاردة',sub:'today'},{k:'prep',i:'📝',l:'تحضير',sub:'prep'},{k:'clients',i:'👥',l:'الطلاب',go:'clients'},{k:'money',i:'💵',l:'اشتراكات',go:'money'}] },
-  { key:'kids', icon:'🧸', label:'ركن الأطفال', hint:'ألعاب ومصروف وحصالة لبس رمضان', tab:'today', work:false, lifeTab:'ركن الطفل', lifeView:'child', color:'#4ade80', modules:{agenda:false,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false}, ptabs:[{k:'today',l:'يومي'},{k:'games',l:'ألعابي'},{k:'jar',l:'حصالتي'}], dock:[{k:'today',i:'◉',l:'يومي',sub:'today'},{k:'games',i:'🎮',l:'ألعابي',sub:'games'},{k:'jar',i:'🏺',l:'حصالتي',sub:'jar'},{k:'settings',i:'⚙️',l:'إعدادات',go:'backup'}] },
+  { key:'kids', icon:'🧸', label:'ركن الأطفال', hint:'ألعاب ومصروف وحصالة لبس رمضان', tab:'today', work:false, lifeTab:'ركن الطفل', lifeView:'child', color:'#4ade80', modules:{agenda:false,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false}, ptabs:[{k:'today',l:'يومي'},{k:'games',l:'ألعابي'},{k:'jar',l:'حصالتي'}], dock:[{k:'today',i:'◉',l:'يومي',sub:'today'},{k:'games',i:'🎮',l:'ألعابي',sub:'games'},{k:'jar',i:'🏺',l:'حصالتي',sub:'jar'}] },
   { key:'occ', icon:'🎉', label:'المناسبات', hint:'رمضان وعيد ومعرض الكتاب ومناسبات', tab:'today', work:false, lifeTab:'المناسبات', lifeView:'home', color:'#4ade80', modules:{agenda:true,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false}, ptabs:[{k:'upcoming',l:'قربت'},{k:'fair',l:'معرض الكتاب'},{k:'prep',l:'التجهيز'},{k:'budget',l:'الميزانية'}], dock:[{k:'upcoming',i:'◉',l:'النهاردة',sub:'upcoming'},{k:'fair',i:'📚',l:'المعرض',sub:'fair'},{k:'prep',i:'🎁',l:'التجهيز',sub:'prep'},{k:'money',i:'💵',l:'الميزانية',go:'money'}] }
 ];
 const COLOR_THEMES = ['copper', 'green', 'blue', 'violet'];
@@ -14057,12 +14063,12 @@ function appData() {
     },
     initHash() {
       const t = this.tabFromHash();
-      if (t) this.tab = t;
+      if (t) this.tab = (this.settings.lifeMode === 'kids' && t !== 'today') ? 'today' : t;
       if (!this._hashBound) {
         this._hashBound = true;
         window.addEventListener('hashchange', () => {
           const nt = this.tabFromHash();
-          if (nt && nt !== this.tab) this.tab = nt;
+          if (nt && nt !== this.tab) this.tab = (this.settings.lifeMode === 'kids' && nt !== 'today') ? 'today' : nt;
         });
       }
     },
@@ -14070,6 +14076,8 @@ function appData() {
       let hash = { today: 'today', agenda: 'agenda', money: 'money', tasks: 'tasks',
         clients: 'clients', work: 'work', life: 'life', growth: 'goals', backup: 'settings' }[tab];
       if (!hash) return;
+      /* ركن الأطفال مفصول: أي تاب كبار يرجع لركن الأطفال بهدوء، والخروج من مبدّل المودات بس */
+      if (this.settings.lifeMode === 'kids' && tab !== 'today') { tab = 'today'; hash = 'today'; }
       /* وحدة مخفية: ما نفتحش تابها، ونرجع للنهاردة بهدوء */
       if ((tab === 'agenda' || tab === 'clients' || tab === 'growth') &&
           !this.moduleOn(tab)) { tab = 'today'; hash = 'today'; }
@@ -18235,6 +18243,7 @@ function appData() {
       it.run();
     },
     openPalette() {
+      if (this.settings.lifeMode === 'kids') return;
       this._paletteOpener = document.activeElement;
       this.paletteOpen = true; this.searchFilter = 'all';
       this.paletteIndex = this.firstPaletteIndex();
