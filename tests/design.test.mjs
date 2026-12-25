@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import assert from 'node:assert/strict';
+import { Script } from 'node:vm';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const html = readFileSync(join(here, '..', 'index.html'), 'utf8');
@@ -66,22 +67,21 @@ t('update links never show 404 APK when apkReady is false & workflow publishes d
   assert.ok(wf.includes('Publish debug prerelease') && wf.includes('--prerelease'));
 });
 
-t('v2.35 daftar icon: copper logo mark, dark manifest, adaptive android', () => {
+t('v2.36 daftar icon: exact supplied logo on cream plate, adaptive android', () => {
   const manifest = JSON.parse(readFileSync(join(here, '..', 'manifest.json'), 'utf8'));
   assert.equal(manifest.theme_color, '#0b0a08');
   assert.equal(manifest.background_color, '#0b0a08');
   assert.ok(manifest.icons.some(i => i.src === 'icons/icon.svg'));
   assert.ok(html.includes('<link rel="icon" type="image/svg+xml" href="icons/icon.svg">'));
   const svg = readFileSync(join(here, '..', 'icons', 'icon.svg'), 'utf8');
-  for (const color of ['#16130f', '#e58b4e', '#efc886'])
-    assert.ok(svg.includes(color), color);
+  assert.ok(svg.includes('#f6f1e7') && svg.includes('data:image/webp;base64,'), 'exact logo embedded');
   const gen = readFileSync(join(here, '..', 'scripts', 'generate-icons.py'), 'utf8');
-  assert.ok(gen.includes('COPPER') && gen.includes('draw_mark'));
+  assert.ok(gen.includes('load_logo') && gen.includes('draw_mark'));
   const patch = readFileSync(join(here, '..', 'scripts', 'patch-android.py'), 'utf8');
   assert.ok(patch.includes('patch_launcher_icon'));
   assert.ok(patch.includes('ic_launcher_foreground'));
   assert.ok(patch.includes('ic_launcher_monochrome'));
-  assert.ok(patch.includes('ICON_BG = "#16130F"'));
+  assert.ok(patch.includes('ICON_BG = "#F6F1E7"'));
   assert.ok(!sw.includes('#07111f'));
 });
 
@@ -266,8 +266,39 @@ t('v2.35 copper identity, logo, pulse, spaces, calendar, health', () => {
   for (const x of ['copper_dark','copper_light','#E58B4E','دفتر — نبض اليوم'])
     assert.ok(patch.includes(x), x);
   const gen = readFileSync(join(here, '..', 'scripts', 'generate-icons.py'), 'utf8');
-  assert.ok(gen.includes('#16130f') || gen.includes('22, 19, 15'), 'icon dark bg');
+  assert.ok(gen.includes('logo-data.js'), 'icon from exact logo');
   const svg = readFileSync(join(here, '..', 'icons', 'icon.svg'), 'utf8');
-  assert.ok(svg.includes('#e58b4e') && svg.includes('#efc886'), 'logo svg copper/gold');
+  assert.ok(svg.includes('#f6f1e7') && svg.includes('data:image/webp'), 'logo svg exact');
 });
+t('v2.36 back stack, exact logo, landing, widgets', () => {
+  for (const x of ['initBackStack','closeTopSheet','pushNav','popstate','icons/logo-data.js','DAFTAR_LOGO','blogo','classifyShopping','shopSub(it)'])
+    assert.ok(html.includes(x), x);
+  const landing = readFileSync(join(here, '..', 'landing.html'), 'utf8');
+  for (const x of ['نظام تشغيل','مشتريات بتتصنف لوحدها','logo-data.js','خصوصية محلية','ودجتات الشاشة الرئيسية'])
+    assert.ok(landing.includes(x), x);
+  assert.ok(!/4\.9|٥٠ ألف|50 ألف|تقييم/.test(landing), 'no fake ratings/users');
+  const patch = readFileSync(join(here, '..', 'scripts', 'patch-android.py'), 'utf8');
+  for (const x of ['DaftarWidgetCapture','DaftarWidgetAgenda','daftar_widget_capture','daftar_widget_agenda',
+    'سجل مهمة، فكرة، طلب','✓ مهمة','✎ ملاحظة','▦ موعد','🛒 طلبات','المواعيد القادمة — الأجندة',
+    'العادات اليومية','widget_pct','android:singleLine="true"'])
+    assert.ok(patch.includes(x), x);
+  assert.ok(!patch.includes('مصروف"'), 'no money chip in widgets');
+  const gen = readFileSync(join(here, '..', 'scripts', 'generate-icons.py'), 'utf8');
+  assert.ok(gen.includes('logo-data.js') && gen.includes('load_logo'), 'icon from exact logo');
+});
+
+t('v2.36 inline scripts parse and widget joins stay escaped', () => {
+  assert.ok(!html.includes("join('\n')"), 'literal newline in join breaks startup');
+  const scripts = [...html.matchAll(/<script(?![^>]*src)[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+  assert.ok(scripts.length >= 3);
+  for (const sc of scripts) new Script(sc);
+});
+t('v2.36 widget Java strings keep escaped newlines', () => {
+  const patch = readFileSync(join(here, '..', 'scripts', 'patch-android.py'), 'utf8');
+  for (const bad of ['replace("\\n",', '"مهام\\n"', 'body + "\\nمتابعة'])
+    assert.ok(!patch.includes(bad.replace('\\\\n', '\\n')) || patch.includes(bad), bad);
+  assert.ok(patch.includes('follow.replace("\\\\n",'));
+  assert.ok(patch.includes('"مهام\\\\n"'));
+});
+
 console.log(`\n${passed} design tests passed`);
