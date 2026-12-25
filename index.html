@@ -1712,6 +1712,213 @@
     .mobilebar button{flex:1 0 48px;min-width:46px;padding:6px 4px;font-size:10.5px}
   }
   @media (prefers-reduced-motion:reduce){.planring,.ring,.walletbar > i,.habitrow{transition:none}}
+
+  /* ============================================================
+     v2.22.0 — النظام البصري الموحّد + إحساس اللمس والحركة (Section 3 & 3b)
+     خلفية #0a0c12 · كروت #151821 بحواف 24px · لون واحد #4ade80 · بلا فواصل خطوط
+     (بدون أي تدرجات لونية خطية أو دائرية التزامًا باختبار UNSLOP)
+     ============================================================ */
+  :root[data-theme="dark"]{
+    --bg:#0a0c12; --bg-2:#0f121a; --card:#151821; --surface:#151821; --surface-2:#1c2029; --surface-3:#222736;
+    --ink:#f2f4f8; --text:#f2f4f8; --ink2:#9aa1b2; --text-2:#9aa1b2; --ink3:#6b7280; --text-3:#6b7280; --ink-2:#cfd5e2;
+    --line:rgba(255,255,255,.07); --line-2:rgba(255,255,255,.05);
+    --green:#4ade80; --green-soft:rgba(74,222,128,.14); --amber:rgba(245,196,81,.14);
+    --red:#f87171; --red-soft:rgba(248,113,113,.14); --r:24px;
+    --gold:#4ade80; --gold-text:#8ef0b4; --gold-deco:#f5c451; --gold-2:rgba(74,222,128,.35);
+    --gold-soft:rgba(74,222,128,.14); --gold-grad:#151821; --on-gold:#06130b;
+    --blue:#4ade80; --blue-soft:rgba(74,222,128,.14); --blue-text:#8ef0b4;
+    --ink-bg:#4ade80; --on-ink:#06130b; --toast-bg:#1c2029;
+    --topbar-bg:#0a0c12; --mobilebar-bg:#151821;
+    --glow-1:#0a0c12; --glow-2:#0a0c12; --day-today:#1c2029; --cream-2:#151821;
+    --ok:#4ade80; --ok-text:#8ef0b4; --ok-soft:rgba(74,222,128,.14);
+    --warn:#f3cd7a; --warn-soft:rgba(245,196,81,.14);
+    --bad:#f87171; --bad-text:#fca5a5; --bad-soft:rgba(248,113,113,.14);
+    --hero:#151821; --hero-2:#1c2029; --hero-ink:#f2f4f8; --hero-sub:#9aa1b2; --hero-accent:#4ade80;
+    --r-lg:24px; --r-xl:24px; --sh:none; --sh-sm:none;
+  }
+  :root[data-theme="dark"][data-color="blue"]{
+    --bg:#0a0c12; --card:#151821; --surface:#151821; --surface-2:#1c2029;
+    --text:#f2f4f8; --text-2:#9aa1b2; --text-3:#6b7280; --line:rgba(255,255,255,.07);
+    --gold:#60a5fa; --gold-text:#93c5fd; --gold-soft:rgba(96,165,250,.15); --on-gold:#06101e;
+    --green:#60a5fa; --green-soft:rgba(96,165,250,.15); --mobilebar-bg:#151821; --topbar-bg:#0a0c12;
+  }
+  :root[data-theme="dark"][data-color="violet"]{
+    --bg:#0a0c12; --card:#151821; --surface:#151821; --surface-2:#1c2029;
+    --text:#f2f4f8; --text-2:#9aa1b2; --text-3:#6b7280; --line:rgba(255,255,255,.07);
+    --gold:#c084fc; --gold-text:#d8b4fe; --gold-soft:rgba(192,132,252,.15); --on-gold:#140620;
+    --green:#c084fc; --green-soft:rgba(192,132,252,.15); --mobilebar-bg:#151821; --topbar-bg:#0a0c12;
+  }
+  :root[data-theme="light"]{
+    --card:#fffaf0; --ink:#1d2b38; --ink2:#43505a; --ink3:#5f6a60;
+    --green:#47603a; --green-soft:#e9efdc; --amber:#f8e8cd;
+    --red:#a34a2e; --red-soft:#f7e0d6; --r:24px;
+  }
+  html,body{background:var(--bg);color:var(--text)}
+  .shell{background:var(--bg)}
+  .card{border-radius:var(--r,24px);border:1px solid var(--line);background:var(--card,var(--surface));box-shadow:none}
+  .item,.trow,.crow,.subrow,.habitrow,.forgotrow,.modulerow,.mline,.mrow{border-bottom:0!important}
+  .hero-main-num{font-size:28px;font-weight:900;letter-spacing:-.4px;font-variant-numeric:tabular-nums} /* Open decision 8.3 */
+
+  /* هيدر v2.22 */
+  .topbar{background:var(--bg)!important;border:0!important;box-shadow:none!important;padding:12px 16px 6px!important;margin-bottom:4px!important;border-radius:0!important}
+  .pillmode{display:inline-flex;align-items:center;gap:6px;min-height:40px;background:var(--surface-2);border:1px solid var(--line);color:var(--text);border-radius:99px;padding:7px 13px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+
+  /* شاشة المود الموحّدة */
+  .modehub{display:flex;flex-direction:column;gap:10px;padding-bottom:8px}
+  .mh-h1{font-size:24px;font-weight:800;letter-spacing:-.4px;margin:2px 0 0;line-height:1.2}
+  .mh-sub{font-size:13px;color:var(--text-2);margin:0 0 4px}
+  .mh-sec{font-size:12.5px;font-weight:700;color:var(--text-2);margin:8px 2px 2px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .mh-sec b{font-size:12px;color:var(--gold-text);font-weight:700}
+
+  /* شريط تبويبات المود */
+  .ptabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .ptabs::-webkit-scrollbar{display:none}
+  .ptabs button{flex:none;min-height:40px;border:1px solid var(--line);background:transparent;color:var(--text-2);font:inherit;font-size:13px;font-weight:600;padding:8px 15px;border-radius:99px;cursor:pointer;white-space:nowrap}
+  .ptabs button.on{background:var(--green-soft);color:var(--gold-text);border-color:rgba(74,222,128,.28);font-weight:700}
+  @media (max-width:360px){.ptabs{gap:6px}.ptabs button{padding:7px 11px;font-size:12px}}
+
+  /* شريط الأسبوع القابل للسحب تحت الصباع */
+  .wk{position:relative;display:flex;gap:4px;margin:2px 0 4px;touch-action:pan-y;user-select:none}
+  .wk>div{position:relative;z-index:1;flex:1;min-width:0;min-height:52px;text-align:center;border:1px solid transparent;border-radius:16px;padding:7px 0 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .wk span{display:block;font-size:10.5px;color:var(--text-3);margin-bottom:2px;font-weight:600}
+  .wk b{font-size:14px;font-weight:700;color:var(--text-2);font-variant-numeric:tabular-nums}
+  .wk .now{background:var(--surface-2);border-color:var(--line)}
+  .wk .now b{color:var(--text)}
+  .wk i.dot{display:block;width:4px;height:4px;border-radius:50%;background:var(--green);margin:3px auto 0}
+  .wkslide{position:absolute;top:0;bottom:0;left:0;width:0;border-radius:16px;background:var(--surface-2);border:1px solid var(--line);z-index:0;pointer-events:none;transition:left 240ms cubic-bezier(.2,.9,.2,1),width 240ms cubic-bezier(.2,.9,.2,1)}
+
+  /* كارت الصوت */
+  .vbar{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:12px 14px;cursor:pointer;color:var(--text);font:inherit}
+  .vbar .vmic{width:44px;height:44px;border-radius:50%;background:var(--green-soft);color:var(--gold-text);display:grid;place-items:center;flex:none}
+  .vbar .vt{font-size:14.5px;font-weight:700;line-height:1.25}
+  .vbar .vs{font-size:11.5px;color:var(--text-2);margin-top:2px;line-height:1.35}
+
+  /* كارت البطل + حلقة التقدم */
+  .mhero{display:flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px}
+  .mring{width:78px;height:78px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--green) calc(var(--p,0)*1%),var(--line) 0)}
+  .mring .mhole{width:60px;height:60px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:15px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums}
+  .mhero .hb{flex:1;min-width:0}
+  .mhero .ht{font-size:16px;font-weight:700;color:var(--text)}
+  .mhero .hs{font-size:12.5px;color:var(--text-2);margin-top:4px;line-height:1.45}
+
+  /* شبكة الإحصائيات 3 أعمدة وصفوف بلا خطوط */
+  .mcard{background:var(--card);border:1px solid var(--line);border-radius:24px;overflow:hidden;padding:4px 0}
+  .mcard-pad{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:14px 16px}
+  .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+  .mstat{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:13px 8px;text-align:center;min-width:0}
+  .mstat .k{font-size:11px;color:var(--text-2);margin-bottom:5px}
+  .mstat .v{font-size:16px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .mline{display:flex;align-items:center;gap:10px;padding:11px 14px;min-height:52px;cursor:default}
+  .mline + .mline{margin-top:2px}
+  .mline.tap{cursor:pointer}
+  .mline .mic-tile{width:40px;height:40px;border-radius:14px;background:rgba(255,255,255,.06);display:grid;place-items:center;font-size:18px;flex:none}
+  :root[data-theme="light"] .mline .mic-tile{background:var(--surface-2)}
+  .mline .b{flex:1;min-width:0}
+  .mline .t{font-size:14.5px;font-weight:600;color:var(--text);line-height:1.35;overflow-wrap:break-word}
+  .mline .s{font-size:11.5px;color:var(--text-2);margin-top:2px;line-height:1.4}
+  .mline.late .t{color:var(--red)}
+  .chip-ok,.chip-late,.chip-off,.mtag{font-size:11px;font-weight:700;padding:4px 9px;border-radius:99px;white-space:nowrap;flex:none;border:0;font-family:inherit}
+  .chip-ok,.mtag.w{background:var(--green-soft);color:var(--gold-text)}
+  .chip-late,.mtag.a{background:var(--amber);color:var(--warn)}
+  .chip-off,.mtag{background:var(--surface-2);color:var(--text-2)}
+  .mtag.r{background:var(--red-soft);color:var(--bad-text)}
+  .mfaces{display:flex;gap:6px;align-items:center}
+  .mfaces button{width:36px;height:36px;border:0;border-radius:50%;background:transparent;font-size:19px;cursor:pointer;opacity:.4;filter:grayscale(1);padding:0;display:grid;place-items:center}
+  .mfaces button.on{opacity:1;filter:none;background:var(--surface-2);transform:scale(1.12)}
+  .mtrk{height:9px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:9px}
+  .mtrk > i{display:block;height:100%;background:var(--green);border-radius:99px;transition:width .3s ease}
+  .msos-btn{width:100%;min-height:48px;border:0;border-radius:18px;background:var(--red-soft);color:var(--bad-text);font:inherit;font-size:15px;font-weight:800;cursor:pointer;padding:12px 16px;display:flex;align-items:center;justify-content:center;gap:8px}
+  .mnote{font-size:12px;color:var(--text-2);background:var(--surface-2);border-radius:16px;padding:11px 13px;line-height:1.55}
+  .mback{display:inline-flex;align-items:center;gap:6px;color:var(--gold-text);font:inherit;font-size:13.5px;font-weight:700;border:0;background:transparent;padding:4px 0;cursor:pointer}
+
+  /* شبكة اختيار المود (10 مودات) */
+  .modegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+  .mc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:106px;color:var(--text);font:inherit;text-align:center}
+  .mc .ic{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.06);display:grid;place-items:center;font-size:22px}
+  :root[data-theme="light"] .mc .ic{background:var(--surface-2)}
+  .mc .n{font-size:14px;font-weight:800;line-height:1.2}
+  .mc .d{font-size:11px;color:var(--text-2);line-height:1.35}
+  .mc.on{border-color:var(--green);background:var(--green-soft)}
+
+  /* الشيتات + شيت الصوت الكامل */
+  .msheet{position:fixed;inset:0;background:rgba(4,5,9,.68);z-index:120;display:flex;align-items:flex-end;justify-content:center;animation:fadein 200ms ease both}
+  .msheet .in{background:var(--surface-2);width:100%;max-width:460px;max-height:92vh;overflow-y:auto;border-radius:26px 26px 0 0;padding:18px 18px calc(26px + env(safe-area-inset-bottom));border-top:1px solid var(--line);animation:springup 340ms cubic-bezier(.16,1.12,.24,1) both}
+  :root[data-theme="dark"] .msheet .in{background:#11141c}
+  .msheet h3{margin:0 0 10px;font-size:17px;color:var(--text)}
+  .msheet .opt{display:flex;align-items:center;gap:12px;width:100%;text-align:start;min-height:48px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px;cursor:pointer;font:inherit;font-size:14.5px;font-weight:600;color:var(--text)}
+  .msheet .opt.on{border-color:var(--green);background:var(--green-soft);color:var(--gold-text)}
+  .msheet.voice-full .in{height:100%;max-height:100vh;max-width:none;border-radius:0;border-top:0;background:var(--bg);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:28px 22px 36px;position:relative}
+  .vh1{font-size:26px;font-weight:800;letter-spacing:-.5px;margin:0 0 8px;color:var(--text)}
+  .vp{font-size:13px;color:var(--text-2);line-height:1.65;max-width:300px;margin:0 auto 22px}
+  .vmicbig{width:104px;height:104px;border-radius:50%;background:var(--green-soft);border:1.5px solid var(--green);color:var(--gold-text);display:grid;place-items:center;cursor:pointer;box-shadow:0 0 0 12px rgba(74,222,128,.06)}
+  .vmicbig.on{box-shadow:0 0 0 18px rgba(74,222,128,.14)}
+  .wave{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;max-width:250px;height:68px;margin:20px 0 12px}
+  .wave i{display:block;width:5px;height:var(--h,24px);border-radius:99px;background:var(--green);opacity:.38;transform:scaleY(.35);transform-origin:center}
+  .wave.live i{animation:wv 1s ease-in-out infinite}
+  @keyframes wv{0%,100%{transform:scaleY(.4);opacity:.5}50%{transform:scaleY(1);opacity:1}}
+  .vl{font-size:12.5px;color:var(--text-2);background:var(--surface-2);border:1px solid var(--line);border-radius:99px;padding:8px 16px;display:inline-block}
+  .vacts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;justify-content:center;width:100%;max-width:340px}
+  .vact{flex:1 1 130px;min-height:44px;font:inherit;font-size:13px;font-weight:700;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:10px 16px;cursor:pointer}
+  .vact.primary{background:var(--green);border-color:var(--green);color:var(--on-gold)}
+  .xclose{position:absolute;top:16px;inset-inline-start:16px;width:40px;height:40px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line);color:var(--text);font:inherit;font-size:16px;display:grid;place-items:center;cursor:pointer}
+
+  /* مفاتيح الإحساس (اهتزاز + تكتكة) */
+  .feelset{margin-top:8px;padding-top:8px}
+  .frow{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:0;background:transparent;padding:11px 4px;font:inherit;font-size:14px;color:var(--text-2);cursor:pointer;text-align:start;min-height:44px}
+  .sw{width:44px;height:26px;border-radius:99px;background:#242938;position:relative;flex:none;transition:background 160ms ease}
+  :root[data-theme="light"] .sw{background:var(--line)}
+  .sw::after{content:"";position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#8a90a2;transition:transform 180ms cubic-bezier(.2,.9,.2,1),background 160ms ease}
+  .sw.on{background:rgba(74,222,128,.35)}
+  .sw.on::after{transform:translateX(-18px);background:var(--green)}
+
+  /* الشريط السفلي المدمج (dock) — 5 خانات كحد أقصى */
+  @media (max-width:980px){
+    .mobilebar.dock{
+      display:flex!important;position:fixed!important;left:0!important;right:0!important;inset-inline:0!important;bottom:0!important;
+      max-width:none!important;width:100%!important;border-radius:24px 24px 0 0!important;
+      background:var(--mobilebar-bg)!important;border:0!important;border-top:1px solid var(--line)!important;
+      padding:8px 8px calc(12px + env(safe-area-inset-bottom))!important;gap:4px!important;
+      justify-content:stretch!important;z-index:80;box-shadow:none!important;
+    }
+    .mobilebar.dock button{
+      flex:1 1 0!important;min-width:0!important;min-height:54px!important;height:auto!important;
+      border-radius:16px!important;padding:7px 2px!important;background:transparent;color:var(--text-3);
+      display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;
+      font-size:10.5px!important;font-weight:600;border:0;cursor:pointer;position:relative;
+    }
+    .mobilebar.dock button .dg{font-size:18px;line-height:1}
+    .mobilebar.dock button span{line-height:1.25;max-width:100%;overflow:hidden;text-overflow:clip;white-space:nowrap}
+    .mobilebar.dock button.on{background:var(--green-soft)!important;color:var(--gold-text)!important;font-weight:700!important}
+    .mobilebar.dock button.on::after{content:"";width:4px;height:4px;border-radius:50%;background:var(--green);position:absolute;bottom:3px}
+  }
+
+  /* Section 3b — Movement & Touch Physics */
+  button,.mc,.opt,.vbar,.vact,.mic,.mline,.tick,.ptabs button,.seg button,.wk>div,.frow,.modechip,.themepill{
+    -webkit-tap-highlight-color:transparent;
+    transition:transform 150ms cubic-bezier(.2,.8,.25,1),opacity 150ms ease,background 150ms ease;
+  }
+  button:active,.mc:active,.opt:active,.vbar:active,.vact:active,.mic:active,.mline.tap:active,.tick:active,.ptabs button:active,.seg button:active,.wk>div:active,.frow:active,.modechip:active,.themepill:active{
+    transform:scale(.98);opacity:.86;
+  }
+  @keyframes fadein{from{opacity:0}to{opacity:1}}
+  @keyframes springup{0%{transform:translateY(104%)}100%{transform:translateY(0)}}
+  @keyframes screenin{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}
+  @keyframes settle{0%{transform:translateX(0)}45%{transform:translateX(-3px)}100%{transform:translateX(0)}}
+  .modehub.screen-enter{animation:screenin 240ms cubic-bezier(.16,1.05,.24,1) both}
+  .tick{width:24px;height:24px;border-radius:50%;border:1.8px solid rgba(255,255,255,.22);background:transparent;flex:none;display:grid;place-items:center;padding:0;cursor:pointer}
+  :root[data-theme="light"] .tick{border-color:var(--line)}
+  .tick svg{width:14px;height:14px;display:block}
+  .tick path{fill:none;stroke:#06130b;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset 280ms ease 40ms}
+  .tick.done{background:var(--green);border-color:var(--green)}
+  .tick.done path{stroke-dashoffset:0}
+  .mline.is-done{animation:settle 300ms cubic-bezier(.2,.9,.2,1) both}
+  .mline.is-done .t{color:var(--ink3,var(--text-3));text-decoration:line-through;text-decoration-color:rgba(255,255,255,.28)}
+  :root[data-theme="light"] .mline.is-done .t{text-decoration-color:rgba(29,43,56,.32)}
+  @media (prefers-reduced-motion:reduce){
+    button,.mc,.opt,.vbar,.vact,.mic,.mline,.tick,.ptabs button,.seg button,.wk>div,.frow,.modechip,.themepill,.wkslide,.sw::after{transition:opacity 150ms ease!important}
+    button:active,.mc:active,.opt:active,.vbar:active,.vact:active,.mic:active,.mline.tap:active,.tick:active,.ptabs button:active,.seg button:active,.wk>div:active,.frow:active{transform:none!important;opacity:.86}
+    .msheet,.msheet .in,.modehub.screen-enter,.mline.is-done,.wave.live i{animation:none!important}
+  }
 </style>
 </head>
 <body>
@@ -1779,8 +1986,7 @@
         <div class="hello" x-text="greeting || 'أهلاً'"></div>
         <div class="name" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
           <span x-text="userName"></span>
-          <span class="verbadge" dir="ltr">v2.37.0</span>
-        </div>
+          <span class="verbadge" dir="ltr">v2.37.0</span>        </div>
       </div>
     </div>
 
@@ -1798,9 +2004,9 @@
 
     <div class="topacts">
       <button class="btn sm primary" x-show="updating" x-cloak @click="applyUpdate()">حدّث</button>
-      <button type="button" class="modepill" @click="modePickerOpen=true" :aria-label="'تغيير الوضع الحالي: ' + currentLifeMode.label">
-        <span style="width:8px;height:8px;border-radius:50%;display:inline-block" :style="'background:'+currentLifeMode.color"></span>
-        <span x-text="currentLifeMode.label"></span>
+      <button type="button" class="pillmode" @click="modePickerOpen=true" :aria-label="'تغيير المود الحالي: ' + currentLifeMode.label">
+        <span x-text="currentLifeMode.icon"></span>
+        <span x-text="currentLifeMode.label + ' ▾'"></span>
       </button>
       <button type="button" class="btn sm ghost privacyeye" :aria-pressed="settings.business.privacy.hideNumbers"
               :aria-label="settings.business.privacy.hideNumbers ? 'إظهار الأرقام المالية' : 'إخفاء الأرقام المالية بسرعة'"
@@ -1812,7 +2018,7 @@
       <button class="btn sm ghost search-btn-top" @click="openPalette()">بحث <span class="muted ltr">⌘K</span></button>
       <button type="button" class="chip backup-top" :class="backupTone" @click="go('backup')"
             x-text="settings.lastBackupAt ? ('نسخة ' + daysAgoLabel(backupDays)) : 'مفيش نسخة'"></button>
-      <button type="button" class="btn sm ghost settings-btn" @click="go('backup')" aria-label="الإعدادات">
+      <button type="button" class="btn sm ghost settings-btn" @click="go('backup')" aria-label="الإعدادات والنسخة الاحتياطية">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>
       </button>
     </div>
@@ -1880,8 +2086,496 @@
     <!-- ===== المحتوى ===== -->
     <main class="main">
 
-      <!-- ============ النهاردة ============ -->
-      <section role="tabpanel" aria-label="النهاردة" x-show="tab==='today'" style="display:flex;flex-direction:column;gap:14px">
+      <!-- ============ النهاردة / شاشة المود الموحّدة (v2.22.0) ============ -->
+      <section role="tabpanel" aria-label="النهاردة" x-show="tab==='today'" style="display:flex;flex-direction:column;gap:12px">
+        <div class="modehub screen-enter" :data-mode="settings.lifeMode" :key="'mh-'+modeEnterKey">
+          <!-- 1) شريط تبويبات المود -->
+          <div class="ptabs" role="tablist" :aria-label="'أقسام ' + currentLifeMode.label">
+            <template x-for="pt in (currentLifeMode.ptabs || [])" :key="'pt-'+pt.k">
+              <button type="button" role="tab" :class="modeSubTab===pt.k?'on':''" :aria-selected="modeSubTab===pt.k" @click="tapModePtab(pt)" x-text="pt.l"></button>
+            </template>
+          </div>
+
+          <!-- 2) شريط الأسبوع القابل للسحب تحت الصباع -->
+          <div class="wk" role="group" aria-label="أيام الأسبوع" x-init="$nextTick(() => syncWkSlide())"
+               @pointerdown="wkPointerDown($event)" @pointermove="wkPointerMove($event)" @pointerup="wkPointerUp()" @pointercancel="wkPointerUp()">
+            <i class="wkslide" aria-hidden="true" :style="'left:'+wkSlideLeft+'px;width:'+wkSlideWidth+'px'"></i>
+            <template x-for="d in weekDays" :key="'wk-'+d.iso">
+              <div :data-iso="d.iso" :class="selectedDay===d.iso?'now':''" @click="wkPickEl($event.currentTarget)">
+                <span x-text="d.label"></span>
+                <b x-text="fmtPlain(d.dayNum)"></b>
+                <i class="dot" x-show="d.isToday || d.hasDot"></i>
+              </div>
+            </template>
+          </div>
+
+          <!-- 3) عنوان المود والتاريخ -->
+          <div>
+            <h1 class="mh-h1" x-text="currentLifeMode.icon + ' ' + currentLifeMode.label"></h1>
+            <p class="mh-sub" x-text="modeDateSub"></p>
+          </div>
+
+          <!-- 4) كارت الصوت -->
+          <button type="button" class="vbar" x-show="showVbarForCurrentMode()" @click="openVoiceSheet()">
+            <span class="vmic" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="9" y="2.6" width="6" height="10.6" rx="3"/><path d="M5.6 11.6a6.4 6.4 0 0 0 12.8 0"/><path d="M12 18v3.4"/></svg>
+            </span>
+            <span>
+              <span class="vt" style="display:block">فضّي دماغك هنا</span>
+              <span class="vs" style="display:block">دوس واتكلم — هيتسجل ويتظبط لوحده</span>
+            </span>
+          </button>
+
+          <!-- ===== 1) مود البيت (home) ===== -->
+          <div x-show="settings.lifeMode==='home'" style="display:flex;flex-direction:column;gap:12px">
+            <div class="mhero">
+              <div class="mring" :style="'--p:'+homeShopStats.pct"><div class="mhole" x-text="homeShopStats.done+'/'+homeShopStats.total"></div></div>
+              <div class="hb">
+                <div class="ht">مشتريات البيت</div>
+                <div class="hs" x-text="'خلصت '+fmtPlain(homeShopStats.done)+' · فاضل '+fmtPlain(homeShopStats.open)+' · '+fmtPlain(homeShopStats.shops)+' محلات'"></div>
+              </div>
+            </div>
+
+            <div class="mcard-pad">
+              <div class="inline" style="gap:8px">
+                <input x-model="shopText" placeholder="أضف حاجة… (رز، لبن)" style="flex:1;min-width:140px" @keydown.enter.prevent="addShopping()">
+                <button type="button" class="btn primary" @click="addShopping()">أضف حاجة</button>
+              </div>
+            </div>
+
+            <div class="mh-sec"><span>مشتريات البيت النهاردة</span><b x-text="fmtPlain(homeShopStats.shops)+' محلات'"></b></div>
+            <div class="mcard" x-show="homeShopGroups.length">
+              <template x-for="g in homeShopGroups" :key="'hsg-'+g.shop">
+                <div>
+                  <div class="mline">
+                    <span class="mic-tile" aria-hidden="true">🛒</span>
+                    <div class="b"><div class="t" x-text="g.shop"></div><div class="s" x-text="g.summary"></div></div>
+                    <span class="chip-off" x-text="fmtPlain(g.openCount)"></span>
+                  </div>
+                  <template x-for="it in g.items" :key="'hsi-'+it.id">
+                    <div class="mline tap" :class="it.done?'is-done':''" @click="tapHomeShopping(it)" style="padding-inline-start:26px">
+                      <span class="tick" :class="it.done?'done':''" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.6l4.2 4.2L19 7"/></svg></span>
+                      <div class="b"><div class="t" x-text="it.name+(it.qty?' · '+it.qty:'')"></div><div class="s" x-text="it.price ? (fmtPlain(it.price)+' ج.م') : priceHint(it.name)"></div></div>
+                      <span class="chip-off" x-show="!it.done">تم؟</span>
+                    </div>
+                  </template>
+                </div>
+              </template>
+            </div>
+            <div class="mnote" x-show="!homeShopGroups.length">مفيش طلبات دلوقتي — اكتب أو اتكلم في «أضف حاجة».</div>
+
+            <div class="mh-sec"><span>مصروف البيت</span><b x-text="'فاضل '+fmtPlain(homeEnvelopesTotalLeft)"></b></div>
+            <div class="grid3">
+              <div class="mstat"><div class="k">أكل</div><div class="v" x-text="fmtPlain(homeEnvelopeLeft('food'))"></div></div>
+              <div class="mstat"><div class="k">علاج</div><div class="v" x-text="fmtPlain(homeEnvelopeLeft('med'))"></div></div>
+              <div class="mstat"><div class="k">تاني</div><div class="v" x-text="fmtPlain(homeEnvelopeLeft('other'))"></div></div>
+            </div>
+
+            <div class="mh-sec"><span>أدوية النهاردة</span><b x-text="fmtPlain(dueMedsToday.length)"></b></div>
+            <div class="mcard" x-show="dueMedsToday.length">
+              <template x-for="m in dueMedsToday" :key="'hmd-'+m.id">
+                <div class="mline tap" :class="m.lastTakenDate===today?'is-done':''" @click="toggleMedTaken(m)">
+                  <span class="tick" :class="m.lastTakenDate===today?'done':''"><svg viewBox="0 0 24 24"><path d="M5 12.6l4.2 4.2L19 7"/></svg></span>
+                  <div class="b"><div class="t" x-text="m.med"></div><div class="s" x-text="[m.person, m.time || m.schedule].filter(Boolean).join(' · ')"></div></div>
+                  <span :class="m.lastTakenDate===today?'chip-ok':'chip-off'" x-text="m.lastTakenDate===today?'اتاخد':'لسه'"></span>
+                </div>
+              </template>
+            </div>
+
+            <div class="mh-sec"><span>أعطال</span><b x-text="fmtPlain(settings.lifeSpace.repairs.filter(r=>!r.done).length)+' شغال'"></b></div>
+            <div class="mcard" x-show="settings.lifeSpace.repairs.length">
+              <template x-for="r in settings.lifeSpace.repairs.slice(0,5)" :key="'hrp-'+r.id">
+                <div class="mline tap" :class="r.done?'is-done':''" @click="toggleRepair(r)">
+                  <span class="mic-tile" aria-hidden="true">🔧</span>
+                  <div class="b"><div class="t" x-text="r.title"></div><div class="s" x-text="[r.area, r.note].filter(Boolean).join(' · ') || 'عطل منزلي'"></div></div>
+                  <span :class="r.done?'chip-ok':'chip-late'" x-text="r.done?'خلص':'معلّق'"></span>
+                </div>
+              </template>
+            </div>
+            <button type="button" class="btn sm ghost" @click="lifeSub='home'; go('life')">+ عطل أو صيانة البيت</button>
+
+            <div class="mh-sec"><span>طوارئ</span><b>لو حصل حاجة</b></div>
+            <button type="button" class="msos-btn" @click="sosSheetOpen=true">🚨 مشوار طوارئ</button>
+
+            <div class="mh-sec"><span>خطة بكرة ومواعيد البيت</span><b x-text="fmtPlain(modeEventsForDay.length)"></b></div>
+            <div class="mcard">
+              <template x-for="ev in modeEventsForDay" :key="'hev-'+ev.id">
+                <div class="mline"><span class="mic-tile" aria-hidden="true">📅</span><div class="b"><div class="t" x-text="ev.title"></div><div class="s" x-text="ev.time || ev.place || 'النهاردة'"></div></div><span class="mtag">البيت</span></div>
+              </template>
+              <div class="mline" x-show="!modeEventsForDay.length"><div class="b"><div class="s">مفيش مواعيد للبيت في اليوم ده</div></div><button type="button" class="chip-off" @click="go('agenda')">+ موعد</button></div>
+            </div>
+          </div>
+
+          <!-- ===== 2) مود الطلبات (needs) ===== -->
+          <div x-show="settings.lifeMode==='needs'" style="display:flex;flex-direction:column;gap:12px">
+            <div class="mhero">
+              <div class="mring" :style="'--p:'+(sortedNeeds.length?Math.round(sortedNeeds.filter(x=>x.done).length/sortedNeeds.length*100):0)"><div class="mhole" x-text="sortedNeeds.filter(x=>!x.done).length"></div></div>
+              <div class="hb"><div class="ht">الطلبات</div><div class="hs">مرتّبة بالأولوية: مستعجل، قريب، بعيد · نفس قايمة البيت</div></div>
+            </div>
+            <div class="mcard-pad" style="display:flex;flex-direction:column;gap:8px">
+              <input x-model="needDraft.name" placeholder="اسم الطلب (مثلاً: سكرينة موبايل)">
+              <div class="inline" style="gap:8px">
+                <input x-model="needDraft.price" inputmode="decimal" placeholder="عايزها بكام؟" style="flex:1">
+                <select x-model="needDraft.priority" style="flex:1">
+                  <option value="مستعجل">مستعجل</option>
+                  <option value="قريب">قريب</option>
+                  <option value="بعيد">بعيد</option>
+                </select>
+              </div>
+              <div class="inline" style="gap:8px;flex-wrap:wrap">
+                <input x-model="needDraft.shop" placeholder="المحل (اختياري)" style="flex:1">
+                <label class="chip-off" style="cursor:pointer;min-height:40px;display:inline-flex;align-items:center">📷 صورة<input type="file" accept="image/*" hidden @change="onNeedPhoto($event)"></label>
+                <button type="button" class="btn primary" @click="addNeedItem()">أضف طلب</button>
+              </div>
+            </div>
+            <div class="mcard" x-show="sortedNeeds.length">
+              <template x-for="it in sortedNeeds.filter(x => modeSubTab==='all' || (modeSubTab==='urgent'&&x.priority==='مستعجل') || (modeSubTab==='soon'&&x.priority==='قريب') || (modeSubTab==='later'&&x.priority==='بعيد'))" :key="'nd-'+it.id">
+                <div class="mline" :class="it.done?'is-done':''">
+                  <span class="tick" :class="it.done?'done':''" @click="tapHomeShopping(it)"><svg viewBox="0 0 24 24"><path d="M5 12.6l4.2 4.2L19 7"/></svg></span>
+                  <img x-show="it.photo" :src="it.photo" alt="" style="width:38px;height:38px;border-radius:10px;object-fit:cover;flex:none">
+                  <div class="b"><div class="t" x-text="it.name"></div><div class="s" x-text="[it.shop, it.price ? (fmtPlain(it.price)+' ج.م') : ''].filter(Boolean).join(' · ') || 'لسه من غير سعر'"></div></div>
+                  <span class="mtag" :class="it.priority==='مستعجل'?'r':(it.priority==='قريب'?'a':'')" x-text="it.priority||'قريب'"></span>
+                  <button type="button" class="chip-ok" x-show="!it.done && it.price>0" @click="saveNeedToJar(it)">حوّش</button>
+                </div>
+              </template>
+            </div>
+            <div class="mnote" x-show="!sortedNeeds.length">لسه مفيش طلبات — ضيف أول حاجة عايز تشتريها.</div>
+          </div>
+
+          <!-- ===== 3) المود الشخصي (personal) ===== -->
+          <div x-show="settings.lifeMode==='personal'" style="display:flex;flex-direction:column;gap:12px">
+            <div class="mhero">
+              <div class="mring" :style="'--p:'+waterGlass.pct"><div class="mhole" x-text="waterGlass.pct+'%'"></div></div>
+              <div class="hb">
+                <div class="ht">مياه النهاردة</div>
+                <div class="hs" x-text="fmtPlain(waterGlass.ml)+' من '+fmtPlain(waterGlass.goalMl)+' مل · نوم '+(wellnessToday.sleep?fmtPlain(wellnessToday.sleep)+' س':'—')"></div>
+              </div>
+            </div>
+            <div class="grid3">
+              <div class="mstat"><div class="k">مياه</div><div class="v" x-text="fmtPlain(waterGlass.ml)"></div><div class="k" style="margin:2px 0 0">مل</div></div>
+              <div class="mstat"><div class="k">نوم</div><div class="v" x-text="wellnessToday.sleep?fmtPlain(wellnessToday.sleep)+' س':'—'"></div><div class="k" style="margin:2px 0 0">من 8 س</div></div>
+              <div class="mstat"><div class="k">مزاج</div><div class="v" x-text="wellnessToday.mood==='هادي'?'🙂':(wellnessToday.mood==='تمام'?'😄':(wellnessToday.mood==='تعبان'?'😕':(wellnessToday.mood==='مضغوط'?'😞':'—')))"></div><div class="k" style="margin:2px 0 0" x-text="wellnessToday.mood||'لسه'"></div></div>
+            </div>
+            <div class="mcard-pad">
+              <div style="display:flex;align-items:center;gap:8px">
+                <span style="font-size:12.5px;color:var(--text-2);flex:1">مياه النهاردة</span>
+                <button type="button" class="chip-ok" style="cursor:pointer" @click="drinkWater250(1)">+ 250 مل</button>
+              </div>
+              <div class="mtrk"><i :style="'width:'+waterGlass.pct+'%'"></i></div>
+            </div>
+            <div class="mcard-pad" style="display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap">
+              <span style="font-size:12.5px;color:var(--text-2)">مزاجك دلوقتي</span>
+              <div class="mfaces">
+                <button type="button" :class="wellnessToday.mood==='مضغوط'?'on':''" @click="setWellness('mood','مضغوط')">😞</button>
+                <button type="button" :class="wellnessToday.mood==='تعبان'?'on':''" @click="setWellness('mood','تعبان')">😕</button>
+                <button type="button" :class="wellnessToday.mood==='هادي'?'on':''" @click="setWellness('mood','هادي')">🙂</button>
+                <button type="button" :class="wellnessToday.mood==='تمام'?'on':''" @click="setWellness('mood','تمام')">😄</button>
+              </div>
+            </div>
+            <div class="mh-sec"><span>حركة وأكل</span><b>سطر واحد</b></div>
+            <div class="mcard-pad" style="display:flex;flex-direction:column;gap:8px">
+              <div class="inline" style="gap:8px">
+                <input x-model="personalStepsDraft" inputmode="numeric" :placeholder="settings.modeData.personal.steps ? ('مشيت '+settings.modeData.personal.steps+' خطوة') : 'خطوات النهاردة (رقم واحد)'" style="flex:1">
+                <button type="button" class="chip-ok" style="min-height:44px;cursor:pointer" @click="savePersonalSteps()">حفظ</button>
+              </div>
+              <div class="inline" style="gap:6px;flex-wrap:wrap">
+                <button type="button" class="chip-off" style="cursor:pointer" @click="addPersonalMeal('فول وبيض','فطار')">فطار: فول وبيض</button>
+                <button type="button" class="chip-off" style="cursor:pointer" @click="addPersonalMeal('رز وفراخ','غدا')">غدا: رز وفراخ</button>
+                <button type="button" class="chip-off" style="cursor:pointer" @click="addPersonalMeal('شاي','مشروب')">شاي</button>
+              </div>
+              <div class="inline" style="gap:8px">
+                <input x-model="personalMealDraft" placeholder="سطر وجبة (مثلاً: فطار جبنة وزيتون)" style="flex:1" @keydown.enter.prevent="addPersonalMeal()">
+                <button type="button" class="btn sm primary" @click="addPersonalMeal()">+ سطر</button>
+              </div>
+              <template x-for="ml in settings.modeData.personal.meals.slice(-3)" :key="'pm-'+ml.id">
+                <div class="mline" style="padding:4px 0;min-height:auto"><div class="b"><div class="s" x-text="ml.kind+': '+ml.text"></div></div></div>
+              </template>
+            </div>
+            <div class="mh-sec"><span>أدويتي وفيتاميناتي النهاردة</span><b x-text="fmtPlain(dueMedsToday.filter(m=>m.lastTakenDate===today).length)+' من '+fmtPlain(dueMedsToday.length)"></b></div>
+            <div class="mcard" x-show="dueMedsToday.length">
+              <template x-for="m in dueMedsToday" :key="'pmd-'+m.id">
+                <div class="mline tap" :class="m.lastTakenDate===today?'is-done':''" @click="toggleMedTaken(m)">
+                  <span class="tick" :class="m.lastTakenDate===today?'done':''"><svg viewBox="0 0 24 24"><path d="M5 12.6l4.2 4.2L19 7"/></svg></span>
+                  <div class="b"><div class="t" x-text="m.med"></div><div class="s" x-text="m.time||m.schedule||'اليوم'"></div></div>
+                  <span :class="m.lastTakenDate===today?'chip-ok':'chip-off'" x-text="m.lastTakenDate===today?'اتاخد':'لسه'"></span>
+                </div>
+              </template>
+            </div>
+            <div class="mh-sec"><span>قراءاتي ومسلسلاتي</span><b>تركيز من الكتاب</b></div>
+            <div class="mcard-pad" style="display:flex;flex-direction:column;gap:8px">
+              <div class="inline" style="gap:8px">
+                <input x-model="personalBookDraft" placeholder="اسم كتاب بتقراه" style="flex:1" @keydown.enter.prevent="addPersonalBook()">
+                <button type="button" class="btn sm primary" @click="addPersonalBook()">+ كتاب</button>
+              </div>
+              <template x-for="bk in settings.modeData.personal.books" :key="'bk-'+bk.id">
+                <div class="mline" style="padding:6px 0"><div class="b"><div class="t" x-text="bk.title"></div><div class="s" x-text="fmtPlain(bk.pct)+'%'"></div></div><button type="button" class="chip-ok" style="cursor:pointer" @click="startFocusOn(bk.title,25)">تركيز 25د</button></div>
+              </template>
+              <div class="inline" style="gap:8px">
+                <input x-model="personalSeriesDraft" placeholder="مسلسل" style="flex:1">
+                <input x-model="personalSeriesEpDraft" placeholder="حلقة" style="width:70px">
+                <button type="button" class="btn sm" @click="addPersonalSeries()">+</button>
+              </div>
+              <template x-for="sr in settings.modeData.personal.series" :key="'sr-'+sr.id">
+                <div class="mline" style="padding:4px 0"><div class="b"><div class="s" x-text="sr.title+' — حلقة '+sr.episode"></div></div></div>
+              </template>
+            </div>
+            <div class="mh-sec"><span>مذكراتي</span><b>النهاردة</b></div>
+            <div class="mcard-pad" style="display:flex;flex-direction:column;gap:8px">
+              <textarea x-model="personalNoteDraft" rows="2" placeholder="اكتب سطر عن يومك…"></textarea>
+              <div class="inline" style="gap:8px"><button type="button" class="btn sm primary" @click="savePersonalNote()">حفظ</button><button type="button" class="btn sm ghost" @click="openVoiceSheet()">🎙 اتكلم</button></div>
+            </div>
+          </div>
+
+          <!-- ===== 4) مود الخروجات (out) ===== -->
+          <div x-show="settings.lifeMode==='out'" style="display:flex;flex-direction:column;gap:12px">
+            <div class="mh-sec"><span>مصروف الخروجات الشهر ده</span><b x-text="'فاضل '+fmtPlain(outingStats.left)"></b></div>
+            <div class="mhero">
+              <div class="mring" :style="'--p:'+outingStats.pct"><div class="mhole" x-text="outingStats.pct+'%'"></div></div>
+              <div class="hb">
+                <div class="ht" x-text="'اتصرف '+fmtPlain(outingStats.spent)+' من '+fmtPlain(outingStats.budget)"></div>
+                <div class="hs" x-text="'فاضل '+fmtPlain(outingStats.left)+' · '+fmtPlain(outingStats.count)+' خروجات · متوسط '+fmtPlain(outingStats.avg)"></div>
+              </div>
+            </div>
+            <div class="mnote" x-show="outingStats.touchesOtherEnvelope" style="background:var(--amber);color:var(--warn)">
+              <b>قبل ما تحجز: </b>المخطط بيتجاوز ميزانية الخروجات وهيلمس ظرف «تاني» (المتبقي بعده <span x-text="fmtPlain(outingStats.otherEnvelopeAfter)"></span> ج.م).
+            </div>
+            <div class="mcard-pad" style="display:flex;flex-direction:column;gap:8px">
+              <input x-model="outingDraft.place" placeholder="خروجة جديدة (المكان)">
+              <div class="inline" style="gap:8px">
+                <input x-model="outingDraft.withWhom" placeholder="مع مين" style="flex:1">
+                <input x-model="outingDraft.budget" inputmode="decimal" placeholder="ميزانية" style="width:100px">
+              </div>
+              <div class="inline" style="gap:8px">
+                <input type="date" x-model="outingDraft.date" style="flex:1">
+                <button type="button" class="btn primary" @click="addOuting()">خروجة جديدة</button>
+              </div>
+            </div>
+            <div class="mcard" x-show="settings.lifeSpace.outings.length">
+              <template x-for="o in settings.lifeSpace.outings" :key="'mo-'+o.id">
+                <div class="mline tap" :class="o.done?'is-done':''" @click="toggleOuting(o)">
+                  <span class="tick" :class="o.done?'done':''"><svg viewBox="0 0 24 24"><path d="M5 12.6l4.2 4.2L19 7"/></svg></span>
+                  <div class="b"><div class="t" x-text="o.place"></div><div class="s" x-text="[o.date, o.withWhom, o.budget?('ميزانية '+fmtPlain(o.budget)):''].filter(Boolean).join(' · ')"></div></div>
+                  <span :class="o.done?'chip-ok':'chip-late'" x-text="o.done?'خلصت':'قادمة'"></span>
+                </div>
+              </template>
+            </div>
+            <div class="mh-sec"><span>تجهيز الخروجة</span><b x-text="fmtPlain(settings.lifeSpace.outingGear.filter(x=>x.done).length)+' من '+fmtPlain(settings.lifeSpace.outingGear.length)"></b></div>
+            <div class="mcard-pad" style="display:flex;flex-direction:column;gap:8px">
+              <div class="inline" style="gap:8px">
+                <input x-model="gearDraft" placeholder="شاحن، مية، كاب…" style="flex:1" @keydown.enter.prevent="addOutingGear()">
+                <button type="button" class="btn sm primary" @click="addOutingGear()">+</button>
+              </div>
+              <template x-for="g in settings.lifeSpace.outingGear" :key="'og-'+g.id">
+                <div class="mline tap" :class="g.done?'is-done':''" @click="toggleOutingGear(g)" style="padding:6px 0">
+                  <span class="tick" :class="g.done?'done':''"><svg viewBox="0 0 24 24"><path d="M5 12.6l4.2 4.2L19 7"/></svg></span>
+                  <div class="b"><div class="t" x-text="g.item"></div></div>
+                </div>
+              </template>
+            </div>
+          </div>
+
+          <!-- ===== 5) مود الشغل والبيع (work) ===== -->
+          <div x-show="settings.lifeMode==='work'" style="display:flex;flex-direction:column;gap:12px">
+            <div class="mhero">
+              <div class="mring" :style="'--p:'+circlePct(ordersDoneCount,ordersTotalCount)"><div class="mhole" x-text="ordersDoneCount+'/'+ordersTotalCount"></div></div>
+              <div class="hb"><div class="ht">الشغل والبيع</div><div class="hs" x-text="'صافي الربح المحصّل: '+compactMoney(homeStats.dealProfitMinor)+' · حساب الشغل مستقل'"></div></div>
+            </div>
+            <div class="grid3">
+              <button type="button" class="mstat" style="cursor:pointer" @click="go('work')"><div class="k">الطلبات</div><div class="v" x-text="fmtPlain(ordersTotalCount)"></div></button>
+              <button type="button" class="mstat" style="cursor:pointer" @click="go('clients')"><div class="k">العملاء</div><div class="v" x-text="fmtPlain(clients.length)"></div></button>
+              <button type="button" class="mstat" style="cursor:pointer" @click="go('money')"><div class="k">المتاح</div><div class="v" x-text="compactMoney(heroNow.minor)"></div></button>
+            </div>
+            <button type="button" class="btn primary" style="min-height:48px" @click="go('work')">سجّل بيعة / افتح مكتب الشغل</button>
+          </div>
+
+          <!-- ===== 6) مود الموظف (employee) ===== -->
+          <div x-show="settings.lifeMode==='employee'" style="display:flex;flex-direction:column;gap:12px">
+            <div class="mhero">
+              <div class="mring" :style="'--p:'+Math.min(100,Math.round(empMonthHours/160*100))"><div class="mhole" x-text="fmtPlain(empMonthHours)"></div></div>
+              <div class="hb"><div class="ht">ساعات الشغل الشهر ده</div><div class="hs" x-text="'باقي على يوم المرتب: '+fmtPlain(empPaydayDaysLeft)+' يوم'"></div></div>
+            </div>
+            <div class="mcard-pad" style="display:flex;flex-direction:column;gap:8px">
+              <div class="inline" style="gap:8px">
+                <input x-model="empHoursDraft.hours" inputmode="decimal" placeholder="عدد ساعات النهاردة" style="width:140px">
+                <input x-model="empHoursDraft.note" placeholder="ملاحظة (اختياري)" style="flex:1">
+              </div>
+              <button type="button" class="btn primary" @click="addEmpHours()">سجّل يوم شغل</button>
+            </div>
+            <div class="mcard" x-show="settings.modeData.employee.hoursLog.length">
+              <template x-for="hl in settings.modeData.employee.hoursLog.slice(-5).reverse()" :key="'hl-'+hl.id">
+                <div class="mline"><div class="b"><div class="t" x-text="fmtPlain(hl.hours)+' ساعة'"></div><div class="s" x-text="hl.date+(hl.note?' · '+hl.note:'')"></div></div></div>
+              </template>
+            </div>
+            <div class="mnote">وضع الموظف بيخفي العملاء والمخزون وعروض الأسعار — مركز على ساعاتك ومهامك ويوم المرتب بس.</div>
+          </div>
+
+          <!-- ===== 7) مود الطالب (study) ===== -->
+          <div x-show="settings.lifeMode==='study'" style="display:flex;flex-direction:column;gap:12px">
+            <div class="mhero">
+              <div class="mring" :style="'--p:'+circlePct(settings.modeData.studyLessons.filter(l=>l.done).length,settings.modeData.studyLessons.length)"><div class="mhole" x-text="settings.modeData.studyLessons.filter(l=>l.done).length+'/'+settings.modeData.studyLessons.length"></div></div>
+              <div class="hb"><div class="ht">واجب الطالب</div><div class="hs" x-text="'متأخر في '+fmtPlain(lateStudyLessons.length)+' درس'"></div></div>
+            </div>
+            <div class="mcard-pad" style="display:flex;flex-direction:column;gap:8px">
+              <div class="inline" style="gap:8px">
+                <input x-model="studyDraft.subject" placeholder="المادة / الدرس" style="flex:1">
+                <select x-model="studyDraft.source" style="width:120px">
+                  <option value="مدرسة">مدرسة</option>
+                  <option value="درس خصوصي">درس خصوصي</option>
+                </select>
+              </div>
+              <div class="inline" style="gap:8px">
+                <input x-model="studyDraft.teacher" x-show="studyDraft.source==='درس خصوصي'" placeholder="اسم المدرس" style="flex:1">
+                <input x-model="studyDraft.required" placeholder="المطلوب" style="flex:1">
+              </div>
+              <div class="inline" style="gap:8px">
+                <input type="date" x-model="studyDraft.dueDate" style="flex:1">
+                <button type="button" class="btn primary" @click="addStudyLesson()">سجّل درس</button>
+              </div>
+            </div>
+            <div class="mh-sec"><span>دروسي وواجباتي</span><b x-text="fmtPlain(settings.modeData.studyLessons.length)"></b></div>
+            <div class="mcard" x-show="settings.modeData.studyLessons.length">
+              <template x-for="l in settings.modeData.studyLessons" :key="'st-'+l.id">
+                <div class="mline" :class="l.done?'is-done':''">
+                  <span class="tick" :class="l.done?'done':''" @click="l.done=!l.done; savePrefs()"><svg viewBox="0 0 24 24"><path d="M5 12.6l4.2 4.2L19 7"/></svg></span>
+                  <div class="b"><div class="t" x-text="l.subject"></div><div class="s" x-text="[l.required, l.dueDate, l.teacher].filter(Boolean).join(' · ')"></div></div>
+                  <span class="mtag" :class="l.source==='درس خصوصي'?'a':''" x-text="l.source==='درس خصوصي'?'درس':'مدرسة'"></span>
+                  <button type="button" class="chip-ok" style="cursor:pointer" x-show="!l.done" @click="startFocusOn(l.subject,25)">تركيز</button>
+                </div>
+              </template>
+            </div>
+            <div class="mh-sec" x-show="lateStudyLessons.length"><span>متأخر فيه</span><b style="color:var(--red)" x-text="fmtPlain(lateStudyLessons.length)"></b></div>
+            <div class="mcard" x-show="lateStudyLessons.length">
+              <template x-for="l in lateStudyLessons" :key="'stl-'+l.id">
+                <div class="mline late"><div class="b"><div class="t" x-text="l.subject"></div><div class="s" x-text="l.dueDate+(l.teacher?' · '+l.teacher:'')"></div></div><span class="mtag r" x-text="l.source"></span></div>
+              </template>
+            </div>
+          </div>
+
+          <!-- ===== 8) مود المعلم (teach) ===== -->
+          <div x-show="settings.lifeMode==='teach'" style="display:flex;flex-direction:column;gap:12px">
+            <div class="mhero">
+              <div class="mring" :style="'--p:'+circlePct(settings.modeData.teachLessons.filter(l=>l.prepped).length,settings.modeData.teachLessons.length)"><div class="mhole" x-text="settings.modeData.teachLessons.filter(l=>!l.prepped).length"></div></div>
+              <div class="hb"><div class="ht">فاضل تحضير</div><div class="hs" x-text="'تصحيح باقي: '+fmtPlain(settings.modeData.teachLessons.reduce((s,l)=>s+(Number(l.correctionsLeft)||0),0))"></div></div>
+            </div>
+            <div class="mcard-pad" style="display:flex;flex-direction:column;gap:8px">
+              <div class="inline" style="gap:8px">
+                <input x-model="teachDraft.title" placeholder="الحصة / الدرس" style="flex:1">
+                <input x-model="teachDraft.student" placeholder="الطالب / المجموعة" style="flex:1">
+              </div>
+              <div class="inline" style="gap:8px">
+                <input x-model="teachDraft.correctionsLeft" inputmode="numeric" placeholder="تصحيح" style="width:90px">
+                <button type="button" class="btn primary" style="flex:1" @click="addTeachLesson()">صحّح / ضيف حصة</button>
+              </div>
+            </div>
+            <div class="mcard" x-show="settings.modeData.teachLessons.length">
+              <template x-for="l in settings.modeData.teachLessons" :key="'tc-'+l.id">
+                <div class="mline tap" :class="l.prepped?'is-done':''" @click="l.prepped=!l.prepped; savePrefs()">
+                  <span class="tick" :class="l.prepped?'done':''"><svg viewBox="0 0 24 24"><path d="M5 12.6l4.2 4.2L19 7"/></svg></span>
+                  <div class="b"><div class="t" x-text="l.title"></div><div class="s" x-text="[l.student, 'تصحيح: '+fmtPlain(l.correctionsLeft||0)].filter(Boolean).join(' · ')"></div></div>
+                  <span :class="l.prepped?'chip-ok':'chip-late'" x-text="l.prepped?'اتحضّر':'فاضل'"></span>
+                </div>
+              </template>
+            </div>
+          </div>
+
+          <!-- ===== 9) ركن الأطفال (kids) ===== -->
+          <div x-show="settings.lifeMode==='kids'" style="display:flex;flex-direction:column;gap:12px">
+            <div class="mhero">
+              <div class="mring" :style="'--p:'+childSavePct"><div class="mhole" x-text="childSavePct+'%'"></div></div>
+              <div class="hb"><div class="ht" x-text="settings.lifeSpace.child.savingGoalName || 'حصالة لبس رمضان'"></div><div class="hs" x-text="'حوشت '+fmtPlain(settings.lifeSpace.child.savingCurrent)+' من '+fmtPlain(settings.lifeSpace.child.savingTarget)+' ج.م'"></div></div>
+            </div>
+            <div class="mcard-pad">
+              <div class="inline" style="gap:8px;flex-wrap:wrap">
+                <button type="button" class="btn primary" @click="bumpChildSaving(10)">+ 10 ج.م</button>
+                <button type="button" class="btn primary" @click="bumpChildSaving(20)">+ 20 ج.م</button>
+                <span class="chip-ok" x-text="'مصروفي: '+fmtPlain(settings.lifeSpace.child.allowanceBalance)"></span>
+              </div>
+            </div>
+            <div class="mh-sec"><span>ألعابي وهواياتي</span><b x-text="fmtPlain(settings.lifeSpace.child.games.filter(g=>g.done).length)+' من '+fmtPlain(settings.lifeSpace.child.games.length)"></b></div>
+            <div class="mcard-pad" style="display:flex;flex-direction:column;gap:8px">
+              <div class="inline" style="gap:8px">
+                <input x-model="childGameDraft" placeholder="لعبة أو هواية النهارده" style="flex:1" @keydown.enter.prevent="addChildGame()">
+                <button type="button" class="btn sm primary" @click="addChildGame()">+</button>
+              </div>
+              <template x-for="g in settings.lifeSpace.child.games" :key="'kg-'+g.id">
+                <div class="mline tap" :class="g.done?'is-done':''" @click="toggleChildGame(g)" style="padding:6px 0">
+                  <span class="tick" :class="g.done?'done':''"><svg viewBox="0 0 24 24"><path d="M5 12.6l4.2 4.2L19 7"/></svg></span>
+                  <div class="b"><div class="t" x-text="g.title"></div></div>
+                </div>
+              </template>
+            </div>
+            <div class="mnote">ركن الأطفال مفصول تمامًا عن مصاريف الكبار والعملاء والشغل.</div>
+          </div>
+
+          <!-- ===== 10) مود المناسبات (occ) + شاشة معرض الكتاب (fair) ===== -->
+          <div x-show="settings.lifeMode==='occ' && modeSubTab!=='fair'" style="display:flex;flex-direction:column;gap:12px">
+            <div class="mhero">
+              <div class="mring" :style="'--p:'+ramadanJarStats.pct"><div class="mhole" x-text="ramadanJarStats.pct+'%'"></div></div>
+              <div class="hb"><div class="ht" x-text="ramadanJarStats.name"></div><div class="hs" x-text="fmtPlain(ramadanJarStats.saved)+' من '+fmtPlain(ramadanJarStats.target)+' · من حصالة الموسم المشتركة'"></div></div>
+            </div>
+            <div class="mh-sec"><span>قربت</span><b x-text="fmtPlain(activeOccasions.length)"></b></div>
+            <div class="mcard">
+              <div class="mline tap" @click="seedBookFairStarter()">
+                <span class="mic-tile" aria-hidden="true">📚</span>
+                <div class="b"><div class="t">معرض الكتاب</div><div class="s">٢٠ – ٢٧ · ٤ كتب + مواصلات · ميزانية ٨٠٠</div></div>
+                <span class="chip-late">افتح</span>
+              </div>
+              <template x-for="o in activeOccasions.filter(x=>x.id!=='occ-bookfair')" :key="'oc-'+o.id">
+                <div class="mline">
+                  <span class="mic-tile" aria-hidden="true" x-text="o.icon||'🎉'"></span>
+                  <div class="b"><div class="t" x-text="o.title"></div><div class="s" x-text="[o.fromDate, o.budget?('ميزانية '+fmtPlain(o.budget)):''].filter(Boolean).join(' · ')"></div></div>
+                  <span class="chip-ok" x-text="occDaysLeft(o)!=null ? (fmtPlain(occDaysLeft(o))+' يوم') : 'قادمة'"></span>
+                </div>
+              </template>
+            </div>
+            <div class="mcard-pad" style="display:flex;flex-direction:column;gap:8px">
+              <input x-model="occDraft.title" placeholder="مناسبة جديدة (مثلاً: عيد ميلاد)">
+              <div class="inline" style="gap:8px">
+                <input type="date" x-model="occDraft.fromDate" style="flex:1">
+                <input x-model="occDraft.budget" inputmode="decimal" placeholder="ميزانية" style="width:110px">
+              </div>
+              <button type="button" class="btn primary" @click="addOccasion()">مناسبة جديدة</button>
+            </div>
+          </div>
+
+          <!-- شاشة معرض الكتاب الفرعية جوه المناسبات -->
+          <div x-show="settings.lifeMode==='occ' && modeSubTab==='fair'" style="display:flex;flex-direction:column;gap:12px">
+            <button type="button" class="mback" @click="modeSubTab='upcoming'">‹ رجوع للمناسبات</button>
+            <div class="mcard-pad" style="display:flex;align-items:center;gap:8px;font-size:13px">
+              <span>🔔</span>
+              <span style="flex:1">فكّرك قبلها بيوم — تذكير محلي</span>
+              <span class="chip-ok">اتظبط</span>
+            </div>
+            <div class="mhero">
+              <div class="mring" :style="'--p:'+bookFairStats.pct"><div class="mhole" x-text="bookFairStats.pct+'%'"></div></div>
+              <div class="hb"><div class="ht">ميزانية المعرض</div><div class="hs" x-text="fmtPlain(bookFairStats.booksTotal)+' كتب + '+fmtPlain(bookFairStats.transport)+' مواصلات من '+fmtPlain(bookFairStats.budget)"></div></div>
+            </div>
+            <div class="mh-sec"><span>الكتب اللي عايزها</span><b x-text="fmtPlain(bookFairStats.books.length)+' كتب · '+fmtPlain(bookFairStats.booksTotal)"></b></div>
+            <div class="mcard">
+              <template x-for="b in bookFairStats.books" :key="'bf-'+b.id">
+                <div class="mline tap" :class="b.done?'is-done':''" @click="tapHomeShopping(b)">
+                  <span class="tick" :class="b.done?'done':''"><svg viewBox="0 0 24 24"><path d="M5 12.6l4.2 4.2L19 7"/></svg></span>
+                  <div class="b"><div class="t" x-text="b.name"></div><div class="s" x-text="b.corner || b.shop"></div></div>
+                  <span class="chip-off" x-text="fmtPlain(b.price)"></span>
+                </div>
+              </template>
+            </div>
+            <div class="grid3">
+              <div class="mstat"><div class="k">كتب</div><div class="v" x-text="fmtPlain(bookFairStats.booksTotal)"></div></div>
+              <div class="mstat"><div class="k">مواصلات</div><div class="v" x-text="fmtPlain(bookFairStats.transport)"></div></div>
+              <div class="mstat"><div class="k">فاضل</div><div class="v" x-text="fmtPlain(bookFairStats.left)"></div></div>
+            </div>
+            <div class="mcard-pad" style="display:flex;gap:8px;flex-wrap:wrap">
+              <input x-model="occFairItemDraft.name" placeholder="كتاب جديد" style="flex:1;min-width:120px">
+              <input x-model="occFairItemDraft.corner" placeholder="الركن" style="width:95px">
+              <input x-model="occFairItemDraft.price" inputmode="decimal" placeholder="السعر" style="width:80px">
+              <button type="button" class="btn sm primary" @click="addFairBook()">+</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- أدوات النهاردة في مكانها مباشرة — من غير كارت «أدوات إضافية» الجامع (قرار إعادة البناء) -->
+        <div class="today-tools" x-show="settings.lifeMode!=='kids'" style="display:flex;flex-direction:column;gap:12px">
         <!-- شريط الأوضاع البصري القابل للضغط -->
         <div class="modechips" role="group" aria-label="اختيار وضع دفتر">
           <template x-for="m in lifeModes" :key="'mc-'+m.key">
@@ -1977,7 +2671,7 @@
               <span>اضغط تفتح</span>
             </button>
 
-            <button type="button" class="dring-card dr-mode" x-show="settings.lifeMode==='outings'" @click="lifeSub='outings'; go('life')">
+            <button type="button" class="dring-card dr-mode" x-show="settings.lifeMode==='out'" @click="lifeSub='outings'; go('life')">
               <span class="dr-svgwrap">
                 <svg viewBox="0 0 82 82" aria-hidden="true">
                   <circle cx="41" cy="41" r="32" fill="none" stroke="var(--line)" stroke-width="7" stroke-dasharray="4 6" stroke-linecap="round"/>
@@ -1991,7 +2685,7 @@
               <span>فسح وتجهيز</span>
             </button>
 
-            <button type="button" class="dring-card dr-mode" x-show="settings.lifeMode==='child'" @click="lifeSub='child'; go('life')">
+            <button type="button" class="dring-card dr-mode" x-show="settings.lifeMode==='kids'" @click="lifeSub='child'; go('life')">
               <span class="dr-svgwrap">
                 <svg viewBox="0 0 82 82" aria-hidden="true">
                   <circle cx="41" cy="41" r="32" fill="none" stroke="var(--line)" stroke-width="7" stroke-dasharray="4 6" stroke-linecap="round"/>
@@ -2167,7 +2861,7 @@
         </div>
 
         <!-- v2.6: رقم رئيسي واحد + دوائر ملخص سريع من بياناتك الحالية -->
-        <div class="card homestats" x-show="settings.lifeMode!=='child'">
+        <div class="card homestats" x-show="settings.lifeMode!=='kids'">
           <div class="herorow">
             <div style="min-width:0">
               <div class="herolabel" x-text="heroLabel"></div>
@@ -2182,7 +2876,7 @@
                       @click="setHeroMode('available')">المتاح</button>
               <button type="button" :aria-pressed="settings.heroMode==='monthNet'"
                       @click="setHeroMode('monthNet')">صافي الشهر</button>
-              <button type="button" x-show="settings.lifeMode!=='child' && settings.lifeMode!=='student'" :aria-pressed="settings.heroMode==='salaryLeft'"
+              <button type="button" x-show="settings.lifeMode!=='kids' && settings.lifeMode!=='study'" :aria-pressed="settings.heroMode==='salaryLeft'"
                       @click="setHeroMode('salaryLeft')">باقي المرتب</button>
             </div>
           </div>
@@ -2712,6 +3406,7 @@
             </template>
           </div>
         </div>
+        </div>
       </section>
 
       <!-- ============ الأجندة ============ -->
@@ -2880,7 +3575,7 @@
               <p x-text="currentLifeMode.hint"></p>
             </div>
           </div>
-          <div class="worktabs" x-show="settings.lifeMode==='all'" role="tablist" aria-label="مساحات حياتي">
+          <div class="worktabs" x-show="settings.lifeMode==='home'" role="tablist" aria-label="مساحات حياتي">
             <button type="button" role="tab" :class="lifeSub==='home'?'on':''" @click="lifeSub='home'">البيت</button>
             <button type="button" role="tab" :class="lifeSub==='outings'?'on':''" @click="lifeSub='outings'">الخروجات</button>
             <button type="button" role="tab" :class="lifeSub==='child'?'on':''" @click="lifeSub='child'">ركن الطفل</button>
@@ -2992,7 +3687,7 @@
         </div>
 
         <!-- مساحة الخروجات -->
-        <div x-show="lifeSub==='outings' || settings.lifeMode==='outings'" style="display:flex;flex-direction:column;gap:14px">
+        <div x-show="lifeSub==='outings' || settings.lifeMode==='out'" style="display:flex;flex-direction:column;gap:14px">
           <div class="card">
             <div class="life-iconhead">
               <span class="lico" style="--lc-bg:var(--blue-soft);--lc-fg:var(--blue-text)" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
@@ -3042,7 +3737,7 @@
         </div>
 
         <!-- ركن الطفل -->
-        <div x-show="lifeSub==='child' || settings.lifeMode==='child'" style="display:flex;flex-direction:column;gap:14px">
+        <div x-show="lifeSub==='child' || settings.lifeMode==='kids'" style="display:flex;flex-direction:column;gap:14px">
           <div class="card">
             <div class="life-iconhead">
               <span class="lico" style="--lc-bg:var(--gold-soft);--lc-fg:var(--gold-text)" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2l2.6 6.9H22l-5.8 4.4 2.2 6.9L12 16l-6.4 4.2 2.2-6.9L2 8.9h7.4z"/></svg></span>
@@ -6074,18 +6769,22 @@
             <div class="full"><label for="lifeModeSelect">وضع دفتر</label>
               <div class="inline" style="gap:8px;flex-wrap:wrap;margin-top:4px">
                 <select id="lifeModeSelect" aria-label="وضع دفتر" x-model="settings.lifeMode" @change="setLifeMode($event.target.value)" style="min-height:44px;flex:1 1 180px">
-                  <option value="home">البيت</option>
-                  <option value="seller">شغل / بيع</option>
-                  <option value="outings">خروجات</option>
-                  <option value="child">ركن الطفل</option>
-                  <option value="employee">موظف</option>
-                  <option value="student">طالب</option>
-                  <option value="teacher">معلّم</option>
-                  <option value="freelancer">مستقل</option>
-                  <option value="shopping">طلبات</option>
-                  <option value="all">كل حاجة</option>
+                  <option value="home">🏠 البيت</option>
+                  <option value="needs">🛍 الطلبات</option>
+                  <option value="personal">🌱 الشخصي</option>
+                  <option value="out">🚗 الخروجات</option>
+                  <option value="work">💼 الشغل والبيع</option>
+                  <option value="employee">👔 الموظف</option>
+                  <option value="study">📚 الطالب</option>
+                  <option value="teach">🧑‍🏫 المعلم</option>
+                  <option value="kids">🧸 ركن الأطفال</option>
+                  <option value="occ">🎉 المناسبات</option>
                 </select>
                 <button type="button" class="btn primary" @click="modePickerOpen=true">اختار من الكروت</button>
+              </div>
+              <div class="feelset" role="group" aria-label="إحساس اللمس والصوت">
+                <button type="button" class="frow" @click="toggleFeel('haptic')"><span>اهتزاز خفيف مع كل دوسة</span><span class="sw" :class="feel.haptic?'on':''"></span></button>
+                <button type="button" class="frow" @click="toggleFeel('sound')"><span>صوت تكتكة خفيف</span><span class="sw" :class="feel.sound?'on':''"></span></button>
               </div>
               <p class="muted" style="margin:4px 0 0">تغيير الوضع مش بيحذف بياناتك — بيبدّل الأقسام الظاهرة بس.</p></div>
             <div class="full"><label>سمة اللون</label>
@@ -6304,44 +7003,14 @@
     </main>
   </div>
 
-  <!-- شريط الموبايل -->
-  <nav class="mobilebar" aria-label="التنقل الرئيسي">
-    <button :class="tab==='today'?'on':''" :aria-current="tab==='today' ? 'page' : null" @click="go('today')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-      <span>النهاردة</span>
-    </button>
-    <button x-show="modeShowsLife()" :class="tab==='life'?'on':''" :aria-current="tab==='life' ? 'page' : null" @click="go('life')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
-      <span x-text="lifeTabLabel"></span>
-    </button>
-    <button class="mb-agenda-hide" x-show="moduleOn('agenda')" :class="tab==='agenda'?'on':''" :aria-current="tab==='agenda' ? 'page' : null" @click="go('agenda')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
-      <span>الأجندة</span>
-    </button>
-    <button :class="tab==='money'?'on':''" :aria-current="tab==='money' ? 'page' : null" @click="go('money')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h4"/></svg>
-      <span>الفلوس</span>
-    </button>
-    <button x-show="modeShowsWork()" :class="tab==='work'?'on':''" :aria-current="tab==='work' ? 'page' : null" @click="go('work')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 9l8-4 8 4-8 4-8-4z"/><path d="M4 9v7l8 4 8-4V9"/><path d="M12 13v7"/></svg>
-      <span>الشغل</span>
-    </button>
-    <button :class="tab==='tasks'?'on':''" :aria-current="tab==='tasks' ? 'page' : null" @click="go('tasks')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 12.5l4.5 4.5L20 6.5"/></svg>
-      <span>المهام</span>
-    </button>
-    <button x-show="moduleOn('clients')" :class="tab==='clients'?'on':''" :aria-current="tab==='clients' ? 'page' : null" @click="go('clients')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7V5.5A1.5 1.5 0 0 1 9.5 4h5A1.5 1.5 0 0 1 16 5.5V7M3 12h18"/></svg>
-      <span>العملاء</span>
-    </button>
-    <button x-show="moduleOn('growth')" :class="tab==='growth'?'on':''" :aria-current="tab==='growth' ? 'page' : null" @click="go('growth')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.4"/></svg>
-      <span>الأهداف</span>
-    </button>
-    <button :class="tab==='backup'?'on':''" :aria-current="tab==='backup' ? 'page' : null" @click="go('backup')" aria-label="الإعدادات والنسخة الاحتياطية">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg>
-      <span>الإعدادات</span>
-    </button>
+  <!-- شريط الموبايل المدمج (dock) — 5 خانات كحد أقصى حسب المود -->
+  <nav class="mobilebar dock" aria-label="التنقل الرئيسي">
+    <template x-for="di in activeModeDock" :key="'dk-'+di.k">
+      <button type="button" :class="(di.openModes ? modePickerOpen : (di.go ? tab===di.go : (tab==='today' && modeSubTab===di.sub))) ? 'on' : ''" @click="tapDockItem(di)">
+        <span class="dg" aria-hidden="true" x-text="di.i"></span>
+        <span x-text="di.l"></span>
+      </button>
+    </template>
   </nav>
 
   <!-- لوحة الأوامر -->
@@ -6436,7 +7105,7 @@
               <b x-text="m.label"></b>
               <span x-text="m.inside"></span>
               <span class="first" x-text="'أول خطوة: ' + m.firstStep"></span>
-              <span class="off" x-show="m.moduleKey && !moduleOn(m.moduleKey)">مخفية دلوقتي من الإعدادات — بياناتها محفوظة</span>
+              <span class="off" x-show="m.moduleKey && !moduleOn(m.moduleKey)" x-text="'مخفية دلوقتي في وضع «' + currentLifeMode.label + '» — بياناتها محفوظة'"></span>
             </button>
           </template>
         </div>
@@ -6447,26 +7116,104 @@
     </div>
   </template>
 
-  <!-- نافذة تغيير الوضع في أي وقت -->
+  <!-- شيت تغيير المود + مفاتيح الإحساس -->
   <template x-if="modePickerOpen">
-    <div class="overlay mapwrap" @click.self="modePickerOpen=false">
-      <div class="tplpreview" role="dialog" aria-modal="true" aria-labelledby="modePickerTitle"
+    <div class="msheet" id="sh-switch" @click.self="modePickerOpen=false">
+      <div class="in" role="dialog" aria-modal="true" aria-labelledby="modePickerTitle"
            @keydown.tab="trapFocus($event)" @keydown.escape="modePickerOpen=false">
-        <h2 id="modePickerTitle">اختار وضع دفتر</h2>
-        <p class="muted" style="margin:6px 0 0">كل وضع بيظهرلك اللي تحتاجه بس وبيخفي الزحمة. مفيش بيانات بتتمسح وتقدر تبدّل في أي وقت.</p>
-        <div class="modepick-grid">
-          <template x-for="m in lifeModes" :key="'mp-'+m.key">
-            <button type="button" class="modepick-card" :style="'--mc:'+m.color" :aria-pressed="settings.lifeMode===m.key" @click="setLifeMode(m.key)">
-              <span class="modepick-ico" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 12l2 2 4-4"/></svg>
-              </span>
-              <b x-text="m.label"></b>
-              <span x-text="m.hint"></span>
+        <h3 id="modePickerTitle">غيّر المود</h3>
+        <template x-for="m in lifeModes" :key="'sw-'+m.key">
+          <button type="button" class="opt" :class="settings.lifeMode===m.key?'on':''" @click="setLifeMode(m.key)">
+            <span x-text="m.icon" aria-hidden="true"></span>
+            <span style="flex:1" x-text="m.label"></span>
+            <span style="font-size:11.5px;color:var(--text-2)" x-text="m.hint"></span>
+          </button>
+        </template>
+        <div class="feelset">
+          <button type="button" class="frow" @click="toggleFeel('haptic')"><span>اهتزاز خفيف مع كل دوسة</span><span class="sw" :class="feel.haptic?'on':''"></span></button>
+          <button type="button" class="frow" @click="toggleFeel('sound')"><span>صوت تكتكة خفيف</span><span class="sw" :class="feel.sound?'on':''"></span></button>
+        </div>
+        <div class="inline" style="margin-top:10px;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn sm" @click="modePickerOpen=false; go('tasks')">كل المهام من كل حتة</button>
+          <button type="button" class="btn sm" @click="modePickerOpen=false; go('backup')">⚙️ الإعدادات</button>
+          <button type="button" class="btn sm ghost" @click="modePickerOpen=false">إغلاق</button>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <!-- سؤال المود اليومي (مرة واحدة في أول فتحة كل يوم) -->
+  <template x-if="dailyModePromptOpen && !needsName && !showStarter && !locked">
+    <div class="msheet" id="sh-entry" @click.self="setLifeMode(settings.lifeMode)">
+      <div class="in" role="dialog" aria-modal="true" aria-labelledby="dailyModeTitle" @keydown.escape="setLifeMode(settings.lifeMode)">
+        <h3 id="dailyModeTitle">انت في أنهي مود النهاردة؟</h3>
+        <p class="mh-sub">كل مود لوحده بشاشاته — السؤال ده مرة واحدة في اليوم بس.</p>
+        <div class="modegrid">
+          <template x-for="m in lifeModes" :key="'dm-'+m.key">
+            <button type="button" class="mc" :class="settings.lifeMode===m.key?'on':''" @click="setLifeMode(m.key)">
+              <span class="ic" x-text="m.icon"></span>
+              <span class="n" x-text="m.label"></span>
+              <span class="d" x-text="m.hint"></span>
             </button>
           </template>
         </div>
-        <div class="inline" style="margin-top:14px;justify-content:flex-end">
-          <button type="button" class="btn tall ghost" @click="modePickerOpen=false">إغلاق</button>
+      </div>
+    </div>
+  </template>
+
+  <!-- شيت الصوت الكامل (Section 3.4) -->
+  <template x-if="voiceSheetOpen">
+    <div class="msheet voice-full" id="sh-voice" @click.self="voiceSheetOpen=false">
+      <div class="in" role="dialog" aria-modal="true" aria-label="فضّي دماغك هنا" @keydown.escape="voiceSheetOpen=false">
+        <button type="button" class="xclose" aria-label="إغلاق" @click="voiceSheetOpen=false">✕</button>
+        <h2 class="vh1">فضّي دماغك هنا</h2>
+        <p class="vp">اتكلم براحتك — أي حاجة في دماغك هتتسجل، وتترتب لوحدها في المود اللي انت فيه.</p>
+        <button type="button" class="vmicbig" x-show="voiceSupported" :class="voiceListening?'on':''" @click="toggleVoiceInSheet()" aria-label="تسجيل صوتي">
+          <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="9" y="2.6" width="6" height="10.6" rx="3"/><path d="M5.6 11.6a6.4 6.4 0 0 0 12.8 0"/><path d="M12 18v3.4"/></svg>
+        </button>
+        <div class="wave" :class="voiceListening?'live':''" x-show="voiceSupported" aria-hidden="true">
+          <i style="--h:18px;animation-delay:0.00s"></i><i style="--h:34px;animation-delay:0.08s"></i><i style="--h:52px;animation-delay:0.16s"></i><i style="--h:26px;animation-delay:0.24s"></i><i style="--h:44px;animation-delay:0.32s"></i><i style="--h:62px;animation-delay:0.40s"></i><i style="--h:38px;animation-delay:0.48s"></i><i style="--h:24px;animation-delay:0.56s"></i><i style="--h:48px;animation-delay:0.64s"></i><i style="--h:32px;animation-delay:0.72s"></i><i style="--h:58px;animation-delay:0.80s"></i><i style="--h:28px;animation-delay:0.88s"></i><i style="--h:16px;animation-delay:0.96s"></i>
+        </div>
+        <div class="vl" x-text="voiceListening ? 'بتسمع... دوس تاني لما تخلص' : (voiceSupported ? 'دوس على الميكروفون أو اكتب تحت' : 'اكتب كلامك هنا (الميكروفون غير متاح هنا)')"></div>
+        <textarea x-model="voiceSheetText" rows="3" placeholder="اكتب أو اتكلم: صرفت 150 مواصلات، أو فينو ولبن…" style="width:100%;max-width:340px;margin-top:14px"></textarea>
+        <div class="vacts">
+          <button type="button" class="vact primary" @click="voiceSheetOrganize()">رتّبها</button>
+          <button type="button" class="vact" @click="voiceSheetSaveNote()">سجّلها كملاحظة</button>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <!-- شيت الطوارئ -->
+  <template x-if="sosSheetOpen">
+    <div class="msheet" id="sh-sos" @click.self="sosSheetOpen=false">
+      <div class="in" role="dialog" aria-modal="true" aria-label="مشوار طوارئ" style="position:relative" @keydown.escape="sosSheetOpen=false">
+        <button type="button" class="xclose" aria-label="إغلاق" @click="sosSheetOpen=false">✕</button>
+        <h3 style="text-align:center">مشوار طوارئ</h3>
+        <p class="mnote" style="margin-bottom:10px">بيكتب المصروف على طول ويتخصم من ظرف الطوارئ لوحده.</p>
+        <button type="button" class="opt" :class="sosKind==='دوا'?'on':''" @click="sosKind='دوا'">💊 دوا</button>
+        <button type="button" class="opt" :class="sosKind==='مستشفى أو دكتور'?'on':''" @click="sosKind='مستشفى أو دكتور'">🏥 مستشفى أو دكتور</button>
+        <button type="button" class="opt" :class="sosKind==='تصليح مستعجل'?'on':''" @click="sosKind='تصليح مستعجل'">🔧 تصليح مستعجل</button>
+        <div class="inline" style="margin-top:10px;gap:8px">
+          <input x-model="sosAmount" inputmode="decimal" placeholder="المبلغ" style="flex:1">
+          <button type="button" class="btn primary" @click="submitSos()">سجّل</button>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <!-- شيت تسجيل السعر والمحل عند شراء حاجة -->
+  <template x-if="buyPromptItem">
+    <div class="msheet" id="sh-buy" @click.self="buyPromptItem=null">
+      <div class="in" role="dialog" aria-modal="true" aria-label="تسجيل السعر والمحل" @keydown.escape="buyPromptItem=null">
+        <h3 x-text="'جبت «' + buyPromptItem.name + '» بكام ومنين؟'"></h3>
+        <div class="inline" style="gap:8px;flex-wrap:wrap">
+          <input x-model="buyPriceDraft" inputmode="decimal" placeholder="السعر (اختياري)" style="flex:1;min-width:110px">
+          <input x-model="buyShopDraft" placeholder="المحل (اختياري)" style="flex:1;min-width:110px">
+        </div>
+        <div class="inline" style="margin-top:12px;gap:8px">
+          <button type="button" class="btn primary" style="flex:1" @click="confirmBuyPrompt(true)">حفظ وسجّل مصروف</button>
+          <button type="button" class="btn ghost" @click="confirmBuyPrompt(false)">علّمها بس</button>
         </div>
       </div>
     </div>
@@ -6881,8 +7628,7 @@ const MAX_ICS_BYTES = 5 * 1024 * 1024;
 const MAX_ICS_EVENTS = 2000;
 const MAX_MINOR = 1000000000000;               /* ١٠ مليار جنيه بالقروش — سقف أي مبلغ */
 
-const APP_VERSION = '2.37.0';
-const APP_BUILD = 'v' + APP_VERSION;
+const APP_VERSION = '2.37.0';const APP_BUILD = 'v' + APP_VERSION;
 /* ملف الإصدار على GitHub: الفحص بيقراه بس، وما بيبعتش أي بيانات أو معرّفات */
 const UPDATE_MANIFEST_URL =
   'https://raw.githubusercontent.com/HossamAldeenHassan/Daftar/main/version.json';
@@ -11312,44 +12058,209 @@ const quickConfirmModel = (parsed, today) => {
   return { kind: parsed.kind, kindLabel, rows, warnings };
 };
 
-/* خريطة الوحدات: الأساس اللي ما بيختفيش + الوحدات القابلة للإخفاء،
-   كل واحدة جواها إيه وأول خطوة فيها. moduleKey = مفتاح الإخفاء لو موجود. */
+/* خريطة الوحدات والمودات العشرة (v2.22.0): المود هو الراوتر.
+   Open decisions (Section 8) isolated here: */
+const DOCK_SHOW_MODE_BTN = true; /* Open decision 8.1: false = only top pill switches mode */
+const vbarVisibleFor = mode => { /* Open decision 8.2: narrow to ['home','personal'] later if desired */
+  return ['home','needs','personal','out','work','employee','study','teach','kids','occ'].includes(cleanLifeMode(mode));
+};
+const LIFE_MODE_ALIASES = {
+  shopping: 'needs',
+  outings: 'out',
+  seller: 'work',
+  freelancer: 'work',
+  student: 'study',
+  teacher: 'teach',
+  child: 'kids',
+  all: 'home'
+};
 const LIFE_MODES = [
-  { key:'home', label:'البيت', hint:'طلبات وتصليحات واحتياجات الأولاد والملابس (قاعد في البيت)', tab:'today', work:false, lifeTab:'البيت', lifeView:'home', color:'var(--ok)', modules:{agenda:true,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false} },
-  { key:'seller', label:'شغل / بيع', hint:'طلبات وعملاء ومخزون وتقارير شغل', tab:'work', work:true, lifeTab:'', lifeView:'', color:'var(--gold)', modules:{agenda:true,clients:true,growth:true,commissions:true,catalog:true,reservoir:true,tax:true} },
-  { key:'outings', label:'خروجات', hint:'أماكن وفسح وسفريات وتجهيزات الخروجة', tab:'life', work:false, lifeTab:'الخروجات', lifeView:'outings', color:'var(--blue)', modules:{agenda:true,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false} },
-  { key:'child', label:'ركن الطفل', hint:'ألعاب ومصروف وتحويشة لبس رمضان', tab:'life', work:false, lifeTab:'ركن الطفل', lifeView:'child', color:'var(--gold-deco)', modules:{agenda:false,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false} },
-  { key:'employee', label:'موظف', hint:'مرتب وأجندة ومهام وأهداف من غير عملاء', tab:'today', work:false, lifeTab:'', lifeView:'', color:'var(--blue)', modules:{agenda:true,clients:false,growth:true,commissions:false,catalog:false,reservoir:true,tax:false} },
-  { key:'student', label:'طالب', hint:'مذاكرة وأهداف وعادات ومصروف', tab:'today', work:false, lifeTab:'', lifeView:'', color:'var(--ok)', modules:{agenda:true,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false} },
-  { key:'teacher', label:'معلّم', hint:'حصص وطلاب واشتراكات ومتابعة', tab:'clients', work:false, lifeTab:'', lifeView:'', color:'var(--gold)', modules:{agenda:true,clients:true,growth:true,commissions:true,catalog:true,reservoir:true,tax:false} },
-  { key:'freelancer', label:'مستقل', hint:'عملاء ومشاريع وعروض أسعار وتحصيل', tab:'clients', work:true, lifeTab:'', lifeView:'', color:'var(--gold)', modules:{agenda:true,clients:true,growth:true,commissions:true,catalog:true,reservoir:true,tax:true} },
-  { key:'shopping', label:'طلبات', hint:'طلبات البيت وذاكرة الأسعار والفواتير', tab:'life', work:false, lifeTab:'الطلبات', lifeView:'home', color:'var(--ok)', modules:{agenda:false,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false} },
-  { key:'all', label:'كل حاجة', hint:'كل الأقسام ظاهرة (شغل وبيت وحياة)', tab:'today', work:true, lifeTab:'حياتي', lifeView:'home', color:'var(--text)', modules:{agenda:true,clients:true,growth:true,commissions:true,catalog:true,reservoir:true,tax:true} }
+  { key:'home', icon:'🏠', label:'البيت', hint:'طلبات وتصليحات ومصاريف البيت', tab:'today', work:false, lifeTab:'البيت', lifeView:'home', color:'#4ade80', modules:{agenda:true,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false}, ptabs:[{k:'today',l:'النهاردة'},{k:'shop',l:'مشتريات'},{k:'faults',l:'أعطال'},{k:'money',l:'فلوس',go:'money'}], dock:[{k:'today',i:'◉',l:'النهاردة',sub:'today'},{k:'shop',i:'🛒',l:'مشترياتي',sub:'shop'},{k:'faults',i:'🔧',l:'الأعطال',sub:'faults'},{k:'money',i:'💵',l:'فلوسي',go:'money'}] },
+  { key:'needs', icon:'🛍', label:'الطلبات', hint:'حاجات عايز تشتريها بالأولوية', tab:'today', work:false, lifeTab:'الطلبات', lifeView:'home', color:'#4ade80', modules:{agenda:false,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false}, ptabs:[{k:'all',l:'الكل'},{k:'urgent',l:'مستعجل'},{k:'soon',l:'قريب'},{k:'later',l:'بعيد'}], dock:[{k:'all',i:'◉',l:'الطلبات',sub:'all'},{k:'urgent',i:'⚡',l:'مستعجل',sub:'urgent'},{k:'jars',i:'🏺',l:'حصالات',go:'money'},{k:'home',i:'🏠',l:'البيت',mode:'home'}] },
+  { key:'personal', icon:'🌱', label:'الشخصي', hint:'قراءة ومياه ودوا ومذكرات', tab:'today', work:false, lifeTab:'', lifeView:'', color:'#4ade80', modules:{agenda:true,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false}, ptabs:[{k:'today',l:'النهاردة'},{k:'habits',l:'عاداتي',go:'growth'},{k:'reading',l:'قراءاتي'},{k:'notes',l:'مذكراتي'}], dock:[{k:'today',i:'◉',l:'النهاردة',sub:'today'},{k:'reading',i:'📖',l:'قراءاتي',sub:'reading'},{k:'habits',i:'🔁',l:'عاداتي',go:'growth'},{k:'notes',i:'✍️',l:'مذكراتي',sub:'notes'}] },
+  { key:'out', icon:'🚗', label:'الخروجات', hint:'خروجة وميزانية وتجهيز', tab:'today', work:false, lifeTab:'الخروجات', lifeView:'outings', color:'#4ade80', modules:{agenda:true,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false}, ptabs:[{k:'month',l:'الشهر'},{k:'list',l:'الخروجات'},{k:'prep',l:'التجهيز'}], dock:[{k:'month',i:'◉',l:'النهاردة',sub:'month'},{k:'list',i:'🚗',l:'الخروجات',sub:'list'},{k:'money',i:'💵',l:'مصروفي',go:'money'},{k:'prep',i:'🎒',l:'التجهيز',sub:'prep'}] },
+  { key:'work', icon:'💼', label:'الشغل والبيع', hint:'بضاعة وعملاء وطلبات وربح', tab:'today', work:true, lifeTab:'', lifeView:'', color:'#4ade80', modules:{agenda:true,clients:true,growth:true,commissions:true,catalog:true,reservoir:true,tax:true}, ptabs:[{k:'hub',l:'النهاردة'},{k:'orders',l:'الطلبات',go:'work'},{k:'clients',l:'العملاء',go:'clients'},{k:'money',l:'فلوس',go:'money'}], dock:[{k:'hub',i:'◉',l:'النهاردة',sub:'hub'},{k:'orders',i:'📦',l:'الطلبات',go:'work'},{k:'clients',i:'👥',l:'العملاء',go:'clients'},{k:'money',i:'💵',l:'الفلوس',go:'money'}] },
+  { key:'employee', icon:'👔', label:'الموظف', hint:'ساعات شغل ومهام ومرتب', tab:'today', work:false, lifeTab:'', lifeView:'', color:'#4ade80', modules:{agenda:true,clients:false,growth:true,commissions:false,catalog:false,reservoir:true,tax:false}, ptabs:[{k:'today',l:'النهاردة'},{k:'hours',l:'الساعات'},{k:'tasks',l:'المهام',go:'tasks'},{k:'money',l:'المرتب',go:'money'}], dock:[{k:'today',i:'◉',l:'النهاردة',sub:'today'},{k:'hours',i:'⏱',l:'الساعات',sub:'hours'},{k:'tasks',i:'✓',l:'المهام',go:'tasks'},{k:'money',i:'💵',l:'المرتب',go:'money'}] },
+  { key:'study', icon:'📚', label:'الطالب', hint:'دروس وواجب ومتأخر وتركيز', tab:'today', work:false, lifeTab:'', lifeView:'', color:'#4ade80', modules:{agenda:true,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false}, ptabs:[{k:'lessons',l:'دروسي'},{k:'hw',l:'الواجب'},{k:'late',l:'متأخر'}], dock:[{k:'lessons',i:'◉',l:'النهاردة',sub:'lessons'},{k:'hw',i:'✍️',l:'الواجب',sub:'hw'},{k:'late',i:'⚠️',l:'متأخر',sub:'late'},{k:'goals',i:'🎯',l:'أهدافي',go:'growth'}] },
+  { key:'teach', icon:'🧑‍🏫', label:'المعلم', hint:'تحضير وتصحيح ومتابعة طلاب', tab:'today', work:false, lifeTab:'', lifeView:'', color:'#4ade80', modules:{agenda:true,clients:true,growth:true,commissions:true,catalog:true,reservoir:true,tax:false}, ptabs:[{k:'today',l:'النهاردة'},{k:'prep',l:'التحضير'},{k:'subs',l:'الاشتراكات',go:'money'}], dock:[{k:'today',i:'◉',l:'النهاردة',sub:'today'},{k:'prep',i:'📝',l:'تحضير',sub:'prep'},{k:'clients',i:'👥',l:'الطلاب',go:'clients'},{k:'money',i:'💵',l:'اشتراكات',go:'money'}] },
+  { key:'kids', icon:'🧸', label:'ركن الأطفال', hint:'ألعاب ومصروف وحصالة لبس رمضان', tab:'today', work:false, lifeTab:'ركن الطفل', lifeView:'child', color:'#4ade80', modules:{agenda:false,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false}, ptabs:[{k:'today',l:'يومي'},{k:'games',l:'ألعابي'},{k:'jar',l:'حصالتي'}], dock:[{k:'today',i:'◉',l:'يومي',sub:'today'},{k:'games',i:'🎮',l:'ألعابي',sub:'games'},{k:'jar',i:'🏺',l:'حصالتي',sub:'jar'},{k:'settings',i:'⚙️',l:'إعدادات',go:'backup'}] },
+  { key:'occ', icon:'🎉', label:'المناسبات', hint:'رمضان وعيد ومعرض الكتاب ومناسبات', tab:'today', work:false, lifeTab:'المناسبات', lifeView:'home', color:'#4ade80', modules:{agenda:true,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false}, ptabs:[{k:'upcoming',l:'قربت'},{k:'fair',l:'معرض الكتاب'},{k:'prep',l:'التجهيز'},{k:'budget',l:'الميزانية'}], dock:[{k:'upcoming',i:'◉',l:'النهاردة',sub:'upcoming'},{k:'fair',i:'📚',l:'المعرض',sub:'fair'},{k:'prep',i:'🎁',l:'التجهيز',sub:'prep'},{k:'money',i:'💵',l:'الميزانية',go:'money'}] }
 ];
-/* v2.37 شيم: مفاتيح مودات 2.22–2.36 وألوانها بتتقبل وبتتحفظ زي ما هي
-   من غير إعادة كتابة، حتى لو واجهة 2.21 ما عندهاش شاشة ليها لسه.
-   العرض بيقع على أقرب بديل (home/green) والحفظ بيرجع القيمة الأصلية. */
 const COLOR_THEMES = ['copper', 'green', 'blue', 'violet'];
-const LIFE_MODE_KEYS_236 = ['needs', 'personal', 'out', 'work', 'study', 'teach', 'kids', 'occ'];
-const LIFE_MODE_KEYS_ALL = [...new Set([...LIFE_MODES.map(m => m.key), ...LIFE_MODE_KEYS_236])];
-const cleanLifeMode = v => LIFE_MODE_KEYS_ALL.includes(v) ? v : 'home';
-const modeModulesFor = key => {
+const LIFE_MODE_KEYS_ALL = [...new Set([...LIFE_MODES.map(m => m.key), ...Object.keys(LIFE_MODE_ALIASES)])];
+const cleanLifeMode = v => {
+  const s = String(v || '').trim();
+  const mapped = LIFE_MODE_ALIASES[s] || s;
+  return LIFE_MODES.some(m => m.key === mapped) ? mapped : 'home';
+};const modeModulesFor = key => {
   const m = LIFE_MODES.find(x => x.key === cleanLifeMode(key)) || LIFE_MODES[0];
   return cleanModules(m.modules);
 };
 const modePlaceholder = (mode, kind) => {
   const m = cleanLifeMode(mode);
   if (kind === 'dump') {
-    if (m === 'home' || m === 'shopping') return 'اكتب اللي في بالك: فينو، تصليح، لبس…';
-    if (m === 'child') return 'اكتب ألعابك أو حاجات نفسك فيها…';
-    if (m === 'outings') return 'اكتب أماكن أو حاجات تاخدها معاك…';
+    if (m === 'home' || m === 'needs') return 'اكتب اللي في بالك: فينو، تصليح، لبس…';
+    if (m === 'kids') return 'اكتب ألعابك أو حاجات نفسك فيها…';
+    if (m === 'out') return 'اكتب أماكن أو حاجات تاخدها معاك…';
+    if (m === 'study') return 'اكتب درس أو واجب أو امتحان…';
+    if (m === 'occ') return 'اكتب مناسبة أو هدية أو تحضير…';
     return 'اكتب كل اللي في بالك بسرعة…';
   }
-  if (m === 'home' || m === 'shopping') return 'صرفت 200 خضار…';
-  if (m === 'child') return 'حوشت 20 أو لعبة…';
-  if (m === 'outings') return 'خروجة أو 150 كافيه…';
-  if (m === 'student') return 'أذاكر أو 30 مواصلات…';
+  if (m === 'home' || m === 'needs') return 'صرفت 200 خضار…';
+  if (m === 'kids') return 'حوشت 20 أو لعبة…';
+  if (m === 'out') return 'خروجة أو 150 كافيه…';
+  if (m === 'study') return 'أذاكر أو 30 مواصلات…';
   return 'صرفت 150 أو مهمة…';
+};
+const cleanFeel = v => {
+  const o = (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
+  return { haptic: o.haptic !== false, sound: o.sound !== false };
+};
+const cleanModeData = v => {
+  const o = (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
+  const env = (o.envelopes && typeof o.envelopes === 'object') ? o.envelopes : {};
+  const per = (o.personal && typeof o.personal === 'object') ? o.personal : {};
+  const emp = (o.employee && typeof o.employee === 'object') ? o.employee : {};
+  const num0 = x => { const n = Number(x); return (isFinite(n) && n >= 0 && n <= 10000000) ? Math.round(n * 100) / 100 : 0; };
+  const s = (x, max) => String(x || '').trim().slice(0, max || 160);
+  const arr = (a, fn, max) => Array.isArray(a) ? a.slice(-(max || 200)).map(fn).filter(Boolean) : [];
+  return {
+    lastModePromptDate: isRealISODate(o.lastModePromptDate) ? o.lastModePromptDate : '',
+    feel: cleanFeel(o.feel),
+    envelopes: {
+      food: num0(env.food || 0) || 1500,
+      med: num0(env.med || 0) || 1000,
+      other: num0(env.other || 0) || 1000,
+      emergency: num0(env.emergency || 0) || 500
+    },
+    outingMonthlyBudget: num0(o.outingMonthlyBudget || 0) || 1200,
+    personal: {
+      steps: Math.min(200000, Math.max(0, Math.round(Number(per.steps) || 0))),
+      stepsDate: isRealISODate(per.stepsDate) ? per.stepsDate : '',
+      meals: arr(per.meals, x => (x && s(x.text, 140)) ? { id: s(x.id, 60) || s(x.text, 40), kind: s(x.kind, 30) || 'وجبة', text: s(x.text, 140), date: isRealISODate(x.date) ? x.date : '' } : null, 120),
+      books: arr(per.books, x => (x && s(x.title, 140)) ? { id: s(x.id, 60) || s(x.title, 40), title: s(x.title, 140), pct: Math.min(100, Math.max(0, Math.round(Number(x.pct) || 0))), rating: Math.min(5, Math.max(0, Math.round(Number(x.rating) || 0))), note: s(x.note, 200), done: x.done === true, focusMin: Math.max(0, Math.round(Number(x.focusMin) || 0)) } : null, 100),
+      series: arr(per.series, x => (x && s(x.title, 140)) ? { id: s(x.id, 60) || s(x.title, 40), title: s(x.title, 140), episode: s(x.episode, 40), rating: Math.min(5, Math.max(0, Math.round(Number(x.rating) || 0))), done: x.done === true } : null, 100)
+    },
+    occasions: arr(o.occasions, x => (x && s(x.title, 140)) ? {
+      id: s(x.id, 60) || s(x.title, 40),
+      title: s(x.title, 140),
+      kind: s(x.kind, 40) || 'مناسبة',
+      icon: s(x.icon, 16) || '🎉',
+      place: s(x.place, 120),
+      fromDate: isRealISODate(x.fromDate) ? x.fromDate : '',
+      toDate: isRealISODate(x.toDate) ? x.toDate : '',
+      budget: num0(x.budget),
+      transportSpent: num0(x.transportSpent),
+      reminder: x.reminder !== false,
+      jarName: s(x.jarName, 100),
+      prep: arr(x.prep, p => (p && s(p.item, 120)) ? { id: s(p.id, 60) || s(p.item, 40), item: s(p.item, 120), done: p.done === true } : null, 80),
+      gifts: arr(x.gifts, g => (g && s(g.title, 120)) ? { id: s(g.id, 60) || s(g.title, 40), person: s(g.person, 80), title: s(g.title, 120), budget: num0(g.budget), done: g.done === true } : null, 60)
+    } : null, 60),
+    studyLessons: arr(o.studyLessons, x => (x && s(x.subject, 120)) ? {
+      id: s(x.id, 60) || s(x.subject, 40),
+      subject: s(x.subject, 120),
+      source: x.source === 'درس خصوصي' ? 'درس خصوصي' : 'مدرسة',
+      teacher: s(x.teacher, 80),
+      required: s(x.required, 180),
+      dueDate: isRealISODate(x.dueDate) ? x.dueDate : '',
+      done: x.done === true,
+      focusMin: Math.max(0, Math.round(Number(x.focusMin) || 0))
+    } : null, 200),
+    teachLessons: arr(o.teachLessons, x => (x && s(x.title, 140)) ? {
+      id: s(x.id, 60) || s(x.title, 40),
+      title: s(x.title, 140),
+      student: s(x.student, 100),
+      date: isRealISODate(x.date) ? x.date : '',
+      prepped: x.prepped === true,
+      correctionsLeft: Math.max(0, Math.round(Number(x.correctionsLeft) || 0)),
+      note: s(x.note, 200),
+      done: x.done === true
+    } : null, 200),
+    employee: {
+      paydayDay: Math.min(31, Math.max(1, Math.round(Number(emp.paydayDay) || 28))),
+      hoursLog: arr(emp.hoursLog, x => (x && isRealISODate(x.date)) ? {
+        id: s(x.id, 60) || x.date,
+        date: x.date,
+        hours: Math.min(24, Math.max(0, num0(x.hours))),
+        note: s(x.note, 160)
+      } : null, 200)
+    }
+  };
+};
+const groupShoppingByShop = items => {
+  const map = new Map();
+  for (const it of (Array.isArray(items) ? items : [])) {
+    if (!it || it.occasionId) continue;
+    const shop = String(it.shop || '').trim() || 'عام';
+    if (!map.has(shop)) map.set(shop, []);
+    map.get(shop).push(it);
+  }
+  return Array.from(map.entries()).map(([shop, list]) => ({
+    shop,
+    items: list,
+    openCount: list.filter(x => !x.done).length,
+    summary: list.map(x => x.name + (x.qty ? ' ' + x.qty : '')).join(' · ')
+  }));
+};
+const NEED_PRIORITY_ORDER = { 'مستعجل': 0, 'قريب': 1, 'بعيد': 2 };
+const sortNeedsByPriority = items => (Array.isArray(items) ? items : [])
+  .filter(it => it && !it.occasionId)
+  .slice()
+  .sort((a, b) => {
+    if (Boolean(a.done) !== Boolean(b.done)) return a.done ? 1 : -1;
+    const pa = NEED_PRIORITY_ORDER[a.priority] ?? 1;
+    const pb = NEED_PRIORITY_ORDER[b.priority] ?? 1;
+    return pa - pb;
+  });
+const medsDueToday = (meds, today) => {
+  const t = isRealISODate(today) ? today : '';
+  return (Array.isArray(meds) ? meds : []).filter(m => {
+    if (!m || m.deletedAt) return false;
+    const every = Math.max(1, Math.round(Number(m.everyDays) || 1));
+    if (every <= 1 || !m.lastTakenDate || !t) return true;
+    const diff = Math.round((Date.parse(t) - Date.parse(m.lastTakenDate)) / 86400000);
+    return diff >= every || m.lastTakenDate === t;
+  });
+};
+const outingsMonthSummary = (outings, entries, month, budget, otherEnvelopeLeft) => {
+  const ym = String(month || '').slice(0, 7);
+  const list = (Array.isArray(outings) ? outings : []).filter(o => o && (!o.date || o.date.slice(0, 7) === ym));
+  const outFromEntries = (Array.isArray(entries) ? entries : [])
+    .filter(e => e && !e.deletedAt && e.kind === 'expense' && e.status === 'paid' && String(e.date || '').slice(0, 7) === ym && (e.mode === 'out' || /خروج|كافيه|سينما|فسح/.test(String(e.category || '') + ' ' + String(e.note || ''))))
+    .reduce((s, e) => s + (Number(e.amountMinor) || 0) / 100, 0);
+  const planned = list.reduce((s, o) => s + (Number(o.budget) || 0), 0);
+  const spent = Math.round((outFromEntries || list.filter(o => o.done).reduce((s, o) => s + (Number(o.budget) || 0), 0)) * 100) / 100;
+  const b = Math.max(0, Number(budget) || 0);
+  const left = Math.round((b - spent) * 100) / 100;
+  const count = list.length;
+  const avg = count ? Math.round(spent / count) : 0;
+  const pct = b > 0 ? Math.min(100, Math.round((spent / b) * 100)) : 0;
+  const futurePlanned = list.filter(o => !o.done).reduce((s, o) => s + (Number(o.budget) || 0), 0);
+  const touchesOtherEnvelope = b > 0 && (spent + futurePlanned) > b;
+  const otherRem = Math.max(0, Number(otherEnvelopeLeft) || 0) - Math.max(0, (spent + futurePlanned) - b);
+  return { budget: b, spent, left, count, avg, pct, planned, futurePlanned, touchesOtherEnvelope, otherEnvelopeAfter: Math.round(otherRem * 100) / 100 };
+};
+const occasionDaysLeft = (fromDate, today) => {
+  if (!isRealISODate(fromDate) || !isRealISODate(today)) return null;
+  return Math.round((Date.parse(fromDate) - Date.parse(today)) / 86400000);
+};
+const bookFairSummary = (items, entries, occasion) => {
+  if (!occasion) return { books: [], booksTotal: 0, transport: 0, spent: 0, budget: 0, left: 0, pct: 0 };
+  const books = (Array.isArray(items) ? items : []).filter(it => it && it.occasionId === occasion.id);
+  const booksTotal = Math.round(books.reduce((s, it) => s + (Number(it.price) || 0), 0) * 100) / 100;
+  const transportFromEntries = (Array.isArray(entries) ? entries : [])
+    .filter(e => e && !e.deletedAt && e.kind === 'expense' && e.status === 'paid' && e.occasionId === occasion.id)
+    .reduce((s, e) => s + (Number(e.amountMinor) || 0) / 100, 0);
+  const transport = Math.round(((transportFromEntries || Number(occasion.transportSpent) || 0)) * 100) / 100;
+  const budget = Math.max(0, Number(occasion.budget) || 0);
+  const spent = Math.round((booksTotal + transport) * 100) / 100;
+  const left = Math.round((budget - spent) * 100) / 100;
+  const pct = budget > 0 ? Math.min(100, Math.round((spent / budget) * 100)) : 0;
+  return { books, booksTotal, transport, spent, budget, left, pct };
+};
+const overdueStudyLessons = (lessons, today) => {
+  const t = isRealISODate(today) ? today : '';
+  return (Array.isArray(lessons) ? lessons : []).filter(l => l && !l.done && l.dueDate && t && l.dueDate < t);
 };
 const WATER_STEP_ML = 250;
 const WATER_GOAL_ML = 2000;
@@ -11673,8 +12584,7 @@ const cleanLifeSpace=v=>{
   };
 };
 /* v2.13–v2.19: طلبات وأسعار وخطة سنة وعافية وعجلة حياة — محلي في prefs، بلا جداول جديدة */
-const cleanShoppingItems=v=>{const out=[];const budget={left:UNKNOWN_MAX_TOTAL};if(!Array.isArray(v))return out;for(const x of v.slice(-300)){if(!x||typeof x!=='object')continue;const name=String(x.name||'').trim().slice(0,120);if(!name)continue;const pr=Number(x.price);const pri=['مستعجل','قريب','بعيد'].includes(x.priority)?x.priority:'قريب';out.push(mergeUnknownFields({id:String(x.id||name).slice(0,80),name,qty:String(x.qty||'').trim().slice(0,40),shop:String(x.shop||'').trim().slice(0,60),price:(isFinite(pr)&&pr>=0&&pr<=1000000)?Math.round(pr*100)/100:0,priority:pri,photo:typeof x.photo==='string'&&x.photo.startsWith('data:image/')&&x.photo.length<=250000?x.photo:'',occasionId:String(x.occasionId||'').trim().slice(0,60),cat:String(x.cat||'').trim().slice(0,40),corner:String(x.corner||'').trim().slice(0,80),done:x.done===true,createdAt:optTimestamp(x.createdAt)?x.createdAt:''},x,budget));}return out;};
-const cleanPriceMemory=v=>{const out=[];if(!Array.isArray(v))return out;for(const x of v.slice(-1000)){if(!x||typeof x!=='object')continue;const product=String(x.product||'').trim().slice(0,120),place=String(x.place||'').trim().slice(0,120),price=Number(x.price);if(!product||!place||!isFinite(price)||price<=0||price>1000000)continue;out.push({id:String(x.id||product+place).slice(0,100),product,place,price:Math.round(price*100)/100,date:isRealISODate(x.date)?x.date:''});}return out;};
+const cleanShoppingItems=v=>{const out=[];const budget={left:UNKNOWN_MAX_TOTAL};if(!Array.isArray(v))return out;for(const x of v.slice(-300)){if(!x||typeof x!=='object')continue;const name=String(x.name||'').trim().slice(0,120);if(!name)continue;const pr=Number(x.price);const pri=['مستعجل','قريب','بعيد'].includes(x.priority)?x.priority:'قريب';out.push(mergeUnknownFields({id:String(x.id||name).slice(0,80),name,qty:String(x.qty||'').trim().slice(0,40),shop:String(x.shop||'').trim().slice(0,60),price:(isFinite(pr)&&pr>=0&&pr<=1000000)?Math.round(pr*100)/100:0,priority:pri,photo:typeof x.photo==='string'&&x.photo.startsWith('data:image/')&&x.photo.length<=250000?x.photo:'',occasionId:String(x.occasionId||'').trim().slice(0,60),cat:String(x.cat||'').trim().slice(0,40),corner:String(x.corner||'').trim().slice(0,80),done:x.done===true,createdAt:optTimestamp(x.createdAt)?x.createdAt:''},x,budget));}return out;};const cleanPriceMemory=v=>{const out=[];if(!Array.isArray(v))return out;for(const x of v.slice(-1000)){if(!x||typeof x!=='object')continue;const product=String(x.product||'').trim().slice(0,120),place=String(x.place||'').trim().slice(0,120),price=Number(x.price);if(!product||!place||!isFinite(price)||price<=0||price>1000000)continue;out.push({id:String(x.id||product+place).slice(0,100),product,place,price:Math.round(price*100)/100,date:isRealISODate(x.date)?x.date:''});}return out;};
 const SUPP_KEYS = DEFAULT_SUPPLEMENTS.map(s=>s.key);
 const cleanWellness=v=>{const o=(v&&typeof v==='object'&&!Array.isArray(v))?v:{};const out={};for(const k of Object.keys(o).slice(-90)){if(!/^\d{4}-\d{2}-\d{2}$/.test(k))continue;const d=o[k]||{};const supps=Array.isArray(d.supps)?[...new Set(d.supps.filter(s=>SUPP_KEYS.includes(s)))].slice(0,8):[];out[k]={water:Math.min(20,Math.max(0,Number(d.water)||0)),move:Math.min(600,Math.max(0,Number(d.move)||0)),sleep:Math.min(24,Math.max(0,Number(d.sleep)||0)),supps,supplements:d.supplements===true||supps.length>0,mood:['هادي','تمام','تعبان','مضغوط'].includes(d.mood)?d.mood:''};}return out;};
 const cleanHHMM=v=>{const s=String(v||'').trim();return /^\d{2}:\d{2}$/.test(s)?s:'';};
@@ -11838,87 +12748,6 @@ const pricingCalc=x=>{
 const walletUsage=(biz,wallet,today)=>{const b=cleanBusiness(biz);const month=String(today||todayISO()).slice(0,7);const tx=b.walletTx.filter(x=>x.wallet===wallet);return{day:tx.filter(x=>x.date===today).reduce((a,x)=>a+x.amount,0),month:tx.filter(x=>String(x.date).startsWith(month)).reduce((a,x)=>a+x.amount,0),fees:tx.reduce((a,x)=>a+x.fee,0)};};
 const splitCapital=(amount,pcts)=>{const a=Math.max(0,bizNum(amount));const p=pcts||{};let c=Math.min(100,Math.max(0,bizNum(p.capital))),r=Math.min(100-c,Math.max(0,bizNum(p.reserve)));const capital=Math.round(a*c)/100,reserve=Math.round(a*r)/100;return{capital,reserve,salary:Math.round((a-capital-reserve)*100)/100};};
 
-/* v2.37 شيم: منظّفات 2.22–2.36 المعروفة منقولة زي ما هي عشان بياناتها
-   تعيش في إعادة البناء من 2.21 (إحساس/بيانات مودات/قياسات/مساحات). */
-const cleanFeel = v => {
-  const o = (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
-  return { haptic: o.haptic !== false, sound: o.sound !== false };
-};
-const cleanModeData = v => {
-  const o = (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
-  const env = (o.envelopes && typeof o.envelopes === 'object') ? o.envelopes : {};
-  const per = (o.personal && typeof o.personal === 'object') ? o.personal : {};
-  const emp = (o.employee && typeof o.employee === 'object') ? o.employee : {};
-  const num0 = x => { const n = Number(x); return (isFinite(n) && n >= 0 && n <= 10000000) ? Math.round(n * 100) / 100 : 0; };
-  const s = (x, max) => String(x || '').trim().slice(0, max || 160);
-  const arr = (a, fn, max) => Array.isArray(a) ? a.slice(-(max || 200)).map(fn).filter(Boolean) : [];
-  return {
-    lastModePromptDate: isRealISODate(o.lastModePromptDate) ? o.lastModePromptDate : '',
-    feel: cleanFeel(o.feel),
-    envelopes: {
-      food: num0(env.food || 0) || 1500,
-      med: num0(env.med || 0) || 1000,
-      other: num0(env.other || 0) || 1000,
-      emergency: num0(env.emergency || 0) || 500
-    },
-    outingMonthlyBudget: num0(o.outingMonthlyBudget || 0) || 1200,
-    personal: {
-      steps: Math.min(200000, Math.max(0, Math.round(Number(per.steps) || 0))),
-      stepsDate: isRealISODate(per.stepsDate) ? per.stepsDate : '',
-      meals: arr(per.meals, x => (x && s(x.text, 140)) ? { id: s(x.id, 60) || s(x.text, 40), kind: s(x.kind, 30) || 'وجبة', text: s(x.text, 140), date: isRealISODate(x.date) ? x.date : '' } : null, 120),
-      books: arr(per.books, x => (x && s(x.title, 140)) ? { id: s(x.id, 60) || s(x.title, 40), title: s(x.title, 140), pct: Math.min(100, Math.max(0, Math.round(Number(x.pct) || 0))), rating: Math.min(5, Math.max(0, Math.round(Number(x.rating) || 0))), note: s(x.note, 200), done: x.done === true, focusMin: Math.max(0, Math.round(Number(x.focusMin) || 0)) } : null, 100),
-      series: arr(per.series, x => (x && s(x.title, 140)) ? { id: s(x.id, 60) || s(x.title, 40), title: s(x.title, 140), episode: s(x.episode, 40), rating: Math.min(5, Math.max(0, Math.round(Number(x.rating) || 0))), done: x.done === true } : null, 100)
-    },
-    occasions: arr(o.occasions, x => (x && s(x.title, 140)) ? {
-      id: s(x.id, 60) || s(x.title, 40),
-      title: s(x.title, 140),
-      kind: s(x.kind, 40) || 'مناسبة',
-      icon: s(x.icon, 16) || '🎉',
-      place: s(x.place, 120),
-      fromDate: isRealISODate(x.fromDate) ? x.fromDate : '',
-      toDate: isRealISODate(x.toDate) ? x.toDate : '',
-      budget: num0(x.budget),
-      transportSpent: num0(x.transportSpent),
-      reminder: x.reminder !== false,
-      jarName: s(x.jarName, 100),
-      prep: arr(x.prep, p => (p && s(p.item, 120)) ? { id: s(p.id, 60) || s(p.item, 40), item: s(p.item, 120), done: p.done === true } : null, 80),
-      gifts: arr(x.gifts, g => (g && s(g.title, 120)) ? { id: s(g.id, 60) || s(g.title, 40), person: s(g.person, 80), title: s(g.title, 120), budget: num0(g.budget), done: g.done === true } : null, 60)
-    } : null, 60),
-    studyLessons: arr(o.studyLessons, x => (x && s(x.subject, 120)) ? {
-      id: s(x.id, 60) || s(x.subject, 40),
-      subject: s(x.subject, 120),
-      source: x.source === 'درس خصوصي' ? 'درس خصوصي' : 'مدرسة',
-      teacher: s(x.teacher, 80),
-      required: s(x.required, 180),
-      dueDate: isRealISODate(x.dueDate) ? x.dueDate : '',
-      done: x.done === true,
-      focusMin: Math.max(0, Math.round(Number(x.focusMin) || 0))
-    } : null, 200),
-    teachLessons: arr(o.teachLessons, x => (x && s(x.title, 140)) ? {
-      id: s(x.id, 60) || s(x.title, 40),
-      title: s(x.title, 140),
-      student: s(x.student, 100),
-      date: isRealISODate(x.date) ? x.date : '',
-      prepped: x.prepped === true,
-      correctionsLeft: Math.max(0, Math.round(Number(x.correctionsLeft) || 0)),
-      note: s(x.note, 200),
-      done: x.done === true
-    } : null, 200),
-    employee: {
-      paydayDay: Math.min(31, Math.max(1, Math.round(Number(emp.paydayDay) || 28))),
-      hoursLog: arr(emp.hoursLog, x => (x && isRealISODate(x.date)) ? {
-        id: s(x.id, 60) || x.date,
-        date: x.date,
-        hours: Math.min(24, Math.max(0, num0(x.hours))),
-        note: s(x.note, 160)
-      } : null, 200)
-    }
-  };
-};
-
-/* تنقية صفوف الإعدادات: المعروف بيتنقى بمنظّفاته، والمجهول بيتحفظ
-   محروسًا (mergeUnknownPrefs) بدل ما يتمسح صامتًا مع أول حفظ.
-   نسبة الزكاة بتتطبيع لرقم، وصف قفل PIN ما بيعديش أبدًا. */
 const PREFS_KEYS = ['zakatRate', 'lastBackupAt', 'weekReviewAt', 'digits', 'theme', 'colorTheme', 'lifeMode', 'uiFont',
   'dayStartedAt', 'lastZakatAt', 'zakatCoveredUntil', 'notify', 'notified',
   'goldGrams', 'goldPricePerGramMinor', 'hawlStartDate', 'goldKarat', 'starterDone',
@@ -11993,8 +12822,7 @@ const cleanSpacePrefs = v => {
   const o = (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
   return { pinned: pick(o.pinned), hidden: pick(o.hidden),
     showPulse: o.showPulse !== false, showSpacesHome: o.showSpacesHome !== false };
-};
-const cleanSettingsRows = rows => {
+};const cleanSettingsRows = rows => {
   const out = [];
   let unknownRows = 0;
   for (const r of (rows || [])) {
@@ -12088,8 +12916,7 @@ const cleanSettingsRows = rows => {
       v.spacePrefs = cleanSpacePrefs(v.spacePrefs);
       v.colorTheme = COLOR_THEMES.includes(v.colorTheme) ? v.colorTheme : 'green';
       v.lifeMode = cleanLifeMode(v.lifeMode);
-      mergeUnknownPrefs(v, r.value);
-      out.push({ key: 'prefs', value: v });
+      mergeUnknownPrefs(v, r.value);      out.push({ key: 'prefs', value: v });
     } else if (r.key === 'profile' && r.value && typeof r.value === 'object' &&
                typeof r.value.name === 'string') {
       out.push({ key: 'profile', value: mergeUnknownFields(
@@ -12718,7 +13545,7 @@ function appData() {
     personStatement: null, csvImport: null,
     statementClientId: '', invoiceProjectId: '',
     quickClientChoice: 'create',
-    settings: { zakatRate: 2.5, lastBackupAt: '', weekReviewAt: '', digits: 'latin', theme: 'auto', colorTheme: 'green', lifeMode: 'home', uiFont: 15, dayStartedAt: '', lastZakatAt: '', zakatCoveredUntil: '', notify: false, notified: {}, goldGrams: 0, goldPricePerGramMinor: 0, hawlStartDate: '', goldKarat: 24, starterDone: false, jars: [], catStyles: {}, focusSessions: [], focusState: null, currencyLabel: 'ج.م', checklistDismissed: false, updateLastCheckAt: '', updateSnoozeUntil: '', backupRemindSnoozeUntil: '', lastOpenAt: '', returnPending: null, hideOverdueUntil: '', smsRules: {}, dayClose: {}, reservoir: cleanReservoir(null), recon: {},
+    settings: { zakatRate: 2.5, lastBackupAt: '', weekReviewAt: '', digits: 'latin', theme: 'dark', colorTheme: 'green', lifeMode: 'home', uiFont: 15, dayStartedAt: '', lastZakatAt: '', zakatCoveredUntil: '', notify: false, notified: {}, goldGrams: 0, goldPricePerGramMinor: 0, hawlStartDate: '', goldKarat: 24, starterDone: false, jars: [], catStyles: {}, focusSessions: [], focusState: null, currencyLabel: 'ج.م', checklistDismissed: false, updateLastCheckAt: '', updateSnoozeUntil: '', backupRemindSnoozeUntil: '', lastOpenAt: '', returnPending: null, hideOverdueUntil: '', smsRules: {}, dayClose: {}, reservoir: cleanReservoir(null), recon: {},
       zakatMethod: 'pure24', goldPriceSource: '', goldPriceDate: '',
       goldPieces: [], memoryEnabled: false, nuqut: [], documents: [],
       meds: [], coupons: [], taxRateEstimate: 0, reviewDraft: null,
@@ -12727,8 +13554,21 @@ function appData() {
       modules: modeModulesFor('home'), commissions: [], catalog: [],
       auditLog: [], shoppingItems: [], priceMemory: [], yearPlan: cleanYearPlan(null), business: cleanBusiness(null), wellness: {}, lifeWheel: cleanLifeWheel(null), lifeSpace: cleanLifeSpace(null),
       modeData: cleanModeData(null), healthMeasures: [], spaces20: cleanSpaces20(null), spacePrefs: cleanSpacePrefs(null) },
-    modePickerOpen: false, lifeSub: 'home',
-    repairDraft: { title: '', area: '', urgent: false },
+    modePickerOpen: false,
+    modePickerOpen: false, dailyModePromptOpen: false, lifeSub: 'home', modeSubTab: 'today', modeEnterKey: 0,
+    voiceSheetOpen: false, voiceSheetText: '',
+    sosSheetOpen: false, sosKind: 'دوا', sosAmount: '',
+    buyPromptItem: null, buyPriceDraft: '', buyShopDraft: '',
+    personalStepsDraft: '', personalMealDraft: '', personalMealKind: 'فطار',
+    personalBookDraft: '', personalSeriesDraft: '', personalSeriesEpDraft: '', personalNoteDraft: '',
+    needDraft: { name: '', shop: '', price: '', priority: 'مستعجل', photo: '' },
+    occDraft: { title: '', kind: 'مناسبة', place: '', fromDate: '', toDate: '', budget: '', jarName: '' },
+    occFairItemDraft: { name: '', corner: '', price: '' },
+    studyDraft: { subject: '', source: 'مدرسة', teacher: '', required: '', dueDate: '' },
+    teachDraft: { title: '', student: '', date: '', correctionsLeft: '0' },
+    empHoursDraft: { hours: '', note: '' },
+    wkSlideLeft: 0, wkSlideWidth: 0, wkDragging: false,
+    dockShowModeBtn: DOCK_SHOW_MODE_BTN,    repairDraft: { title: '', area: '', urgent: false },
     familyNeedDraft: { person: '', item: '' },
     clothesDraft: { person: '', item: '', size: '' },
     outingDraft: { place: '', kind: 'خروجة', date: '', withWhom: '', budget: '' },
@@ -12833,6 +13673,7 @@ function appData() {
         await this.generateCommitments({ silent: true });   /* الشهر الحالي + الفائت بسقف ١٢ شهر */
         await this.refreshRescueState();
         this.syncDrafts();
+        this.bindFeelEngine();
         this.ready = true;
         this.tick();
         this.startFocusTicker();
@@ -12840,6 +13681,10 @@ function appData() {
         this.bindNativeNotifications();
         if (this.settings.notify) this.scheduleNativeNotifications();
         await this.handleBootParams();
+        if (!this.needsName && !this.showStarter && !this.locked && this.settings.modeData.lastModePromptDate !== this.today) {
+          this.dailyModePromptOpen = true;
+        }
+        this.$nextTick(() => this.syncWkSlide());
         setInterval(() => this.tick(), 30000);
         this.checkReminders();
         if (!this._notifyTimer) {
@@ -13169,13 +14014,13 @@ function appData() {
     /* ---------- المظهر والتنقل ---------- */
     themePalette() {
       const color = ['green','blue','violet'].includes(this.settings.colorTheme) ? this.settings.colorTheme : 'green';
-      const pref = ['auto', 'auto-time', 'light', 'dark'].includes(this.settings.theme) ? this.settings.theme : 'auto';
+      const pref = ['auto', 'auto-time', 'light', 'dark'].includes(this.settings.theme) ? this.settings.theme : 'dark';
       const hour = new Date().getHours();
       const dark = pref === 'dark' || (pref === 'auto-time' && (hour < 6 || hour >= 18));
       const palettes = {
-        green: dark ? {bg:'#131a16',title:'#f3ead6',body:'#bcd69c',accent:'#a8c686'} : {bg:'#f4ecdb',title:'#1d2b38',body:'#47603a',accent:'#5c7a45'},
-        blue: dark ? {bg:'#101922',title:'#eef5fa',body:'#b9d7ea',accent:'#9fc4dc'} : {bg:'#f3f6f8',title:'#1d2b38',body:'#38647f',accent:'#4f7f9b'},
-        violet: dark ? {bg:'#191423',title:'#f6f0fb',body:'#d4bfee',accent:'#c3a9dd'} : {bg:'#f7f4f8',title:'#2d2438',body:'#654c84',accent:'#7d639b'}
+        green: dark ? {bg:'#0a0c12',title:'#f2f4f8',body:'#8ef0b4',accent:'#4ade80'} : {bg:'#f4ecdb',title:'#1d2b38',body:'#47603a',accent:'#5c7a45'},
+        blue: dark ? {bg:'#0a0c12',title:'#f2f4f8',body:'#93c5fd',accent:'#60a5fa'} : {bg:'#f3f6f8',title:'#1d2b38',body:'#38647f',accent:'#4f7f9b'},
+        violet: dark ? {bg:'#0a0c12',title:'#f2f4f8',body:'#d8b4fe',accent:'#c084fc'} : {bg:'#f7f4f8',title:'#2d2438',body:'#654c84',accent:'#7d639b'}
       };
       return {color, pref, dark, ...palettes[color]};
     },
@@ -13458,8 +14303,7 @@ function appData() {
       this.settings.zakatRate = (r == null ? 2.5 : r);
       this._lastValidZakatRate = this.settings.zakatRate;
       if (!['auto', 'auto-time', 'light', 'dark'].includes(this.settings.theme)) this.settings.theme = 'auto';
-      if (!COLOR_THEMES.includes(this.settings.colorTheme)) this.settings.colorTheme = 'green';
-      const rawMode = this.settings.lifeMode;
+      if (!COLOR_THEMES.includes(this.settings.colorTheme)) this.settings.colorTheme = 'green';      const rawMode = this.settings.lifeMode;
       this.settings.lifeMode = cleanLifeMode(rawMode);
       if (!rawMode && !(this.clients && this.clients.length) && !(this.settings.business && this.settings.business.orders && this.settings.business.orders.length)) {
         this.settings.modules = modeModulesFor(this.settings.lifeMode);
@@ -13553,18 +14397,7 @@ function appData() {
       this.settings.healthMeasures = cleanHealthMeasures(this.settings.healthMeasures);
       this.settings.spaces20 = cleanSpaces20(this.settings.spaces20);
       this.settings.spacePrefs = cleanSpacePrefs(this.settings.spacePrefs);
-      mergeUnknownPrefs(this.settings, rawPrefs);
-    },
-    prefsValue() {
-      const r = parseZakatRate(this.settings.zakatRate);
-      const v = {
-        zakatRate: (r == null ? (this._lastValidZakatRate != null ? this._lastValidZakatRate : 2.5) : r),
-        lastBackupAt: this.settings.lastBackupAt,
-        weekReviewAt: this.settings.weekReviewAt,
-        digits: this.settings.digits,
-        theme: ['auto', 'auto-time', 'light', 'dark'].includes(this.settings.theme) ? this.settings.theme : 'auto',
-        colorTheme: COLOR_THEMES.includes(this.settings.colorTheme) ? this.settings.colorTheme : 'green',
-        lifeMode: cleanLifeMode(this.settings.lifeMode),
+      mergeUnknownPrefs(this.settings, rawPrefs);        lifeMode: cleanLifeMode(this.settings.lifeMode),
         uiFont: Math.min(20, Math.max(14, Math.round(Number(this.settings.uiFont) || 15))),
         dayStartedAt: this.settings.dayStartedAt || '',
         lastZakatAt: this.settings.lastZakatAt || '',
@@ -13622,8 +14455,7 @@ function appData() {
         healthMeasures: cleanHealthMeasures(this.settings.healthMeasures),
         spaces20: cleanSpaces20(this.settings.spaces20),
         spacePrefs: cleanSpacePrefs(this.settings.spacePrefs),
-        business: cleanBusiness(this.settings.business)
-      };
+        business: cleanBusiness(this.settings.business)      };
       /* المجهول المحفوظ في settings بيرجع للحفظ زي ما هو محروسًا */
       return mergeUnknownPrefs(v, this.settings);
     },
@@ -15637,16 +16469,371 @@ function appData() {
     get currentLifeMode() { return LIFE_MODES.find(m=>m.key===cleanLifeMode(this.settings.lifeMode)) || LIFE_MODES[0]; },
     modeShowsWork() { return this.currentLifeMode.work !== false; },
     async setLifeMode(key, stayOpen = false) {
-      const mode = LIFE_MODES.find(m=>m.key===key) || LIFE_MODES[0];
+      const canon = cleanLifeMode(key);
+      const mode = LIFE_MODES.find(m=>m.key===canon) || LIFE_MODES[0];
       this.settings.lifeMode = mode.key;
       this.settings.modules = cleanModules({...this.settings.modules, ...mode.modules});
+      this.settings.modeData.lastModePromptDate = this.today;
+      this.modeSubTab = (mode.ptabs && mode.ptabs[0]) ? mode.ptabs[0].k : 'today';
+      this.modeEnterKey++;
       if (mode.lifeView) this.lifeSub = mode.lifeView;
       document.documentElement.dataset.mode = mode.key;
-      if (!stayOpen) this.modePickerOpen = false;
+      if (!stayOpen) { this.modePickerOpen = false; this.dailyModePromptOpen = false; }
       await this.savePrefs();
       await this.logAudit('mode', 'بدّلت وضع دفتر إلى «' + mode.label + '»', 'ترتيب وإظهار بس — البيانات زي ما هي');
       this.go(mode.tab);
+      this.$nextTick(() => this.syncWkSlide());
       this.flash('وضع «' + mode.label + '» شغال — تقدر تبدّله في أي وقت');
+    },
+    /* ================= v2.22: إحساس اللمس + شريط الأسبوع + شيت الصوت + المودات العشرة ================= */
+    get feel() { return cleanFeel(this.settings.modeData && this.settings.modeData.feel); },
+    async toggleFeel(k) {
+      if (!this.settings.modeData) this.settings.modeData = cleanModeData(null);
+      const cur = cleanFeel(this.settings.modeData.feel);
+      cur[k] = !cur[k];
+      this.settings.modeData.feel = cur;
+      if (k === 'haptic' && cur.haptic) this.fireHaptic(10);
+      if (k === 'sound' && cur.sound) this.fireBlip();
+      await this.savePrefs();
+    },
+    fireHaptic(ms = 8) {
+      try {
+        const cap = window.Capacitor;
+        if (cap && cap.Plugins && cap.Plugins.Haptics && cap.Plugins.Haptics.impact) {
+          cap.Plugins.Haptics.impact({ style: 'LIGHT' });
+          return;
+        }
+        if (navigator.vibrate) navigator.vibrate(ms);
+      } catch (e) {}
+    },
+    fireBlip() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        this._actx = this._actx || new Ctx();
+        if (this._actx.state === 'suspended') this._actx.resume().catch(() => {});
+        const t = this._actx.currentTime, o = this._actx.createOscillator(), g = this._actx.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(1250, t);
+        o.frequency.exponentialRampToValueAtTime(620, t + 0.05);
+        g.gain.setValueAtTime(0.035, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+        o.connect(g); g.connect(this._actx.destination);
+        o.start(t); o.stop(t + 0.08);
+      } catch (e) {}
+    },
+    bindFeelEngine() {
+      if (this._feelBound) return;
+      this._feelBound = true;
+      document.addEventListener('pointerdown', e => {
+        const t = e.target && e.target.closest && e.target.closest('button,.mc,.opt,.vbar,.vact,.mic,.mline.tap,.tick,.ptabs button,.seg button,.wk>div,.frow,.modechip,.themepill');
+        if (!t) return;
+        const f = this.feel;
+        if (f.haptic) this.fireHaptic(8);
+        if (f.sound) this.fireBlip();
+      }, true);
+    },
+    syncWkSlide() {
+      const wk = document.querySelector('.modehub .wk');
+      if (!wk) return;
+      const now = wk.querySelector('.now');
+      if (now) { this.wkSlideLeft = now.offsetLeft; this.wkSlideWidth = now.offsetWidth; }
+    },
+    wkPickEl(el) {
+      const wk = document.querySelector('.modehub .wk');
+      if (!wk || !el || !el.dataset || !el.dataset.iso) return;
+      this.selectedDay = el.dataset.iso;
+      this.wkSlideLeft = el.offsetLeft;
+      this.wkSlideWidth = el.offsetWidth;
+    },
+    wkPointerDown(e) {
+      const wk = e.currentTarget;
+      this.wkDragging = true;
+      try { wk.setPointerCapture(e.pointerId); } catch (_) {}
+      const hit = document.elementFromPoint(e.clientX, e.clientY);
+      const day = hit && hit.closest ? hit.closest('.wk>div') : null;
+      if (day) this.wkPickEl(day);
+    },
+    wkPointerMove(e) {
+      if (!this.wkDragging) return;
+      const hit = document.elementFromPoint(e.clientX, e.clientY);
+      const day = hit && hit.closest ? hit.closest('.wk>div') : null;
+      if (day) this.wkPickEl(day);
+    },
+    wkPointerUp() { this.wkDragging = false; },
+    showVbarForCurrentMode() { return vbarVisibleFor(this.settings.lifeMode); },
+    get activeModeDock() {
+      const items = (this.currentLifeMode.dock || []).slice(0, this.dockShowModeBtn ? 4 : 5);
+      if (this.dockShowModeBtn) items.push({ k: 'modes', i: '▦', l: 'المودات', openModes: true });
+      return items;
+    },
+    tapDockItem(item) {
+      if (!item) return;
+      if (item.openModes) { this.modePickerOpen = true; return; }
+      if (item.mode) { this.setLifeMode(item.mode); return; }
+      if (item.go) { this.go(item.go); return; }
+      this.modeSubTab = item.sub || 'today';
+      this.go('today');
+    },
+    tapModePtab(pt) {
+      if (!pt) return;
+      if (pt.go) { this.go(pt.go); return; }
+      this.modeSubTab = pt.k;
+    },
+    get modeDateSub() {
+      try { return new Intl.DateTimeFormat('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(this.selectedDay + 'T12:00:00')); }
+      catch (e) { return this.selectedDay; }
+    },
+    get modeEventsForDay() {
+      return (this.events || []).filter(e => !e.deletedAt && e.date === this.selectedDay && (!e.mode || e.mode === this.settings.lifeMode));
+    },
+    openVoiceSheet() {
+      this.voiceSheetText = this.quickText || '';
+      this.voiceSheetOpen = true;
+    },
+    toggleVoiceInSheet() {
+      if (!this.voiceSupported) { this.flash('الميكروفون غير متاح هنا — اكتب النص بإيدك أو استخدم ميكروفون الكيبورد'); return; }
+      if (this.voiceListening && this._voiceRec) { try { this._voiceRec.stop(); } catch (e) {} return; }
+      const Ctor = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!Ctor) return;
+      let rec;
+      try { rec = new Ctor(); } catch (e) { return; }
+      this._voiceRec = rec; rec.lang = 'ar-EG'; rec.interimResults = false; rec.maxAlternatives = 1;
+      rec.onstart = () => { this.voiceListening = true; };
+      rec.onend = () => { this.voiceListening = false; this._voiceRec = null; };
+      rec.onerror = () => { this.voiceListening = false; this._voiceRec = null; this.flash('توقف الصوت — اكتبها بإيدك أو جرّب تاني'); };
+      rec.onresult = ev => {
+        let heard = '';
+        try { for (let i = ev.resultIndex || 0; i < ev.results.length; i++) if (ev.results[i].isFinal) heard += ev.results[i][0].transcript; } catch (e) {}
+        if (heard.trim()) this.voiceSheetText = mergeVoiceTranscript(this.voiceSheetText, heard);
+      };
+      try { rec.start(); } catch (e) { this.voiceListening = false; }
+    },
+    voiceSheetOrganize() {
+      const txt = String(this.voiceSheetText || '').trim();
+      if (!txt) { this.flash('اكتب أو اتكلم الأول'); return; }
+      this.quickText = txt;
+      this.voiceSheetOpen = false;
+      this.go('today');
+      this.$nextTick(() => {
+        const el = document.getElementById('quickInput');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    },
+    async voiceSheetSaveNote() {
+      const txt = String(this.voiceSheetText || '').trim();
+      if (!txt) { this.flash('اكتب أو اتكلم الأول'); return; }
+      const now = new Date().toISOString();
+      await db.inbox.put({ id: uid(), text: txt, note: 'مود: ' + this.currentLifeMode.label, triage: 'new', createdAt: now, updatedAt: now, deletedAt: null, deviceId: this.deviceId });
+      this.voiceSheetText = '';
+      this.voiceSheetOpen = false;
+      await this.reload();
+      this.flash('اتسجلت ملاحظة في ' + this.currentLifeMode.label);
+    },
+    get homeShopGroups() { return groupShoppingByShop(this.settings.shoppingItems); },
+    get homeShopStats() {
+      const items = (this.settings.shoppingItems || []).filter(x => !x.occasionId);
+      const done = items.filter(x => x.done).length;
+      return { done, total: items.length, open: items.length - done, shops: this.homeShopGroups.length, pct: items.length ? Math.round((done / items.length) * 100) : 0 };
+    },
+    homeEnvelopeSpent(envKey) {
+      const ym = this.today.slice(0, 7);
+      return Math.round((this.entries || [])
+        .filter(e => !e.deletedAt && e.kind === 'expense' && e.status === 'paid' && String(e.date || '').slice(0, 7) === ym && e.envelope === envKey)
+        .reduce((s, e) => s + (Number(e.amountMinor) || 0), 0) / 100);
+    },
+    homeEnvelopeLeft(envKey) {
+      const b = Number((this.settings.modeData.envelopes || {})[envKey]) || 0;
+      return Math.max(0, b - this.homeEnvelopeSpent(envKey));
+    },
+    get homeEnvelopesTotalLeft() {
+      return this.homeEnvelopeLeft('food') + this.homeEnvelopeLeft('med') + this.homeEnvelopeLeft('other');
+    },
+    async tapHomeShopping(it) {
+      if (!it) return;
+      if (it.done) { it.done = false; await this.savePrefs(); this.syncWidget(); return; }
+      this.buyPromptItem = it;
+      this.buyPriceDraft = it.price ? String(it.price) : '';
+      this.buyShopDraft = it.shop || '';
+    },
+    async confirmBuyPrompt(saveExpense = true) {
+      const it = this.buyPromptItem;
+      if (!it) return;
+      const price = Math.max(0, bizNum(this.buyPriceDraft));
+      const shop = String(this.buyShopDraft || '').trim().slice(0, 60);
+      it.done = true;
+      if (price > 0) it.price = price;
+      if (shop) it.shop = shop;
+      if (price > 0 && shop) {
+        this.settings.priceMemory.push({ id: uid(), product: it.name, place: shop, price, date: this.today });
+      }
+      if (saveExpense && price > 0) {
+        const now = new Date().toISOString();
+        await db.entries.put({ id: uid(), kind: 'expense', status: 'paid', amountMinor: Math.round(price * 100), date: this.today, category: 'أكل وبيت', note: it.name + (shop ? ' — ' + shop : ''), accountId: (this.accounts[0] || {}).id || '', mode: 'home', envelope: 'food', createdAt: now, updatedAt: now, deletedAt: null, deviceId: this.deviceId });
+      }
+      this.buyPromptItem = null;
+      await this.savePrefs();
+      await this.reload();
+      this.syncWidget();
+      this.flash('اتعلّم كمُشترى واتحفظ في ذاكرة الأسعار');
+    },
+    async submitSos() {
+      const amt = bizNum(this.sosAmount);
+      if (!(amt > 0)) { this.flash('اكتب مبلغ الطوارئ الأول'); return; }
+      const now = new Date().toISOString();
+      await db.entries.put({ id: uid(), kind: 'expense', status: 'paid', amountMinor: Math.round(amt * 100), date: this.today, category: 'طوارئ', note: 'مشوار طوارئ: ' + this.sosKind, accountId: (this.accounts[0] || {}).id || '', mode: 'home', envelope: 'emergency', createdAt: now, updatedAt: now, deletedAt: null, deviceId: this.deviceId });
+      this.sosSheetOpen = false; this.sosAmount = '';
+      await this.reload();
+      this.flash('اتسجل مصروف الطوارئ (' + amt + ') واتخصم من ظرف الطوارئ');
+    },
+    get sortedNeeds() { return sortNeedsByPriority(this.settings.shoppingItems); },
+    async addNeedItem() {
+      const name = String(this.needDraft.name || '').trim();
+      if (!name) return;
+      this.settings.shoppingItems.push({ id: uid(), name, qty: '', shop: String(this.needDraft.shop || '').trim(), price: Math.max(0, bizNum(this.needDraft.price)), priority: this.needDraft.priority || 'قريب', photo: this.needDraft.photo || '', occasionId: '', corner: '', done: false, createdAt: new Date().toISOString() });
+      this.needDraft = { name: '', shop: '', price: '', priority: 'مستعجل', photo: '' };
+      await this.savePrefs(); this.flash('اتضاف الطلب وبقى ظاهر في البيت كمان');
+    },
+    onNeedPhoto(ev) {
+      const f = ev.target.files && ev.target.files[0];
+      if (!f || f.size > 180000) { if (f) this.flash('الصورة كبيرة — اختار صورة أصغر من 180KB'); return; }
+      const r = new FileReader();
+      r.onload = () => { this.needDraft.photo = String(r.result || '').slice(0, 250000); };
+      r.readAsDataURL(f);
+    },
+    async saveNeedToJar(it) {
+      if (!it) return;
+      const jars = cleanJars(this.settings.jars);
+      if (jars.some(j => normAr(j.name) === normAr(it.name) && !j.deletedAt)) { this.flash('فيه حصالة بنفس الاسم أصلًا'); return; }
+      jars.push({ id: uid(), name: it.name, goalMinor: Math.round((Number(it.price) || 0) * 100), accountId: (this.accounts[0] || {}).id || '', type: 'goal', calendar: 'gregorian', hijriMonth: 0, hijriDay: 0, category: 'طلبات', targetDate: '', createdAt: new Date().toISOString(), deletedAt: null });
+      this.settings.jars = jars;
+      await this.savePrefs();
+      this.flash('اتفتحت حصالة «' + it.name + '» بهدف ' + (it.price || 0));
+    },
+    get dueMedsToday() { return medsDueToday(this.settings.meds, this.today); },
+    async toggleMedTaken(m) {
+      if (!m) return;
+      m.lastTakenDate = (m.lastTakenDate === this.today) ? '' : this.today;
+      await this.savePrefs();
+    },
+    async savePersonalSteps() {
+      const n = Math.max(0, Math.round(Number(this.personalStepsDraft) || 0));
+      this.settings.modeData.personal.steps = n;
+      this.settings.modeData.personal.stepsDate = this.today;
+      await this.savePrefs();
+    },
+    async addPersonalMeal(text, kind) {
+      const t = String(text != null ? text : this.personalMealDraft).trim();
+      if (!t) return;
+      this.settings.modeData.personal.meals.push({ id: uid(), kind: kind || this.personalMealKind || 'وجبة', text: t, date: this.today });
+      this.personalMealDraft = '';
+      await this.savePrefs();
+    },
+    async addPersonalBook() {
+      const t = String(this.personalBookDraft || '').trim();
+      if (!t) return;
+      this.settings.modeData.personal.books.push({ id: uid(), title: t, pct: 0, rating: 0, note: '', done: false, focusMin: 0 });
+      this.personalBookDraft = '';
+      await this.savePrefs();
+    },
+    async addPersonalSeries() {
+      const t = String(this.personalSeriesDraft || '').trim();
+      if (!t) return;
+      this.settings.modeData.personal.series.push({ id: uid(), title: t, episode: String(this.personalSeriesEpDraft || '1'), rating: 0, done: false });
+      this.personalSeriesDraft = ''; this.personalSeriesEpDraft = '';
+      await this.savePrefs();
+    },
+    async savePersonalNote() {
+      const t = String(this.personalNoteDraft || '').trim();
+      if (!t) return;
+      const now = new Date().toISOString();
+      await db.dailyNotes.put({ id: 'note-' + this.today, date: this.today, text: t, createdAt: now, updatedAt: now, deletedAt: null, deviceId: this.deviceId });
+      this.personalNoteDraft = '';
+      await this.reload();
+      this.flash('اتحفظت مذكرتك');
+    },
+    get outingStats() {
+      return outingsMonthSummary(this.settings.lifeSpace.outings, this.entries, this.today.slice(0, 7), this.settings.modeData.outingMonthlyBudget, this.homeEnvelopeLeft('other'));
+    },
+    get activeOccasions() { return (this.settings.modeData.occasions || []).slice().sort((a, b) => String(a.fromDate || '9999').localeCompare(String(b.fromDate || '9999'))); },
+    occDaysLeft(o) { return occasionDaysLeft(o && o.fromDate, this.today); },
+    get bookFairOcc() { return (this.settings.modeData.occasions || []).find(o => o.kind === 'معرض' || o.title.includes('معرض')) || null; },
+    get bookFairStats() { return bookFairSummary(this.settings.shoppingItems, this.entries, this.bookFairOcc); },
+    async seedBookFairStarter() {
+      if (this.bookFairOcc) { this.modeSubTab = 'fair'; return; }
+      const id = 'occ-bookfair';
+      this.settings.modeData.occasions.push({ id, title: 'معرض الكتاب', kind: 'معرض', icon: '📚', place: 'مدينة نصر', fromDate: this.today.slice(0, 8) + '20', toDate: this.today.slice(0, 8) + '27', budget: 800, transportSpent: 60, reminder: true, jarName: 'معرض الكتاب', prep: [{ id: 'p1', item: 'قايمة الكتب', done: true }, { id: 'p2', item: 'فكة للمواصلات', done: false }], gifts: [] });
+      const books = [['مقدمة ابن خلدون', 'ركن التاريخ', 180], ['العادات الذرية', 'ركن التطوير', 220], ['أطلس التاريخ للأطفال', 'ركن الأطفال', 120], ['فن اللامبالاة', 'ركن التطوير', 150]];
+      for (const [name, corner, price] of books) {
+        if (!this.settings.shoppingItems.some(x => x.occasionId === id && x.name === name)) {
+          this.settings.shoppingItems.push({ id: uid(), name, qty: '1', shop: 'معرض الكتاب', price, priority: 'قريب', photo: '', occasionId: id, corner, done: name === 'مقدمة ابن خلدون', createdAt: new Date().toISOString() });
+        }
+      }
+      await this.savePrefs();
+      this.modeSubTab = 'fair';
+    },
+    async addOccasion() {
+      const title = String(this.occDraft.title || '').trim();
+      if (!title) return;
+      this.settings.modeData.occasions.push({ id: uid(), title, kind: this.occDraft.kind || 'مناسبة', icon: this.occDraft.kind === 'معرض' ? '📚' : '🎉', place: this.occDraft.place || '', fromDate: this.occDraft.fromDate || this.today, toDate: this.occDraft.toDate || '', budget: bizNum(this.occDraft.budget), transportSpent: 0, reminder: true, jarName: this.occDraft.jarName || title, prep: [], gifts: [] });
+      this.occDraft = { title: '', kind: 'مناسبة', place: '', fromDate: '', toDate: '', budget: '', jarName: '' };
+      await this.savePrefs(); this.flash('اتضافت المناسبة');
+    },
+    async addFairBook() {
+      const occ = this.bookFairOcc; if (!occ) return;
+      const name = String(this.occFairItemDraft.name || '').trim(); if (!name) return;
+      this.settings.shoppingItems.push({ id: uid(), name, qty: '1', shop: occ.title, price: bizNum(this.occFairItemDraft.price), priority: 'قريب', photo: '', occasionId: occ.id, corner: this.occFairItemDraft.corner || 'عام', done: false, createdAt: new Date().toISOString() });
+      this.occFairItemDraft = { name: '', corner: '', price: '' };
+      await this.savePrefs();
+    },
+    get ramadanJarStats() {
+      const j = (this.liveJars || []).find(x => /رمضان/.test(x.name));
+      if (!j) {
+        const ch = this.settings.lifeSpace.child || { savingTarget: 3000, savingCurrent: 0 };
+        const pct = ch.savingTarget ? Math.min(100, Math.round((ch.savingCurrent / ch.savingTarget) * 100)) : 0;
+        return { name: ch.savingGoalName || 'حصالة رمضان', saved: ch.savingCurrent, target: ch.savingTarget, pct };
+      }
+      const saved = Math.round((this.jarBalance(j) || 0) / 100);
+      const target = Math.round((j.goalMinor || 0) / 100);
+      return { name: j.name, saved, target, pct: target ? Math.min(100, Math.round((saved / target) * 100)) : 0 };
+    },
+    get lateStudyLessons() { return overdueStudyLessons(this.settings.modeData.studyLessons, this.today); },
+    async addStudyLesson() {
+      const subject = String(this.studyDraft.subject || '').trim(); if (!subject) return;
+      this.settings.modeData.studyLessons.push({ id: uid(), subject, source: this.studyDraft.source === 'درس خصوصي' ? 'درس خصوصي' : 'مدرسة', teacher: this.studyDraft.teacher || '', required: this.studyDraft.required || '', dueDate: this.studyDraft.dueDate || this.today, done: false, focusMin: 0 });
+      this.studyDraft = { subject: '', source: 'مدرسة', teacher: '', required: '', dueDate: '' };
+      await this.savePrefs();
+    },
+    async startFocusOn(label, mins = 25) {
+      this.focusPreset = mins === 50 ? '50/10' : '25/5';
+      this.focusState = { running: true, phase: 'work', taskTitle: label, durationMin: mins, breakMin: mins === 50 ? 10 : 5, startedAt: Date.now(), elapsedSec: 0 };
+      this.focusNow = Date.now();
+      await this.savePrefs();
+      this.flash('بدأ تركيز ' + mins + ' د على «' + label + '»');
+    },
+    async addTeachLesson() {
+      const title = String(this.teachDraft.title || '').trim(); if (!title) return;
+      this.settings.modeData.teachLessons.push({ id: uid(), title, student: this.teachDraft.student || '', date: this.teachDraft.date || this.today, prepped: false, correctionsLeft: Math.max(0, Math.round(Number(this.teachDraft.correctionsLeft) || 0)), note: '', done: false });
+      this.teachDraft = { title: '', student: '', date: '', correctionsLeft: '0' };
+      await this.savePrefs();
+    },
+    async addEmpHours() {
+      const h = Math.max(0, Math.min(24, bizNum(this.empHoursDraft.hours)));
+      if (!(h > 0)) return;
+      this.settings.modeData.employee.hoursLog.push({ id: uid(), date: this.today, hours: h, note: String(this.empHoursDraft.note || '').trim() });
+      this.empHoursDraft = { hours: '', note: '' };
+      await this.savePrefs(); this.flash('اتسجلت ساعات اليوم');
+    },
+    get empMonthHours() {
+      const ym = this.today.slice(0, 7);
+      return Math.round((this.settings.modeData.employee.hoursLog || []).filter(x => x.date.slice(0, 7) === ym).reduce((s, x) => s + x.hours, 0) * 10) / 10;
+    },
+    get empPaydayDaysLeft() {
+      const d = Number(this.settings.modeData.employee.paydayDay) || 28;
+      const now = new Date(this.today + 'T12:00:00');
+      let target = new Date(now.getFullYear(), now.getMonth(), Math.min(d, 28));
+      if (target < now) target = new Date(now.getFullYear(), now.getMonth() + 1, Math.min(d, 28));
+      return Math.max(0, Math.round((target - now) / 86400000));
     },
     async pickFirstRunMode(key) {
       this.settings.starterDone = true;
@@ -20586,14 +21773,13 @@ function appData() {
       await this.reload();
       // الإعدادات والمسودات والاسم من القاعدة المستوردة، ومفتاح الجهاز بيفضل بتاعنا
       const prefsAfter = await db.settings.get('prefs');
-      this.settings = Object.assign({ zakatRate: 2.5, lastBackupAt: '', weekReviewAt: '', digits: 'latin', theme: 'auto', colorTheme: 'green', lifeMode: 'home', dayStartedAt: '', lastZakatAt: '', zakatCoveredUntil: '', notify: false, notified: {}, goldGrams: 0, goldPricePerGramMinor: 0, hawlStartDate: '', goldKarat: 24, starterDone: false, jars: [], catStyles: {}, focusSessions: [], focusState: null, currencyLabel: 'ج.م', checklistDismissed: false, updateLastCheckAt: '', updateSnoozeUntil: '', backupRemindSnoozeUntil: '', lastOpenAt: '', returnPending: null, hideOverdueUntil: '', smsRules: {}, dayClose: {}, reservoir: cleanReservoir(null), recon: {},
+      this.settings = Object.assign({ zakatRate: 2.5, lastBackupAt: '', weekReviewAt: '', digits: 'latin', theme: 'dark', colorTheme: 'green', lifeMode: 'home', dayStartedAt: '', lastZakatAt: '', zakatCoveredUntil: '', notify: false, notified: {}, goldGrams: 0, goldPricePerGramMinor: 0, hawlStartDate: '', goldKarat: 24, starterDone: false, jars: [], catStyles: {}, focusSessions: [], focusState: null, currencyLabel: 'ج.م', checklistDismissed: false, updateLastCheckAt: '', updateSnoozeUntil: '', backupRemindSnoozeUntil: '', lastOpenAt: '', returnPending: null, hideOverdueUntil: '', smsRules: {}, dayClose: {}, reservoir: cleanReservoir(null), recon: {},
       zakatMethod: 'pure24', goldPriceSource: '', goldPriceDate: '',
       goldPieces: [], memoryEnabled: false, nuqut: [], documents: [],
       meds: [], coupons: [], taxRateEstimate: 0, reviewDraft: null,
       reminderTemplates: cleanReminderTemplates(null), reminderLog: {},
       personTags: {}, heroMode: 'available', insightDismissals: {},
-      modeData: cleanModeData(null), healthMeasures: [], spaces20: cleanSpaces20(null), spacePrefs: cleanSpacePrefs(null) },
-        (prefsAfter && prefsAfter.value) || {});
+      modeData: cleanModeData(null), healthMeasures: [], spaces20: cleanSpaces20(null), spacePrefs: cleanSpacePrefs(null) },        (prefsAfter && prefsAfter.value) || {});
       this.normalizeSettings();
       if (existingLock) await db.settings.put(existingLock);
       await db.settings.put({ key: 'deviceId', value: this.deviceId });

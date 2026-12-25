@@ -69,10 +69,9 @@ vm.runInContext(src + `
   cleanPriceHistory, appendPriceHistory, subscriptionRadar,
   quickConfirmModel, MODULE_MAP, ALL_TASK_SOURCES, collectAllTasks, parseShoppingText, parseInvoiceLines, cleanPriceMemory, cleanBusiness, businessSummary, parseWhatsAppOrder, pricingCalc, walletUsage, splitCapital, cleanLifeWheel, lifeWheelPoints, safetyPlannerCalc, waMeUrl, renderQuickReply, cleanWellness, cleanYearPlan, DEFAULT_BIZ_TEMPLATES, cleanLifeSpace, waterCupAction, weekStripDays, LIFE_MODES, cleanLifeMode, modeModulesFor, modePlaceholder, waterGlassAdd, waterGlassStats, DEFAULT_SUPPLEMENTS, sleepDialArc, dottedRingDash, habitWeekDots,
   SCHEMA_VERSION, EXPORT_SCHEMA_VERSION, COLOR_THEMES, LIFE_MODE_KEYS_ALL,
-  cleanFeel, cleanModeData, cleanHealthMeasures, SPACE20, cleanSpaces20,
+  cleanFeel, cleanModeData, DOCK_SHOW_MODE_BTN, occasionDaysLeft, vbarVisibleFor, LIFE_MODE_ALIASES, groupShoppingByShop, sortNeedsByPriority, medsDueToday, outingsMonthSummary, bookFairSummary, overdueStudyLessons, cleanHealthMeasures, SPACE20, cleanSpaces20,
   cleanSpacePrefs, cleanShoppingItems, mergeUnknownPrefs, guardedUnknownCopy,
-  UNKNOWN_DROP, PREFS_KEYS };`, ctx);
-const X = ctx.__x;
+  UNKNOWN_DROP, PREFS_KEYS };`, ctx);const X = ctx.__x;
 
 let passed = 0;
 const t = (name, fn) => { fn(); passed++; console.log('ok -', name); };
@@ -700,8 +699,7 @@ t('semver parse/compare', () => {
   assert.equal(X.compareSemver('2.2.0', '2.2.0'), 0);
   assert.equal(X.compareSemver('2.2.0', '2.11.0'), -1); /* رقمي مش نصي */
   assert.equal(X.compareSemver('x', '2.2.0'), null);
-  assert.equal(X.APP_VERSION, '2.37.0');
-});
+  assert.equal(X.APP_VERSION, '2.37.0');});
 t('cleanUpdateManifest accepts official, rejects tampered', () => {
   const good = { version: '2.3.0', notes: 'جديد',
     apkUrl: 'https://github.com/HossamAldeenHassan/Daftar/releases/download/v2.3.0/daftar-2.3.0.apk',
@@ -1886,8 +1884,7 @@ t('dataHealthCheck: read-only counts, deleted rows ignored', () => {
 });
 t('v2.7 markers present, version bumped, no cloud/serial surface', () => {
   const html = readFileSync(join(here, '..', 'index.html'), 'utf8');
-  assert.equal(X.APP_VERSION, '2.37.0');
-  assert.ok(html.includes('نظرة هادية'));
+  assert.equal(X.APP_VERSION, '2.37.0');  assert.ok(html.includes('نظرة هادية'));
   assert.ok(html.includes('quickAction('));
   assert.ok(html.includes('runHealthCheck()'));
   assert.ok(html.includes('أدنى رصيد متوقع'));
@@ -2097,8 +2094,7 @@ t('homeInsights: forgotten 15/30 joins calm card, 7 stays in clients', () => {
 });
 t('v2.8 markers present, manual whatsapp only, no cloud/serial surface', () => {
   const html = readFileSync(join(here, '..', 'index.html'), 'utf8');
-  assert.equal(X.APP_VERSION, '2.37.0');
-  for (const marker of ['منسي ومحتاج متابعة', 'عرض السعر', 'الربح الحقيقي',
+  assert.equal(X.APP_VERSION, '2.37.0');  for (const marker of ['منسي ومحتاج متابعة', 'عرض السعر', 'الربح الحقيقي',
     'محفظة العمولات', 'قائمة أسعارك', 'وحدات دفتر', 'سجل التغييرات',
     'سجل الطلب', 'سجل العميل', 'touchForgotten(', 'setQuoteState(',
     'settleCommission(', 'toggleModule(', 'logAudit(']) {
@@ -2369,12 +2365,13 @@ t('v2.19 water cups, week strip, life space & separated modes', () => {
   const byKey = Object.fromEntries(X.LIFE_MODES.map(m => [m.key, m]));
   assert.equal(byKey.home.work, false);
   assert.equal(byKey.home.modules.clients, false);
-  assert.equal(byKey.outings.work, false);
-  assert.equal(byKey.outings.modules.clients, false);
-  assert.equal(byKey.child.work, false);
-  assert.equal(byKey.child.modules.clients, false);
-  assert.equal(byKey.seller.work, true);
-  assert.equal(byKey.seller.modules.clients, true);
+  assert.equal(byKey.out.work, false);
+  assert.equal(byKey.out.modules.clients, false);
+  assert.equal(byKey.kids.work, false);
+  assert.equal(byKey.kids.modules.clients, false);
+  assert.equal(byKey.work.work, true);
+  assert.equal(byKey.work.modules.clients, true);
+  assert.equal(byKey.employee.modules.clients, false);
 });
 t('v2.20 rising water glass, sleep dial, dotted rings, habit week dots, supps & home default', () => {
   assert.equal(X.cleanLifeMode(''), 'home');
@@ -2406,6 +2403,67 @@ t('v2.20 rising water glass, sleep dial, dotted rings, habit week dots, supps & 
   assert.ok(!X.modePlaceholder('home', 'dump').includes('عميل'));
   assert.ok(!X.modePlaceholder('child', 'quick').includes('مورد'));
   assert.ok(X.DEFAULT_SUPPLEMENTS.length === 4);
+});
+t('v2.22 ten-mode router, aliases, feel, shared shopping/meds/outings/fair/study engines', () => {
+  assert.equal(X.LIFE_MODES.length, 10);
+  assert.equal(X.cleanLifeMode('seller'), 'work');
+  assert.equal(X.cleanLifeMode('freelancer'), 'work');
+  assert.equal(X.cleanLifeMode('outings'), 'out');
+  assert.equal(X.cleanLifeMode('shopping'), 'needs');
+  assert.equal(X.cleanLifeMode('student'), 'study');
+  assert.equal(X.cleanLifeMode('teacher'), 'teach');
+  assert.equal(X.cleanLifeMode('child'), 'kids');
+  assert.equal(X.cleanLifeMode('all'), 'home');
+  assert.equal(X.cleanFeel(null).haptic, true);
+  assert.equal(X.cleanFeel({ haptic: false, sound: true }).haptic, false);
+  const md = X.cleanModeData({
+    feel: { haptic: false, sound: true },
+    studyLessons: [{ id: 's1', subject: 'إنجليزي', source: 'درس خصوصي', teacher: 'أ. منى', dueDate: '2026-12-20', done: false }]
+  });
+  assert.equal(md.feel.haptic, false);
+  assert.equal(X.overdueStudyLessons(md.studyLessons, '2026-12-23').length, 1);
+  const groups = X.groupShoppingByShop([
+    { id: '1', name: 'رز', shop: 'العطار', done: false },
+    { id: '2', name: 'عدس', shop: 'العطار', done: true },
+    { id: '3', name: 'لبن', shop: 'السوبر ماركت', done: false }
+  ]);
+  assert.equal(groups.length, 2);
+  assert.equal(groups[0].openCount, 1);
+  const sorted = X.sortNeedsByPriority([
+    { id: 'a', name: 'شطرنج', priority: 'بعيد', done: false },
+    { id: 'b', name: 'سكرينة', priority: 'مستعجل', done: false }
+  ]);
+  assert.equal(sorted[0].name, 'سكرينة');
+  const meds = X.medsDueToday([
+    { id: 'm1', med: 'ضغط', everyDays: 1, lastTakenDate: '' },
+    { id: 'm2', med: 'ب12', everyDays: 3, lastTakenDate: '2026-12-22' }
+  ], '2026-12-23');
+  assert.equal(meds.length, 1);
+  const outS = X.outingsMonthSummary(
+    [{ id: 'o1', place: 'سينما', date: '2026-12-25', budget: 500, done: false }],
+    [{ kind: 'expense', status: 'paid', date: '2026-12-19', amountMinor: 90000, mode: 'out' }],
+    '2026-12', 1200, 900
+  );
+  assert.equal(outS.spent, 900);
+  assert.equal(outS.left, 300);
+  assert.equal(outS.touchesOtherEnvelope, true);
+  assert.equal(outS.otherEnvelopeAfter, 700);
+  const bf = X.bookFairSummary(
+    [
+      { id: 'b1', occasionId: 'occ-bookfair', name: 'مقدمة', price: 180 },
+      { id: 'b2', occasionId: 'occ-bookfair', name: 'عادات', price: 220 },
+      { id: 'b3', occasionId: 'occ-bookfair', name: 'أطلس', price: 120 },
+      { id: 'b4', occasionId: 'occ-bookfair', name: 'فن', price: 150 }
+    ],
+    [],
+    { id: 'occ-bookfair', budget: 800, transportSpent: 60 }
+  );
+  assert.equal(bf.booksTotal, 670);
+  assert.equal(bf.transport, 60);
+  assert.equal(bf.left, 70);
+  assert.equal(X.occasionDaysLeft('2026-12-26', '2026-12-23'), 3);
+  assert.equal(typeof X.DOCK_SHOW_MODE_BTN, 'boolean');
+  assert.equal(X.vbarVisibleFor('home'), true);
 });
 
 /* ---- v2.37: شيم حماية البيانات — round-trip لبيانات 2.36 + مستقبلي ---- */
@@ -2507,14 +2565,19 @@ t('v2.37 shim: 2.36 prefs + future fields survive clean round-trip', () => {
   assert.equal(again.futureScalar, 'قيمة مستقبلية');
 });
 t('v2.37 shim: lifeMode union preserved, bogus rejected/normalized', () => {
+  /* بعد إعادة إدراج 2.22: الأسماء القديمة بتتحول لقانونية بالألياس من غير فقد،
+     والجديدة بتتحفظ زي ما هي */
+  const alias = { seller:'work', freelancer:'work', outings:'out', child:'kids',
+    student:'study', teacher:'teach', shopping:'needs', all:'home' };
   for (const m of ['home', 'seller', 'outings', 'child', 'employee', 'student',
                    'teacher', 'freelancer', 'shopping', 'all',
                    'needs', 'personal', 'out', 'work', 'study', 'teach',
                    'kids', 'occ']) {
-    assert.equal(X.cleanLifeMode(m), m, m);
+    const want = alias[m] || m;
+    assert.equal(X.cleanLifeMode(m), want, m);
     const v = X.cleanSettingsRows([{ key: 'prefs',
       value: { lifeMode: m, colorTheme: 'copper' } }])[0].value;
-    assert.equal(v.lifeMode, m, m);
+    assert.equal(v.lifeMode, want, m);
     assert.equal(v.colorTheme, 'copper');
   }
   assert.equal(X.cleanLifeMode('bogus'), 'home');
