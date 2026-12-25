@@ -242,6 +242,9 @@ t('v2.24 native Arabic speech in APK, typing fallback stays', () => {
   assert.ok(patch.includes('createOnDeviceSpeechRecognizer'), 'on-device recognition preferred');
   assert.ok(patch.includes('EXTRA_PREFER_OFFLINE'), 'offline preferred, no server of ours');
   assert.ok(patch.includes('registerPlugin(DaftarSpeechPlugin.class)'), 'plugin registered');
+  assert.ok(patch.includes('shouldRetry'), 'speech fallback attempts');
+  assert.ok(patch.includes('EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE, false'), 'language not forced to ar-EG only');
+  assert.ok(html.includes('خدمة التعرف الصوتي على الجهاز رفضت'), 'device refusal explained in Arabic');
 });
 
 t('v2.25 voice capture saves first, visible destination', () => {

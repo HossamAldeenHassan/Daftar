@@ -2472,6 +2472,12 @@ t('v2.25 voice capture: molokhia shopping routing never vanishes',()=>{
   assert.equal(X.routeVoiceCapture('أفكر في موضوع الشغل بكرة','home').kind,'inbox');
   assert.equal(X.VOICE_DRAFT_KEY,'daftar-voice-draft-v1');
 });
+
+t('v2.26 spoken shopping list splits at every quantity',()=>{
+  const r=X.routeVoiceCapture('2 كيلو موز كيلو طماطم كيلو بطاطس كيلو نص كيلو خيار نص فراوله كيلو يوسفي كيلو برتقال بسمه ملوخيه كيس هو كيس بسله ساده بدون جزر وكيس باميه زيرو','home');
+  assert.equal(r.kind,'shopping');
+  assert.equal(r.items.map(x=>x.name+'|'+x.qty).join(','),'موز|2 كيلو,طماطم|كيلو,بطاطس|كيلو,خيار|نص كيلو,فراوله|نص,يوسفي|كيلو,برتقال|كيلو,بسمه ملوخيه|,بسله ساده بدون جزر|كيس,باميه زيرو|كيس');
+});
 /* ---- v2.37: شيم حماية البيانات — round-trip لبيانات 2.36 + مستقبلي ---- */
 const prefs236 = () => ({
   zakatRate: 2.5, colorTheme: 'copper', lifeMode: 'needs',
