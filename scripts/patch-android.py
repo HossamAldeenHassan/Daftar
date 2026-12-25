@@ -6,7 +6,7 @@
   (POST_NOTIFICATIONS + SCHEDULE_EXACT_ALARM) — بتتضاف مرة واحدة
   بس، وإعادة التشغيل ما بتكررهاش.
 - أيقونة «دفتر» (v2.12.0): adaptive icon بـvector foreground
-  (دفتر ورقي وكعب زيتوني ومسار نقاط) على خلفية ورقية #F4ECDB
+  (دفتر ورقي وكعب زيتوني ومسار نقاط) على خلفية ورقية #16130F
   + نسخة monochrome لثيم أندرويد 13، بدل أيقونة Capacitor
   الافتراضية. وأيقونات ما قبل adaptive وشاشة البداية بتتولد
   PNG من scripts/generate-icons.py لو Pillow موجودة (موجودة
@@ -110,13 +110,13 @@ def patch_application_icon(mpath):
 # عدّل الاتنين مع بعض. الـforeground vector على viewport 108 والعلامة
 # مرسومة بمقياس 84 وإزاحة 12 عشان تفضل جوه منطقة أمان الـadaptive
 # icon (الوسط 72) مهما كان شكل قص اللانشر.
-ICON_BG = "#F4ECDB"        # خلفية ورقية دافئة
+ICON_BG = "#16130F"        # أسود دافئ — هوية اللوجو النحاسية v2.35
 _ICON_BOOK = (0.235, 0.175, 0.765, 0.825)
 _ICON_BOOK_R = 0.055
 _ICON_SPINE_X = 0.655
 _ICON_STATIONS = [(0.345, 0.315), (0.545, 0.445),
                   (0.345, 0.575), (0.545, 0.705)]
-_ICON_COLORS = {"page": "#FFFAF0", "ink": "#1D2B38", "olive": "#47603A",
+_ICON_COLORS = {"page": "#FFFAF0", "ink": "#E58B4E", "olive": "#47603A",
                 "olive_soft": "#E9EFDC", "amber": "#C97B1E",
                 "gold": "#F0C97E", "rule": "#E3D5B8"}
 
@@ -181,59 +181,26 @@ def _spine():
 
 
 def _icon_paths(monochrome=False):
-    """(pathData, fill, stroke, strokeWidth) لكل جزء من العلامة."""
-    c = _ICON_COLORS
+    """(pathData, fill, stroke, strokeWidth) — علامة اللوجو v2.35:
+    شريط علامة نحاسي/ذهبي ونقطتان معيّنتان فوقه."""
     mono = "#000000"
-    x0, y0, x1, y1 = (_v(_ICON_BOOK[0]), _v(_ICON_BOOK[1]),
-                      _v(_ICON_BOOK[2]), _v(_ICON_BOOK[3]))
-    r = 84 * _ICON_BOOK_R
-    book = _rounded_rect(x0, y0, x1, y1, r)
-    paths = []
-    if monochrome:
-        # صورة ظلية بلون واحد: النظام بيصبغها بلون الثيم
-        paths.append((book, "#00000000", mono, 2.6))
-        paths.append((_spine(), mono, None, None))
-    else:
-        paths.append((_circle(54, 54, 84 * 0.405), c["olive_soft"], None, None))
-        paths.append((book, c["page"], None, None))
-        paths.append((_spine(), c["olive"], None, None))
-        strip = (f"M{_f(_v(_ICON_SPINE_X))},{_f(y0)}"
-                 f"h{_f(84 * 0.012)}V{_f(y1)}h{_f(-84 * 0.012)}Z")
-        paths.append((strip, c["amber"], None, None))
-        for i in range(6):  # غرز الكعب الذهبية
-            paths.append((_circle(_v(0.71), _v(0.255 + i * 0.098), 84 * 0.013),
-                          c["gold"], None, None))
-        for ly in (0.315, 0.445, 0.575, 0.705):  # سطور الصفحة
-            paths.append((f"M{_f(_v(0.295))},{_f(_v(ly))}H{_f(_v(0.60))}",
-                          "#00000000", c["rule"], 84 * 0.011))
-    for px, py in _icon_dots():  # مسار النقاط
-        paths.append((_circle(_v(px), _v(py), 84 * 0.0165),
-                      mono if monochrome else c["amber"], None, None))
-    for i, (sx, sy) in enumerate(_ICON_STATIONS):
-        cx, cy, cr = _v(sx), _v(sy), 84 * 0.043
-        if i == 0:
-            paths.append((_circle(cx, cy, cr),
-                          mono if monochrome else c["olive"], None, None))
-            if not monochrome:
-                paths.append((_circle(cx, cy, 84 * 0.016), c["page"], None, None))
-        elif i == len(_ICON_STATIONS) - 1:
-            paths.append((_circle(cx, cy, cr),
-                          "#00000000" if monochrome else c["gold"],
-                          mono if monochrome else c["ink"], 84 * 0.016))
-            check = (f"M{_f(cx - 84 * 0.019)},{_f(cy + 84 * 0.001)}"
-                     f"L{_f(cx - 84 * 0.006)},{_f(cy + 84 * 0.015)}"
-                     f"L{_f(cx + 84 * 0.021)},{_f(cy - 84 * 0.017)}")
-            paths.append((check, "#00000000",
-                          mono if monochrome else c["ink"], 84 * 0.015))
-        else:
-            paths.append((_circle(cx, cy, cr),
-                          "#00000000" if monochrome else c["page"],
-                          mono if monochrome else c["olive"], 84 * 0.017))
-            paths.append((_circle(cx, cy, 84 * 0.015),
-                          mono if monochrome else c["ink"], None, None))
-    if not monochrome:
-        paths.append((book, "#00000000", c["ink"], 84 * 0.021))
-    return paths
+    copper = mono if monochrome else "#E58B4E"
+    gold = mono if monochrome else "#EFC886"
+    def diamond(cx, cy, r):
+        return (f"M{_f(cx)},{_f(cy - r)}L{_f(cx + r)},{_f(cy)}"
+                f"L{_f(cx)},{_f(cy + r)}L{_f(cx - r)},{_f(cy)}Z")
+    # إحداثيات viewport 108: العلامة جوه منطقة الأمان
+    lx, rx = _v(0.42), _v(0.58)
+    top, bot, notch = _v(0.33), _v(0.80), _v(0.70)
+    w = 84 * 0.085
+    return [
+        (diamond(lx, _v(0.215), 84 * 0.052), gold, None, None),
+        (diamond(rx, _v(0.215), 84 * 0.052), copper, None, None),
+        (f"M{_f(lx)},{_f(top)}V{_f(bot)}L54,{_f(notch)}",
+         "#00000000", copper, w),
+        (f"M54,{_f(notch)}L{_f(rx)},{_f(bot)}V{_f(top)}",
+         "#00000000", gold, w),
+    ]
 
 
 def _vector_xml(monochrome=False):
@@ -390,20 +357,20 @@ def _draw_widget_previews(res_dir):
                 f'android:viewportWidth="{w}" android:viewportHeight="{h}">'
                 f'<path android:pathData="M18,0h{w-36}a18,18 0 0 1 18,18v{h-36}'
                 f'a18,18 0 0 1 -18,18h-{w-36}a18,18 0 0 1 -18,-18v-{h-36}'
-                f'a18,18 0 0 1 18,-18Z" android:fillColor="#F4ECDB" '
-                f'android:strokeColor="#D8C9A8" android:strokeWidth="2"/>'
-                f'<path android:pathData="M{w-96},14h78v16h-78Z" android:fillColor="#1D2B38"/>'
+                f'a18,18 0 0 1 18,-18Z" android:fillColor="#16130F" '
+                f'android:strokeColor="#3D3325" android:strokeWidth="2"/>'
+                f'<path android:pathData="M{w-96},14h78v16h-78Z" android:fillColor="#E58B4E"/>'
                 f'{bars}</vector>\n', encoding="utf-8")
         return
 
-    paper = (244, 236, 219, 255)
-    card = (255, 250, 240, 255)
-    border = (216, 201, 168, 255)
-    ink = (29, 43, 56, 255)
-    olive = (92, 122, 69, 255)
-    olive_soft = (233, 239, 220, 255)
-    amber = (201, 123, 30, 255)
-    rule = (227, 213, 184, 255)
+    paper = (22, 19, 15, 255)
+    card = (29, 25, 19, 255)
+    border = (61, 51, 37, 255)
+    ink = (246, 239, 224, 255)
+    olive = (229, 139, 78, 255)
+    olive_soft = (46, 33, 20, 255)
+    amber = (239, 200, 134, 255)
+    rule = (44, 38, 28, 255)
 
     specs = (
         ("daftar_widget_preview_2x2", 320, 320, 3),
@@ -445,7 +412,9 @@ def _draw_widget_previews(res_dir):
 
 # --- Widgets دفتر v2.18.0: مهام/عادات/طلبات/متابعات فقط — ممنوع أي رقم مالي ---
 _WIDGET_THEMES = {
-    "green_light": ("#F4ECDB", "#D8C9A8"),
+    "copper_light": ("#F6F1E7", "#E3D5BD"),
+    "copper_dark":  ("#16130F", "#3D3325"),
+    "green_light": ("#16130F", "#3D3325"),
     "green_dark":  ("#131A16", "#2F4236"),
     "blue_light":  ("#F3F6F8", "#CFDDE7"),
     "blue_dark":   ("#101922", "#3B566E"),
@@ -495,22 +464,24 @@ public class DaftarWidgetProvider extends AppWidgetProvider {
   }
 
   static int bgForTheme(String key) {
+    if ("copper_dark".equals(key)) return R.drawable.daftar_widget_bg_copper_dark;
+    if ("copper_light".equals(key)) return R.drawable.daftar_widget_bg_copper_light;
     if ("green_dark".equals(key)) return R.drawable.daftar_widget_bg_green_dark;
     if ("blue_light".equals(key)) return R.drawable.daftar_widget_bg_blue_light;
     if ("blue_dark".equals(key)) return R.drawable.daftar_widget_bg_blue_dark;
     if ("violet_light".equals(key)) return R.drawable.daftar_widget_bg_violet_light;
     if ("violet_dark".equals(key)) return R.drawable.daftar_widget_bg_violet_dark;
-    return R.drawable.daftar_widget_bg_green_light;
+    return R.drawable.daftar_widget_bg_copper_dark;
   }
 
   static void update(Context c, AppWidgetManager m, int id, int fallbackLayout) {
     SharedPreferences p = c.getSharedPreferences("daftar_widget", Context.MODE_PRIVATE);
     int layout = fallbackLayout;
-    String themeKey = p.getString("themeKey", "green_light");
-    int titleColor = col(p.getString("titleColor", "#1D2B38"), "#1D2B38");
+    String themeKey = p.getString("themeKey", "copper_dark");
+    int titleColor = col(p.getString("titleColor", "#E58B4E"), "#E58B4E");
     int bodyColor = col(p.getString("bodyColor", "#47603A"), "#47603A");
     int accentColor = col(p.getString("accentColor", "#5C7A45"), "#5C7A45");
-    String title = p.getString("title", "دفتر — مسار اليوم");
+    String title = p.getString("title", "دفتر — نبض اليوم");
     String progress = p.getString("progress", "");
     String tasks = p.getString("tasks", "");
     if (tasks == null || tasks.isEmpty()) tasks = "افتح دفتر وابدأ يومك";
@@ -577,14 +548,14 @@ public class DaftarWidgetPlugin extends Plugin {
   @PluginMethod
   public void setSummary(PluginCall call) {
     SharedPreferences.Editor e = getContext().getSharedPreferences("daftar_widget", Context.MODE_PRIVATE).edit();
-    e.putString("title", call.getString("title", "دفتر — مسار اليوم"));
+    e.putString("title", call.getString("title", "دفتر — نبض اليوم"));
     e.putString("tasks", call.getString("tasks", ""));
     e.putString("habits", call.getString("habits", ""));
     e.putString("shopping", call.getString("shopping", ""));
     e.putString("follow", call.getString("follow", ""));
     e.putString("progress", call.getString("progress", ""));
-    e.putString("themeKey", call.getString("themeKey", "green_light"));
-    e.putString("titleColor", call.getString("titleColor", "#1D2B38"));
+    e.putString("themeKey", call.getString("themeKey", "copper_dark"));
+    e.putString("titleColor", call.getString("titleColor", "#E58B4E"));
     e.putString("bodyColor", call.getString("bodyColor", "#47603A"));
     e.putString("accentColor", call.getString("accentColor", "#5C7A45"));
     e.apply();
@@ -613,8 +584,8 @@ public class DaftarWidgetPlugin extends Plugin {
         '<?xml version="1.0" encoding="utf-8"?>\n'
         '<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">'
         '<corners android:radius="22dp"/>'
-        '<solid android:color="#F4ECDB"/>'
-        '<stroke android:width="1dp" android:color="#D8C9A8"/>'
+        '<solid android:color="#16130F"/>'
+        '<stroke android:width="1dp" android:color="#3D3325"/>'
         '</shape>\n', encoding="utf-8")
 
     _draw_widget_previews(res_dir)
@@ -635,7 +606,7 @@ public class DaftarWidgetPlugin extends Plugin {
         android:gravity="start"
         android:textDirection="rtl"
         android:text="دفتر"
-        android:textColor="#1D2B38"
+        android:textColor="#E58B4E"
         android:textSize="15sp"
         android:textStyle="bold"
         android:maxLines="1"/>
@@ -686,8 +657,8 @@ public class DaftarWidgetPlugin extends Plugin {
             android:layout_weight="1"
             android:gravity="start"
             android:textDirection="rtl"
-            android:text="دفتر — مسار اليوم"
-            android:textColor="#1D2B38"
+            android:text="دفتر — نبض اليوم"
+            android:textColor="#E58B4E"
             android:textSize="16sp"
             android:textStyle="bold"
             android:maxLines="1"/>
@@ -737,8 +708,8 @@ public class DaftarWidgetPlugin extends Plugin {
             android:layout_weight="1"
             android:gravity="start"
             android:textDirection="rtl"
-            android:text="دفتر — مسار اليوم"
-            android:textColor="#1D2B38"
+            android:text="دفتر — نبض اليوم"
+            android:textColor="#E58B4E"
             android:textSize="17sp"
             android:textStyle="bold"
             android:maxLines="1"/>
@@ -761,7 +732,7 @@ public class DaftarWidgetPlugin extends Plugin {
         android:gravity="start"
         android:textDirection="rtl"
         android:text="مهام\\nافتح دفتر وابدأ يومك"
-        android:textColor="#1D2B38"
+        android:textColor="#E58B4E"
         android:textSize="14sp"
         android:lineSpacingExtra="2dp"
         android:maxLines="4"/>

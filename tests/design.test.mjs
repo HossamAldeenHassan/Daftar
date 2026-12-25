@@ -66,22 +66,22 @@ t('update links never show 404 APK when apkReady is false & workflow publishes d
   assert.ok(wf.includes('Publish debug prerelease') && wf.includes('--prerelease'));
 });
 
-t('v2.12 daftar icon: notebook mark, warm paper manifest, adaptive android', () => {
+t('v2.35 daftar icon: copper logo mark, dark manifest, adaptive android', () => {
   const manifest = JSON.parse(readFileSync(join(here, '..', 'manifest.json'), 'utf8'));
-  assert.equal(manifest.theme_color, '#f4ecdb');
-  assert.equal(manifest.background_color, '#f4ecdb');
+  assert.equal(manifest.theme_color, '#0b0a08');
+  assert.equal(manifest.background_color, '#0b0a08');
   assert.ok(manifest.icons.some(i => i.src === 'icons/icon.svg'));
   assert.ok(html.includes('<link rel="icon" type="image/svg+xml" href="icons/icon.svg">'));
   const svg = readFileSync(join(here, '..', 'icons', 'icon.svg'), 'utf8');
-  for (const color of ['#f4ecdb', '#47603a', '#c97b1e', '#f0c97e', '#1d2b38'])
+  for (const color of ['#16130f', '#e58b4e', '#efc886'])
     assert.ok(svg.includes(color), color);
   const gen = readFileSync(join(here, '..', 'scripts', 'generate-icons.py'), 'utf8');
-  assert.ok(gen.includes('SPINE_X') && gen.includes('STATIONS'));
+  assert.ok(gen.includes('COPPER') && gen.includes('draw_mark'));
   const patch = readFileSync(join(here, '..', 'scripts', 'patch-android.py'), 'utf8');
   assert.ok(patch.includes('patch_launcher_icon'));
   assert.ok(patch.includes('ic_launcher_foreground'));
   assert.ok(patch.includes('ic_launcher_monochrome'));
-  assert.ok(patch.includes('ICON_BG = "#F4ECDB"'));
+  assert.ok(patch.includes('ICON_BG = "#16130F"'));
   assert.ok(!sw.includes('#07111f'));
 });
 
@@ -250,5 +250,24 @@ t('v2.24 native Arabic speech in APK, typing fallback stays', () => {
 t('v2.25 voice capture saves first, visible destination', () => {
   for (const x of ['persistVoiceDraft','saveVoiceCaptureFirst','routeVoiceCapture','voiceResult','افتح قائمة المشتريات','افتح صندوق الوارد','id="inboxCard"','محفوظة على الجهاز دلوقتي','اتحفظت في قائمة مشتريات البيت','toggleVoiceInSheet() {']) assert.ok(html.includes(x), x);
   assert.ok(!html.includes("this.quickText = txt;\n      this.voiceSheetOpen = false;"), 'organize must not just move text and close');
+});
+
+t('v2.35 copper identity, logo, pulse, spaces, calendar, health', () => {
+  for (const x of ['data-color="copper"','--gold:#e58b4e','#0b0a08','#f6f1e7','نحاسي دفتر',
+    'daftar-copper-v235','brandmark','نبض اليوم','dayPulse','التركيز النهاردة','ملخص المساء',
+    'مساحات الحياة','LIFE_SPACES','الحياة الشخصية','شؤوني الخاصة',
+    "agendaView==='day'","agendaView==='list'",'agendaFilter','agendaDayItems','agendaListItems',
+    'قياسات الصحة','sleepWeek','healthMeasures','saveHealthMeasure','+ موعد طبي',
+    'newTaskNote','وصف أو تفاصيل','voiceTargetMode','المساحة المستهدفة'])
+    assert.ok(html.includes(x), x);
+  assert.ok(html.includes("x-text=\"'v'+appVersion\""), 'version badge reads APP_VERSION');
+  assert.ok(!html.includes('>v2.24.0<'), 'no stale hard-coded badge');
+  const patch = readFileSync(join(here, '..', 'scripts', 'patch-android.py'), 'utf8');
+  for (const x of ['copper_dark','copper_light','#E58B4E','دفتر — نبض اليوم'])
+    assert.ok(patch.includes(x), x);
+  const gen = readFileSync(join(here, '..', 'scripts', 'generate-icons.py'), 'utf8');
+  assert.ok(gen.includes('#16130f') || gen.includes('22, 19, 15'), 'icon dark bg');
+  const svg = readFileSync(join(here, '..', 'icons', 'icon.svg'), 'utf8');
+  assert.ok(svg.includes('#e58b4e') && svg.includes('#efc886'), 'logo svg copper/gold');
 });
 console.log(`\n${passed} design tests passed`);
