@@ -67,7 +67,7 @@ vm.runInContext(src + `
   cleanAuditLog, appendAuditLog,
   evalMathExpr, cleanCoupons, couponStatus, hasDangerousKeys,
   cleanPriceHistory, appendPriceHistory, subscriptionRadar,
-  quickConfirmModel, MODULE_MAP, ALL_TASK_SOURCES, collectAllTasks, parseShoppingText, parseVoiceShoppingItems, routeVoiceCapture, VOICE_DRAFT_KEY, parseInvoiceLines, cleanPriceMemory, cleanBusiness, businessSummary, parseWhatsAppOrder, pricingCalc, walletUsage, splitCapital, cleanLifeWheel, lifeWheelPoints, safetyPlannerCalc, waMeUrl, renderQuickReply, cleanWellness, cleanHealthMeasures, LIFE_SPACES, cleanYearPlan, DEFAULT_BIZ_TEMPLATES, cleanLifeSpace, waterCupAction, weekStripDays, LIFE_MODES, LIFE_MODE_ALIASES, cleanLifeMode, modeModulesFor, modePlaceholder, waterGlassAdd, waterGlassStats, DEFAULT_SUPPLEMENTS, sleepDialArc, dottedRingDash, habitWeekDots, cleanFeel, cleanModeData, groupShoppingByShop, classifyShopping, shoppingCatOf, shoppingItemSub, bizNum, SPACE20, cleanSpaces20, sortNeedsByPriority, medsDueToday, outingsMonthSummary, occasionDaysLeft, bookFairSummary, overdueStudyLessons, DOCK_SHOW_MODE_BTN, vbarVisibleFor };`, ctx);
+  quickConfirmModel, MODULE_MAP, ALL_TASK_SOURCES, collectAllTasks, parseShoppingText, parseVoiceShoppingItems, routeVoiceCapture, VOICE_DRAFT_KEY, parseInvoiceLines, cleanPriceMemory, cleanBusiness, businessSummary, parseWhatsAppOrder, pricingCalc, walletUsage, splitCapital, cleanLifeWheel, lifeWheelPoints, safetyPlannerCalc, waMeUrl, renderQuickReply, cleanWellness, cleanHealthMeasures, LIFE_SPACES, cleanYearPlan, DEFAULT_BIZ_TEMPLATES, cleanLifeSpace, waterCupAction, weekStripDays, LIFE_MODES, LIFE_MODE_ALIASES, cleanLifeMode, modeModulesFor, modePlaceholder, waterGlassAdd, waterGlassStats, DEFAULT_SUPPLEMENTS, sleepDialArc, dottedRingDash, habitWeekDots, cleanFeel, cleanModeData, groupShoppingByShop, classifyShopping, shoppingCatOf, shoppingItemSub, bizNum, SPACE20, cleanSpaces20, cleanSpacePrefs, sortNeedsByPriority, medsDueToday, outingsMonthSummary, occasionDaysLeft, bookFairSummary, overdueStudyLessons, DOCK_SHOW_MODE_BTN, vbarVisibleFor };`, ctx);
 const X = ctx.__x;
 
 let passed = 0;
@@ -2539,6 +2539,15 @@ t('v2.36 twenty life spaces with sections, cleaned locally', () => {
   assert.equal(c.home[0].section, 'جدول التنظيف');
   assert.equal(c.evil, undefined);
   assert.equal(Object.keys(c).length, 20);
+});
+
+t('v2.36 prompt audit: space activation/pin/hide + dashboard customize prefs', () => {
+  const c = X.cleanSpacePrefs({ pinned:['health','bogus','health'], hidden:['pets'], showPulse:false });
+  assert.equal(c.pinned.join(','), 'health');
+  assert.equal(c.hidden.join(','), 'pets');
+  assert.equal(c.showPulse, false);
+  assert.equal(c.showSpacesHome, true);
+  assert.equal(X.cleanSpacePrefs(null).pinned.length, 0);
 });
 
 console.log(`\n${passed} tests passed`);

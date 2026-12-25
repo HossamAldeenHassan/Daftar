@@ -2179,7 +2179,7 @@
       <!-- ============ النهاردة / شاشة المود الموحّدة (v2.22.0) ============ -->
       <section role="tabpanel" aria-label="النهاردة" x-show="tab==='today'" style="display:flex;flex-direction:column;gap:12px">
         <!-- v2.35 نبض اليوم: تقدم حقيقي من مهام وعادات ومواعيد النهاردة -->
-        <div class="pulsecard" x-show="settings.lifeMode!=='kids'" aria-label="نبض اليوم">
+        <div class="pulsecard" x-show="settings.lifeMode!=='kids' && settings.spacePrefs.showPulse !== false" aria-label="نبض اليوم">
           <div class="pulse-top">
             <div>
               <div class="greet2" x-text="(greeting || 'أهلاً') + (userName ? '، ' + userName : '')"></div>
@@ -2220,14 +2220,14 @@
           </div>
         </div>
         <!-- v2.36 مساحات الحياة العشرون: مدخل مباشر من الرئيسية -->
-        <div class="card" x-show="settings.lifeMode!=='kids'" style="margin-top:12px">
+        <div class="card" x-show="settings.lifeMode!=='kids' && settings.spacePrefs.showSpacesHome !== false" style="margin-top:12px">
           <div class="inline" style="justify-content:space-between;align-items:center">
             <div><h3 style="margin:0">مساحات حياتك العشرون</h3>
             <p class="muted" style="margin:3px 0 0;font-size:12.5px">شخصي · البيت · العمل · الصحة · السفر… كل مساحة بأقسامها</p></div>
             <button type="button" class="btn sm primary" @click="modePickerOpen=true">كل المساحات</button>
           </div>
           <div class="sp20grid" style="margin-top:12px">
-            <template x-for="sp in space20List.slice(0,8)" :key="'home-sp20-'+sp.key">
+            <template x-for="sp in space20HomeList" :key="'home-sp20-'+sp.key">
               <button type="button" class="sp20card" :style="'--spc:'+sp.color" @click="openSpace20(sp.key)">
                 <span class="ic" x-text="sp.icon" aria-hidden="true"></span>
                 <b x-text="sp.label"></b>
@@ -7396,12 +7396,16 @@
         <p class="mh-sub">كل مساحة بأقسامها — دوس عليها وسجّل جواها على طول. كل حاجة محلية على جهازك.</p>
         <div class="sp20grid" style="margin-bottom:14px">
           <template x-for="sp in space20List" :key="'sp20-'+sp.key">
-            <button type="button" class="sp20card" :style="'--spc:'+sp.color" @click="openSpace20(sp.key)">
+            <button type="button" class="sp20card" :style="'--spc:'+sp.color+(space20IsHidden(sp.key)?';opacity:.45':'')" @click="openSpace20(sp.key)">
               <span class="ic" x-text="sp.icon" aria-hidden="true"></span>
               <b x-text="sp.label"></b>
-              <small x-text="space20OpenCount(sp.key) ? fmtPlain(space20OpenCount(sp.key))+' مفتوح' : 'فاضية'"></small>
+              <small x-text="space20IsHidden(sp.key) ? 'مخفية' : (space20IsPinned(sp.key) ? '📌 مثبتة' : (space20OpenCount(sp.key) ? fmtPlain(space20OpenCount(sp.key))+' مفتوح' : 'فاضية'))"></small>
             </button>
           </template>
+        </div>
+        <div class="feelset" style="margin-bottom:14px">
+          <button type="button" class="frow" @click="toggleDashPref('showPulse')"><span>نبض اليوم في الرئيسية</span><span class="sw" :class="settings.spacePrefs.showPulse!==false?'on':''"></span></button>
+          <button type="button" class="frow" @click="toggleDashPref('showSpacesHome')"><span>مساحات العشرين في الرئيسية</span><span class="sw" :class="settings.spacePrefs.showSpacesHome!==false?'on':''"></span></button>
         </div>
         <h3>غيّر المود</h3>
         <template x-for="m in lifeModes" :key="'sw-'+m.key">
@@ -7497,6 +7501,8 @@
           <span class="sp20card" style="min-height:0;padding:0;border:0;background:transparent"><span class="ic" :style="'background:'+space20Current.color" x-text="space20Current.icon"></span></span>
           <div style="flex:1"><h3 style="margin:0" x-text="space20Current.label"></h3>
           <p class="mh-sub" style="margin:2px 0 0" x-text="space20Current.hint"></p></div>
+          <button type="button" class="btn sm ghost" @click="toggleSpace20Pin(space20Current.key)" x-text="space20IsPinned(space20Current.key)?'إلغاء التثبيت':'📌 ثبّت'"></button>
+          <button type="button" class="btn sm ghost" @click="toggleSpace20Hidden(space20Current.key)" x-text="space20IsHidden(space20Current.key)?'إظهار':'إخفاء'"></button>
           <button type="button" class="btn sm ghost" @click="space20Open=''">رجوع</button>
         </div>
         <div class="sp20secs" role="tablist" aria-label="أقسام المساحة">
@@ -13133,7 +13139,7 @@ const PREFS_KEYS = ['zakatRate', 'lastBackupAt', 'weekReviewAt', 'digits', 'them
   /* v2.4 تحصيل محلي */ 'reminderTemplates', 'reminderLog', 'personTags',
   /* v2.6 */ 'heroMode',
   /* v2.7 */ 'insightDismissals',
-  /* v2.8–v2.22 */ 'modules', 'commissions', 'catalog', 'auditLog', 'shoppingItems', 'priceMemory', 'yearPlan', 'business', 'wellness', 'lifeWheel', 'lifeSpace', 'modeData', 'healthMeasures', 'spaces20'];
+  /* v2.8–v2.22 */ 'modules', 'commissions', 'catalog', 'auditLog', 'shoppingItems', 'priceMemory', 'yearPlan', 'business', 'wellness', 'lifeWheel', 'lifeSpace', 'modeData', 'healthMeasures', 'spaces20', 'spacePrefs'];
 /* v2.35 قياسات صحة محلية: قائمة محدودة ومحققة، تدخل النسخة الاحتياطية */
 const cleanHealthMeasures = v => (Array.isArray(v) ? v : [])
   .filter(m => m && typeof m === 'object' && ['weight','pressure','sugar','note'].includes(m.kind) &&
@@ -13185,6 +13191,14 @@ const cleanSpaces20 = v => {
   return out;
 };
 
+/* تفعيل/إخفاء وتثبيت المساحات + تخصيص الرئيسية (برومبت GPT: Modular + Dashboard customization) */
+const cleanSpacePrefs = v => {
+  const keys = SPACE20.map(x => x.key);
+  const pick = a => [...new Set((Array.isArray(a) ? a : []).filter(k => keys.includes(k)))].slice(0, 20);
+  const o = (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
+  return { pinned: pick(o.pinned), hidden: pick(o.hidden),
+    showPulse: o.showPulse !== false, showSpacesHome: o.showSpacesHome !== false };
+};
 const cleanSettingsRows = rows => {
   const out = [];
   for (const r of (rows || [])) {
@@ -13270,6 +13284,7 @@ const cleanSettingsRows = rows => {
       v.wellness = cleanWellness(v.wellness);
       v.healthMeasures = cleanHealthMeasures(v.healthMeasures);
       v.spaces20 = cleanSpaces20(v.spaces20);
+      v.spacePrefs = cleanSpacePrefs(v.spacePrefs);
       v.lifeWheel = cleanLifeWheel(v.lifeWheel);
       v.lifeSpace = cleanLifeSpace(v.lifeSpace);
       v.modeData = cleanModeData(v.modeData);
@@ -13896,7 +13911,7 @@ function appData() {
       reminderTemplates: cleanReminderTemplates(null), reminderLog: {},
       personTags: {}, heroMode: 'available', insightDismissals: {},
       modules: modeModulesFor('home'), commissions: [], catalog: [],
-      auditLog: [], shoppingItems: [], priceMemory: [], yearPlan: cleanYearPlan(null), business: cleanBusiness(null), wellness: {}, healthMeasures: [], spaces20: cleanSpaces20(null), lifeWheel: cleanLifeWheel(null), lifeSpace: cleanLifeSpace(null), modeData: cleanModeData(null) },
+      auditLog: [], shoppingItems: [], priceMemory: [], yearPlan: cleanYearPlan(null), business: cleanBusiness(null), wellness: {}, healthMeasures: [], spaces20: cleanSpaces20(null), spacePrefs: cleanSpacePrefs(null), lifeWheel: cleanLifeWheel(null), lifeSpace: cleanLifeSpace(null), modeData: cleanModeData(null) },
     modePickerOpen: false, dailyModePromptOpen: false, lifeSub: 'home', modeSubTab: 'today', modeEnterKey: 0,
     voiceSheetOpen: false, voiceSheetText: '', voiceResult: null, voiceDraftSaved: false, voiceBusy: false,
     sosSheetOpen: false, sosKind: 'دوا', sosAmount: '',
@@ -14827,6 +14842,7 @@ function appData() {
       this.settings.modeData = cleanModeData(this.settings.modeData);
       this.settings.healthMeasures = cleanHealthMeasures(this.settings.healthMeasures);
       this.settings.spaces20 = cleanSpaces20(this.settings.spaces20);
+      this.settings.spacePrefs = cleanSpacePrefs(this.settings.spacePrefs);
     },
     prefsValue() {
       const r = parseZakatRate(this.settings.zakatRate);
@@ -14894,7 +14910,8 @@ function appData() {
         business: cleanBusiness(this.settings.business),
         modeData: cleanModeData(this.settings.modeData),
         healthMeasures: cleanHealthMeasures(this.settings.healthMeasures),
-        spaces20: cleanSpaces20(this.settings.spaces20)
+        spaces20: cleanSpaces20(this.settings.spaces20),
+        spacePrefs: cleanSpacePrefs(this.settings.spacePrefs)
       };
     },
     async savePrefs() {
@@ -17263,6 +17280,37 @@ function appData() {
       this.flash('اتضافت في «' + sp.label + '» — ' + (this.space20Section || sp.sections[0]));
     },
     async toggleSpace20Item(it) { it.done = !it.done; await this.savePrefs(); },
+    get space20HomeList() {
+      const prefs = cleanSpacePrefs(this.settings.spacePrefs);
+      const visible = SPACE20.filter(sp => !prefs.hidden.includes(sp.key));
+      const pinned = prefs.pinned.map(k => visible.find(sp => sp.key === k)).filter(Boolean);
+      const rest = visible.filter(sp => !prefs.pinned.includes(sp.key));
+      return pinned.concat(rest).slice(0, 8);
+    },
+    space20IsPinned(key) { return cleanSpacePrefs(this.settings.spacePrefs).pinned.includes(key); },
+    space20IsHidden(key) { return cleanSpacePrefs(this.settings.spacePrefs).hidden.includes(key); },
+    async toggleSpace20Pin(key) {
+      const prefs = cleanSpacePrefs(this.settings.spacePrefs);
+      prefs.pinned = prefs.pinned.includes(key) ? prefs.pinned.filter(k => k !== key) : prefs.pinned.concat(key);
+      prefs.hidden = prefs.hidden.filter(k => k !== key);
+      this.settings.spacePrefs = prefs;
+      await this.savePrefs();
+      this.flash(prefs.pinned.includes(key) ? 'اتثبتت في الرئيسية' : 'اتشال التثبيت');
+    },
+    async toggleSpace20Hidden(key) {
+      const prefs = cleanSpacePrefs(this.settings.spacePrefs);
+      prefs.hidden = prefs.hidden.includes(key) ? prefs.hidden.filter(k => k !== key) : prefs.hidden.concat(key);
+      if (prefs.hidden.includes(key)) prefs.pinned = prefs.pinned.filter(k => k !== key);
+      this.settings.spacePrefs = prefs;
+      await this.savePrefs();
+      this.flash(prefs.hidden.includes(key) ? 'اتخفت من الرئيسية — لسه موجودة هنا' : 'رجعت تظهر');
+    },
+    async toggleDashPref(key) {
+      const prefs = cleanSpacePrefs(this.settings.spacePrefs);
+      prefs[key] = !prefs[key];
+      this.settings.spacePrefs = prefs;
+      await this.savePrefs();
+    },
     async removeSpace20Item(it) {
       const sp = this.space20Current;
       if (!sp) return;
