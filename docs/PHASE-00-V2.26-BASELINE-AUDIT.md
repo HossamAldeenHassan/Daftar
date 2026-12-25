@@ -57,3 +57,39 @@ A separate `MODULE_DEFS` registry contains seven optional modules: agenda, clien
 ## 6. Scope and evidence discipline
 
 This document records static facts and the one observed build run. It does not certify real-device behavior, microphone operation, backup/restore, financial correctness, or end-to-end purchase deductions. Those require dedicated tests later.
+
+
+## 7. Mode-to-view mapping — first pass
+
+The mode-specific view blocks are embedded in the Today page, with visibility conditions on `settings.lifeMode`. First-pass registry-to-view mapping:
+
+| Mode key | Mode label | Main data/view areas found |
+|---|---|---|
+| `home` | البيت | Shared shopping list, home envelopes, medications, repairs, emergency shortcut, home events |
+| `needs` | الطلبات | Shared shopping items sorted by priority; add item, price, shop and photo |
+| `personal` | الشخصي | Steps, meals, books, series, daily notes |
+| `out` | الخروجات | Monthly outing budget/summary, outing records, outing gear |
+| `work` | الشغل والبيع | Orders, clients/projects, work account and collected profit summary |
+| `employee` | الموظف | Work-hours log and payday countdown |
+| `study` | الطالب | Lessons, homework/requirements, due dates, focus time |
+| `teach` | المعلم | Lesson preparation, student association, correction counts |
+| `kids` | ركن الأطفال | Child-specific view and child savings/games |
+| `occ` | المناسبات | Occasions, book-fair preparation, occasion-linked shopping |
+
+This is a source-code inventory, not a statement that each workflow has passed functional tests.
+
+## 8. High-priority structural lead: shared Today content
+
+The outer `legacyTodayTools` details wrapper is hidden only when `settings.lifeMode === 'kids'`. Therefore, its contents are eligible to render in the other nine modes unless a nested condition hides them. The wrapper includes a large legacy set of controls, while mode-specific blocks also exist in the same Today page.
+
+This is a plausible source of the user's reported cross-mode mixing, but the static inspection does not yet prove which individual controls are visible simultaneously. The next pass must inspect nested conditions and capture a complete mode visibility matrix before changing any wrapper or moving content.
+
+## 9. Shared data and cross-mode relationships to verify
+
+- The home and needs modes explicitly describe the same shopping list; they are related views, not independent shopping stores.
+- Home and outing summaries both read shared household envelope/budget data.
+- The work mode links into the shared work, clients, and money tabs.
+- Student, teacher, and employee records are stored under `settings.modeData` subtrees.
+- Occasion shopping items are linked through `occasionId` and share the shopping-items collection.
+
+These relationships must be preserved during any later mode separation. Do not split or duplicate the underlying data merely to make the screens look independent.
