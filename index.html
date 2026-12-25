@@ -6,7 +6,7 @@
 <!-- CSP: 'unsafe-eval' is required by bundled Alpine.js 3.14.1 expression evaluator; no external scripts/CDNs, network restricted to GitHub version check only. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' https://raw.githubusercontent.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>دفتر</title>
-<meta name="theme-color" content="#f4ecdb">
+<meta name="theme-color" content="#0b0a08">
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -17,17 +17,23 @@
 (function(){try{
   var t=localStorage.getItem('daftar-theme');
   var c=localStorage.getItem('daftar-color-theme');
-  document.documentElement.dataset.color=['green','blue','violet'].includes(c)?c:'green';
+  /* v2.35: الهوية النحاسية الجديدة هي الافتراضية؛ مرة واحدة بس بنحوّل
+     اللي على الافتراضي القديم، وبعدها اختيار المستخدم يفضل زي ما هو */
+  if(!localStorage.getItem('daftar-copper-v235')){
+    localStorage.setItem('daftar-copper-v235','1');
+    if(!c||c==='green'){ c='copper'; localStorage.setItem('daftar-color-theme','copper'); }
+  }
+  document.documentElement.dataset.color=['copper','green','blue','violet'].includes(c)?c:'copper';
   /* صباحي فاتح، مسائي داكن، وتلقائي حسب ساعة الجهاز */
   var h=new Date().getHours();
   var dark=t==='dark'||((!t||t==='auto')&&false);
   if(t==='auto-time') dark=(h<6||h>=18);
   document.documentElement.dataset.theme=dark?'dark':'light';
   document.documentElement.style.colorScheme=dark?'dark':'light';
-}catch(e){document.documentElement.dataset.theme='light';document.documentElement.dataset.color='green';document.documentElement.style.colorScheme='light';}})();
+}catch(e){document.documentElement.dataset.theme='light';document.documentElement.dataset.color='copper';document.documentElement.style.colorScheme='light';}})();
 </script>
 <!--
-  دفتر — v2.21.0
+  دفتر — v2.35.0
   ملف واحد، بدون build، بدون اعتماديات وقت التشغيل.
   المكتبات مضمّنة:
     Dexie 4.0.8      https://unpkg.com/dexie@4.0.8/dist/dexie.min.js
@@ -1389,6 +1395,73 @@
     --hero:#48365f; --hero-2:#38294d; --hero-ink:#f6f0fb; --hero-sub:#ddd0ec; --hero-accent:#eec39b;
     --ok:#a8d8c2; --ok-text:#a8d8c2; --ok-soft:#263e35;
   }
+  /* v2.35 الهوية الرسمية: نحاسي وذهبي على كريمي فاتح / أسود دافئ داكن
+     (من لوجو دفتر الجديد وصور التصميم اللي اختارها حسام) */
+  :root[data-color="copper"]{
+    --bg:#f6f1e7; --bg-2:#efe6d6; --surface:#fffdf8; --surface-2:#faf4e8; --surface-3:#ffffff;
+    --line:#e3d5bd; --line-2:#eee2cc; --text:#191c26; --text-2:#4a4238; --text-3:#6b5f4e;
+    --gold:#c96f3b; --gold-text:#a35424; --gold-deco:#e58b4e; --gold-2:#e3c39a;
+    --gold-soft:#f7e8d8; --gold-grad:#fdf6ea; --on-gold:#fff8ee;
+    --blue:#2e7d78; --blue-soft:#e0efec; --blue-text:#22655f;
+    --ink:#191c26; --ink-2:#2b2f3d; --ink-bg:#191c26; --on-ink:#f6ead6; --toast-bg:#191c26;
+    --topbar-bg:rgba(255,253,248,.92); --mobilebar-bg:rgba(255,253,248,.97);
+    --glow-1:#f3e3c8; --glow-2:#f7e8d8; --day-today:#fdf3e2; --cream-2:#faf2e2;
+    --hero:#1d1a16; --hero-2:#14110d; --hero-ink:#f8f1e2; --hero-sub:#d9c8a8; --hero-accent:#e58b4e;
+    --ok:#3f7a52; --ok-text:#336544; --ok-soft:#e6f0e4;
+    --warn:#9a5a12; --warn-soft:#f9ecd4;
+    --bad:#b04a2e; --bad-text:#9c3f26; --bad-soft:#f9e4da;
+  }
+  :root[data-color="copper"][data-theme="dark"]{
+    --bg:#0b0a08; --bg-2:#12100d; --surface:#16130f; --surface-2:#1d1913; --surface-3:#26201a;
+    --line:#3d3325; --line-2:#2c261c; --text:#f6efe0; --text-2:#e3d5ba; --text-3:#c4b294;
+    --gold:#e58b4e; --gold-text:#f0a468; --gold-deco:#efc886; --gold-2:#6e5638;
+    --gold-soft:#2e2114; --gold-grad:#241a10; --on-gold:#241408;
+    --blue:#7fc4bd; --blue-soft:#17302d; --blue-text:#a5d8d2;
+    --ink:#f6efe0; --ink-2:#e8dcc2; --ink-bg:#e58b4e; --on-ink:#241408; --toast-bg:#26201a;
+    --topbar-bg:rgba(18,16,13,.94); --mobilebar-bg:rgba(22,19,15,.97);
+    --glow-1:#2a1e10; --glow-2:#1d160d; --day-today:#2a2114; --cream-2:#1d1913;
+    --hero:#1d1710; --hero-2:#120e09; --hero-ink:#f8f1e2; --hero-sub:#d9c8a8; --hero-accent:#e58b4e;
+    --ok:#a8d8b4; --ok-text:#a8d8b4; --ok-soft:#1e2e20;
+    --warn:#efc886; --warn-soft:#33270f;
+    --bad:#f0a08e; --bad-text:#f4b3a2; --bad-soft:#3a211a;
+    --sh:0 16px 36px -24px rgba(0,0,0,.9); --sh-sm:0 10px 24px -18px rgba(0,0,0,.85);
+  }
+  :root[data-color="copper"][data-theme="light"]{--text-2:#4a4238;--text-3:#63563f}
+  :root[data-color="copper"][data-theme="dark"]{--text-2:#ecdfc6;--text-3:#d3bf9c}
+  /* شعار دفتر: كلمة دفتر + نقطتان معيّنتان + شريط علامة نحاسي/ذهبي */
+  .brandmark{display:inline-flex;align-items:center;gap:7px}
+  .brandmark .bword{font-weight:900;font-size:19px;letter-spacing:0;color:var(--text);line-height:1}
+  .brandmark svg{flex:0 0 auto}
+  /* نبض اليوم: قوس تقدم حقيقي من مهام وعادات النهاردة */
+  .pulsecard{background:var(--hero);border:1px solid var(--line);
+    border-radius:26px;padding:18px;color:var(--hero-ink);position:relative;overflow:hidden}
+  .pulsecard::after{content:"";position:absolute;inset-inline-end:-70px;top:-90px;width:220px;height:220px;
+    border-radius:50%;background:var(--hero-accent);opacity:.10;pointer-events:none}
+  .pulse-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;position:relative;z-index:1}
+  .pulse-top .greet2{font-size:var(--fs-xl);font-weight:900;line-height:1.25}
+  .pulse-top .pdate{color:var(--hero-sub);font-size:var(--fs-sm);margin-top:2px}
+  .pulse-arc{display:grid;place-items:center;margin:6px 0 2px;position:relative;z-index:1}
+  .pulse-arc .pct{font-size:42px;font-weight:900;line-height:1;color:var(--hero-accent);font-variant-numeric:tabular-nums}
+  .pulse-arc .plbl{color:var(--hero-sub);font-size:var(--fs-sm);font-weight:700;margin-top:3px}
+  .pulse-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;position:relative;z-index:1;margin-top:8px}
+  .pulse-stats .pv{font-size:var(--fs-lg);font-weight:800;font-variant-numeric:tabular-nums}
+  .pulse-stats .pk{color:var(--hero-sub);font-size:var(--fs-xs);font-weight:700}
+  .pulse-focus{position:relative;z-index:1;margin-top:14px;border-top:1px solid rgba(239,200,134,.22);padding-top:12px}
+  .pulse-focus h3{margin:0 0 8px;font-size:var(--fs-md)}
+  .pulse-focus .pf-row{display:flex;align-items:center;gap:9px;padding:7px 0}
+  .pulse-focus .pf-row .t{flex:1;min-width:0;overflow-wrap:anywhere}
+  .pulse-focus .pf-check{width:30px;height:30px;border-radius:50%;border:2px solid var(--hero-accent);
+    background:transparent;color:var(--hero-accent);cursor:pointer;flex:0 0 auto;font-size:15px;line-height:1}
+  .pulse-evening{position:relative;z-index:1;margin-top:10px;color:var(--hero-sub);font-size:var(--fs-sm);
+    display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  /* مساحات الحياة الخمس */
+  .spacesgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .spacecard{text-align:start;border:1.5px solid var(--line);border-radius:20px;padding:14px;font:inherit;
+    cursor:pointer;color:var(--text);background:var(--surface-2);min-height:104px;display:flex;flex-direction:column;gap:4px}
+  .spacecard .sico2{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:19px;
+    background:color-mix(in srgb,var(--spc) 22%,transparent)}
+  .spacecard b{font-size:var(--fs-md)} .spacecard span{color:var(--text-2);font-size:var(--fs-sm);line-height:1.5}
+  .spacecard[aria-pressed="true"]{border-color:var(--spc);box-shadow:inset 0 0 0 1px var(--spc)}
   .theme-swatches{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
   .theme-swatch{min-height:48px;border:1.5px solid var(--line);background:var(--surface);color:var(--text);
     border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
@@ -1774,7 +1847,7 @@
   .ptabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .ptabs::-webkit-scrollbar{display:none}
   .ptabs button{flex:none;min-height:40px;border:1px solid var(--line);background:transparent;color:var(--text-2);font:inherit;font-size:13px;font-weight:600;padding:8px 15px;border-radius:99px;cursor:pointer;white-space:nowrap}
-  .ptabs button.on{background:var(--green-soft);color:var(--gold-text);border-color:rgba(74,222,128,.28);font-weight:700}
+  .ptabs button.on{background:var(--gold-soft);color:var(--gold-text);border-color:var(--gold);font-weight:700}
   @media (max-width:360px){.ptabs{gap:6px}.ptabs button{padding:7px 11px;font-size:12px}}
 
   /* شريط الأسبوع القابل للسحب تحت الصباع */
@@ -1985,12 +2058,15 @@
   <header class="topbar">
     <h1 class="sr-only">دفتر</h1>
     <div class="who">
-      <div class="avatar" x-text="userInitial"></div>
+      <div class="brandmark" aria-label="دفتر">
+        <svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="12" fill="#16130f"/><path d="M20.2 15.8v22.6L24 33.6l3.8 4.8V15.8" fill="none" stroke="#e58b4e" stroke-width="4" stroke-linejoin="round"/><path d="M24 33.6l3.8 4.8V15.8" fill="none" stroke="#efc886" stroke-width="4" stroke-linejoin="round"/><rect x="13.5" y="6.5" width="7" height="7" rx="1.5" transform="rotate(45 17 10)" fill="#efc886"/><rect x="27.5" y="6.5" width="7" height="7" rx="1.5" transform="rotate(45 31 10)" fill="#e58b4e"/></svg>
+        <span class="bword">دفتر</span>
+      </div>
       <div>
         <div class="hello" x-text="greeting || 'أهلاً'"></div>
         <div class="name" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
           <span x-text="userName"></span>
-          <span class="verbadge" dir="ltr">v2.24.0</span>
+          <span class="verbadge" dir="ltr" x-text="'v'+appVersion"></span>
         </div>
       </div>
     </div>
@@ -2093,6 +2169,47 @@
 
       <!-- ============ النهاردة / شاشة المود الموحّدة (v2.22.0) ============ -->
       <section role="tabpanel" aria-label="النهاردة" x-show="tab==='today'" style="display:flex;flex-direction:column;gap:12px">
+        <!-- v2.35 نبض اليوم: تقدم حقيقي من مهام وعادات ومواعيد النهاردة -->
+        <div class="pulsecard" x-show="settings.lifeMode!=='kids'" aria-label="نبض اليوم">
+          <div class="pulse-top">
+            <div>
+              <div class="greet2" x-text="(greeting || 'أهلاً') + (userName ? '، ' + userName : '')"></div>
+              <div class="pdate" x-text="dateLabel"></div>
+            </div>
+            <button type="button" class="btn sm ghost" style="color:var(--hero-sub);border-color:rgba(239,200,134,.35)" @click="modePickerOpen=true">مساحات الحياة</button>
+          </div>
+          <div class="pulse-arc">
+            <svg width="210" height="118" viewBox="0 0 210 118" aria-hidden="true">
+              <path d="M18 108 A92 92 0 0 1 192 108" fill="none" stroke="rgba(239,200,134,.18)" stroke-width="13" stroke-linecap="round"/>
+              <path d="M18 108 A92 92 0 0 1 192 108" fill="none" stroke="#e58b4e" stroke-width="13" stroke-linecap="round"
+                    pathLength="100" :stroke-dasharray="dayPulse.pct + ' 100'"/>
+            </svg>
+            <div style="margin-top:-72px;text-align:center">
+              <div class="pct" x-text="fmtPlain(dayPulse.pct) + '%'"></div>
+              <div class="plbl">نبض اليوم</div>
+            </div>
+          </div>
+          <div class="pulse-stats">
+            <div><div class="pv" x-text="fmtPlain(dayPulse.tasksDone) + '/' + fmtPlain(dayPulse.tasksTotal)"></div><div class="pk">مهام</div></div>
+            <div><div class="pv" x-text="fmtPlain(todayEvents.length)"></div><div class="pk">مواعيد</div></div>
+            <div><div class="pv" x-text="fmtPlain(habitsDoneToday) + '/' + fmtPlain(habits.length)"></div><div class="pk">عادات</div></div>
+          </div>
+          <div class="pulse-focus">
+            <h3>التركيز النهاردة</h3>
+            <template x-for="t in todayTasks.slice(0,3)" :key="'pf-'+t.id">
+              <div class="pf-row">
+                <button type="button" class="pf-check" @click="completeTask(t)" :aria-label="'خلّص: ' + t.title">✓</button>
+                <span class="t" x-text="t.title"></span>
+                <span class="pill" x-show="t.priority" x-text="t.priority"></span>
+              </div>
+            </template>
+            <p x-show="!todayTasks.length" style="color:var(--hero-sub);margin:0">مفيش مهام النهاردة — أضف تلاتة وابدأ.</p>
+          </div>
+          <div class="pulse-evening">
+            <span>ملخص المساء</span>
+            <span x-text="'خلصت ' + fmtPlain(dayPulse.doneTotal) + ' · فاضل ' + fmtPlain(dayPulse.leftTotal)"></span>
+          </div>
+        </div>
         <div class="modehub screen-enter" :data-mode="settings.lifeMode" :key="'mh-'+modeEnterKey">
           <!-- 1) شريط تبويبات المود -->
           <div class="ptabs" role="tablist" :aria-label="'أقسام ' + currentLifeMode.label">
@@ -2272,6 +2389,45 @@
               <div class="mstat"><div class="k">مياه</div><div class="v" x-text="fmtPlain(waterGlass.ml)"></div><div class="k" style="margin:2px 0 0">مل</div></div>
               <div class="mstat"><div class="k">نوم</div><div class="v" x-text="wellnessToday.sleep?fmtPlain(wellnessToday.sleep)+' س':'—'"></div><div class="k" style="margin:2px 0 0">من 8 س</div></div>
               <div class="mstat"><div class="k">مزاج</div><div class="v" x-text="wellnessToday.mood==='هادي'?'🙂':(wellnessToday.mood==='تمام'?'😄':(wellnessToday.mood==='تعبان'?'😕':(wellnessToday.mood==='مضغوط'?'😞':'—')))"></div><div class="k" style="margin:2px 0 0" x-text="wellnessToday.mood||'لسه'"></div></div>
+            </div>
+            <!-- v2.35 الصحة: نوم آخر ٧ أيام + قياسات محلية -->
+            <div class="mcard-pad" style="display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                <b>النوم آخر ٧ أيام</b>
+                <button type="button" class="btn sm" @click="newEventType='شخصي'; go('agenda')">+ موعد طبي</button>
+              </div>
+              <div style="display:flex;align-items:flex-end;gap:8px;height:74px" aria-label="رسم نوم آخر سبعة أيام">
+                <template x-for="d in sleepWeek" :key="d.iso">
+                  <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end">
+                    <span style="font-size:11px;color:var(--text-2)" x-text="d.sleep ? fmtPlain(d.sleep) : '—'"></span>
+                    <i :style="'display:block;width:100%;max-width:26px;border-radius:7px 7px 3px 3px;background:var(--gold-deco);height:' + Math.max(4, d.sleep * 6) + 'px'"></i>
+                    <span style="font-size:11px;color:var(--text-3)" x-text="d.label"></span>
+                  </div>
+                </template>
+              </div>
+              <b>قياسات الصحة</b>
+              <div class="inline" style="gap:8px;flex-wrap:wrap">
+                <select x-model="healthForm.kind" aria-label="نوع القياس" style="max-width:130px">
+                  <option value="weight">وزن (كجم)</option>
+                  <option value="pressure">ضغط</option>
+                  <option value="sugar">سكر</option>
+                  <option value="note">ملاحظة</option>
+                </select>
+                <input x-model="healthForm.value" inputmode="decimal" placeholder="القيمة" aria-label="قيمة القياس" style="flex:1;min-width:100px">
+                <input x-model="healthForm.note" placeholder="ملاحظة (اختياري)" aria-label="ملاحظة القياس" style="flex:1;min-width:120px">
+                <button type="button" class="btn primary" @click="saveHealthMeasure()">سجّل</button>
+              </div>
+              <div class="list">
+                <template x-for="m in healthMeasuresRecent" :key="m.id">
+                  <div class="item">
+                    <span class="pill" x-text="healthKindLabel(m.kind)"></span>
+                    <div class="grow"><p class="title" x-text="m.value"></p>
+                      <p class="sub" x-text="shortDate(m.date) + (m.note ? ' · ' + m.note : '')"></p></div>
+                    <button type="button" class="btn sm tall ghost" @click="deleteHealthMeasure(m)" :aria-label="'احذف قياس ' + m.value">حذف</button>
+                  </div>
+                </template>
+                <div class="empty" x-show="!healthMeasuresRecent.length"><b>مفيش قياسات لسه</b>سجّل وزنك أو ضغطك أو سكرك وهتفضل محلية على جهازك.</div>
+              </div>
             </div>
             <div class="mcard-pad">
               <div style="display:flex;align-items:center;gap:8px">
@@ -2611,6 +2767,7 @@
 
         <!-- شريط السمات الملصق بوضوح بالكلام -->
         <div class="themebar themequick" role="group" aria-label="تبديل السمة والمظهر بسرعة">
+          <button type="button" class="themepill" :aria-pressed="settings.colorTheme==='copper'" @click="setColorTheme('copper')"><i style="background:#e58b4e"></i><span>نحاسي</span></button>
           <button type="button" class="themepill" :aria-pressed="settings.colorTheme==='green'" @click="setColorTheme('green')"><i style="background:#5c7a45"></i><span>أخضر</span></button>
           <button type="button" class="themepill" :aria-pressed="settings.colorTheme==='blue'" @click="setColorTheme('blue')"><i style="background:#4f7f9b"></i><span>أزرق</span></button>
           <button type="button" class="themepill" :aria-pressed="settings.colorTheme==='violet'" @click="setColorTheme('violet')"><i style="background:#7d639b"></i><span>بنفسجي</span></button>
@@ -3473,12 +3630,58 @@
           </div>
         </div>
 
-        <!-- Phase 2B: أسبوع / شهر -->
+        <!-- v2.35 التقويم الموحّد: يوم / أسبوع / شهر / قائمة + فلتر نوع -->
         <div class="seg" role="tablist" aria-label="عرض الأجندة">
+          <button type="button" role="tab" :aria-selected="agendaView==='day'"
+                  :class="agendaView==='day' ? 'on' : ''" @click="agendaView='day'">يوم</button>
           <button type="button" role="tab" :aria-selected="agendaView==='week'"
                   :class="agendaView==='week' ? 'on' : ''" @click="agendaView='week'">أسبوع</button>
           <button type="button" role="tab" :aria-selected="agendaView==='month'"
                   :class="agendaView==='month' ? 'on' : ''" @click="agendaView='month'">شهر</button>
+          <button type="button" role="tab" :aria-selected="agendaView==='list'"
+                  :class="agendaView==='list' ? 'on' : ''" @click="agendaView='list'">قائمة</button>
+        </div>
+        <div class="seg" role="tablist" aria-label="فلتر نوع عناصر التقويم" x-show="agendaView==='day' || agendaView==='list'">
+          <button type="button" role="tab" :aria-selected="agendaFilter==='all'" :class="agendaFilter==='all' ? 'on' : ''" @click="agendaFilter='all'">الكل</button>
+          <button type="button" role="tab" :aria-selected="agendaFilter==='event'" :class="agendaFilter==='event' ? 'on' : ''" @click="agendaFilter='event'">مواعيد</button>
+          <button type="button" role="tab" :aria-selected="agendaFilter==='task'" :class="agendaFilter==='task' ? 'on' : ''" @click="agendaFilter='task'">مهام</button>
+        </div>
+        <div class="card" x-show="agendaView==='day'" x-cloak>
+          <div class="card-head">
+            <h2 x-text="dayName(selectedDay || today) + ' ' + shortDate(selectedDay || today) + ((selectedDay || today) === today ? ' — النهاردة' : '')"></h2>
+            <div class="inline">
+              <button class="btn sm tall" @click="shiftAgendaDay(-1)" aria-label="اليوم اللي فات">‹ اللي فات</button>
+              <button class="btn sm tall ghost" @click="pickCalDay(today)">النهاردة</button>
+              <button class="btn sm tall" @click="shiftAgendaDay(1)" aria-label="اليوم اللي جاي">اللي جاي ›</button>
+            </div>
+          </div>
+          <div class="list">
+            <template x-for="it in agendaDayItems" :key="it.kind+it.id">
+              <div class="item">
+                <span class="pill" :class="it.kind==='event' ? 'blue' : ''" x-text="it.kind==='event' ? 'موعد' : 'مهمة'"></span>
+                <div class="grow"><p class="title" :style="it.done ? 'text-decoration:line-through;color:var(--text-3)' : ''" x-text="it.title"></p>
+                  <p class="sub" x-text="it.sub"></p></div>
+                <button class="btn sm tall ghost" x-show="it.kind==='event'" @click="editEvent(it.raw)">تعديل</button>
+                <button class="btn sm tall" x-show="it.kind==='task' && !it.done" @click="completeTask(it.raw)">خلصت</button>
+              </div>
+            </template>
+            <div class="empty" x-show="!agendaDayItems.length"><b>اليوم فاضي</b>مفيش مواعيد ولا مهام في اليوم ده بالفلتر ده.</div>
+          </div>
+        </div>
+        <div class="card" x-show="agendaView==='list'" x-cloak>
+          <div class="card-head"><h2>القادم</h2><span class="muted">مواعيد ومهام جاية مرتبة بالتاريخ</span></div>
+          <div class="list">
+            <template x-for="it in agendaListItems" :key="'al'+it.kind+it.id">
+              <div class="item">
+                <span class="pill" :class="it.kind==='event' ? 'blue' : ''" x-text="it.kind==='event' ? 'موعد' : 'مهمة'"></span>
+                <div class="grow"><p class="title" x-text="it.title"></p>
+                  <p class="sub" x-text="dayName(it.date) + ' ' + shortDate(it.date) + (it.sub ? ' · ' + it.sub : '')"></p></div>
+                <button class="btn sm tall ghost" x-show="it.kind==='event'" @click="editEvent(it.raw)">تعديل</button>
+                <button class="btn sm tall" x-show="it.kind==='task'" @click="completeTask(it.raw)">خلصت</button>
+              </div>
+            </template>
+            <div class="empty" x-show="!agendaListItems.length"><b>مفيش حاجة جاية</b>ضيف موعد أو مهمة بتاريخ وهتظهر هنا.</div>
+          </div>
         </div>
         <div class="card" x-show="agendaView==='month'" x-cloak>
           <div class="card-head">
@@ -5519,6 +5722,8 @@
             <input id="newTaskInput" placeholder="اسم المهمة" x-model="newTask"
                    :aria-invalid="!!errs.task" aria-describedby="taskErr"
                    @input="clearErr('task')" @keydown.enter="saveTask()">
+            <label class="sr-only" for="newTaskNote">وصف المهمة</label>
+            <input id="newTaskNote" placeholder="وصف أو تفاصيل (اختياري)" x-model="newTaskNote" maxlength="1000" style="flex:1;min-width:160px">
             <label class="sr-only" for="newTaskProject">المشروع</label>
             <select id="newTaskProject" x-model="newTaskProject" style="max-width:180px">
               <option value="">بدون مشروع</option>
@@ -6813,6 +7018,10 @@
               <p class="muted" style="margin:4px 0 0">تغيير الوضع مش بيحذف بياناتك — بيبدّل الأقسام الظاهرة بس.</p></div>
             <div class="full"><label>سمة اللون</label>
               <div class="theme-swatches theme-preview-grid" role="group" aria-label="سمة اللون">
+                <button type="button" class="theme-swatch theme-prev" style="--tp-bg:#16130f;--tp-fg:#f6efe0" :aria-pressed="settings.colorTheme==='copper'" @click="setColorTheme('copper')">
+                  <span class="tp-sw"><i style="background:#e58b4e"></i><i style="background:#efc886"></i><i style="background:#16130f"></i></span>
+                  <b>نحاسي دفتر</b>
+                </button>
                 <button type="button" class="theme-swatch theme-prev" style="--tp-bg:#f4ecdb;--tp-fg:#1d2b38" :aria-pressed="settings.colorTheme==='green'" @click="setColorTheme('green')">
                   <span class="tp-sw"><i style="background:#5c7a45"></i><i style="background:#c97b1e"></i><i style="background:#efe4ce"></i></span>
                   <b>أخضر هادئ</b>
@@ -7145,7 +7354,19 @@
     <div class="msheet" id="sh-switch" @click.self="modePickerOpen=false">
       <div class="in" role="dialog" aria-modal="true" aria-labelledby="modePickerTitle"
            @keydown.tab="trapFocus($event)" @keydown.escape="modePickerOpen=false">
-        <h3 id="modePickerTitle">غيّر المود</h3>
+        <h3 id="modePickerTitle">مساحات الحياة</h3>
+        <p class="mh-sub">خمس مساحات تجمع أنماط دفتر العشرة — اختار مساحة وبعدها النمط اللي يناسب يومك.</p>
+        <div class="spacesgrid" style="margin-bottom:14px">
+          <template x-for="sp in lifeSpaces" :key="sp.key">
+            <button type="button" class="spacecard" :style="'--spc:'+sp.color"
+                    :aria-pressed="sp.modes.includes(settings.lifeMode)" @click="openSpace(sp)">
+              <span class="sico2" x-text="sp.icon" aria-hidden="true"></span>
+              <b x-text="sp.label"></b>
+              <span x-text="sp.hint"></span>
+            </button>
+          </template>
+        </div>
+        <h3>غيّر المود</h3>
         <template x-for="m in lifeModes" :key="'sw-'+m.key">
           <button type="button" class="opt" :class="settings.lifeMode===m.key?'on':''" @click="setLifeMode(m.key)">
             <span x-text="m.icon" aria-hidden="true"></span>
@@ -7191,7 +7412,14 @@
       <div class="in" role="dialog" aria-modal="true" aria-label="فضّي دماغك هنا" @keydown.escape="voiceSheetOpen=false">
         <button type="button" class="xclose" aria-label="إغلاق" @click="voiceSheetOpen=false">✕</button>
         <h2 class="vh1">فضّي دماغك هنا</h2>
-        <p class="vp">اتكلم براحتك — أي حاجة في دماغك هتتسجل، وتترتب لوحدها في المود اللي انت فيه.</p>
+        <p class="vp">اتكلم براحتك — أي حاجة في دماغك هتتسجل، وتترتب لوحدها في المساحة اللي تختارها.</p>
+        <div class="inline" style="gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px" role="tablist" aria-label="المساحة المستهدفة">
+          <template x-for="m in lifeModes" :key="'qc-'+m.key">
+            <button type="button" class="btn sm tall" :class="(voiceTargetMode || settings.lifeMode)===m.key ? 'primary' : ''"
+                    :aria-pressed="(voiceTargetMode || settings.lifeMode)===m.key"
+                    @click="voiceTargetMode=m.key" x-text="m.icon + ' ' + m.label"></button>
+          </template>
+        </div>
         <button type="button" class="vmicbig" x-show="voiceSupported" :class="voiceListening?'on':''" @click="toggleVoiceInSheet()" aria-label="تسجيل صوتي">
           <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="9" y="2.6" width="6" height="10.6" rx="3"/><path d="M5.6 11.6a6.4 6.4 0 0 0 12.8 0"/><path d="M12 18v3.4"/></svg>
         </button>
@@ -7665,7 +7893,7 @@ const MAX_ICS_BYTES = 5 * 1024 * 1024;
 const MAX_ICS_EVENTS = 2000;
 const MAX_MINOR = 1000000000000;               /* ١٠ مليار جنيه بالقروش — سقف أي مبلغ */
 
-const APP_VERSION = '2.34.0';
+const APP_VERSION = '2.35.0';
 const APP_BUILD = 'v' + APP_VERSION;
 /* ملف الإصدار على GitHub: الفحص بيقراه بس، وما بيبعتش أي بيانات أو معرّفات */
 const UPDATE_MANIFEST_URL =
@@ -12024,16 +12252,25 @@ const LIFE_MODE_ALIASES = {
   all: 'home'
 };
 const LIFE_MODES = [
-  { key:'home', icon:'🏠', label:'البيت', hint:'طلبات وتصليحات ومصاريف البيت', tab:'today', work:false, lifeTab:'البيت', lifeView:'home', color:'#4ade80', modules:{agenda:true,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false}, ptabs:[{k:'today',l:'النهاردة'},{k:'shop',l:'مشتريات'},{k:'faults',l:'أعطال'},{k:'money',l:'فلوس',go:'money'}], dock:[{k:'today',i:'◉',l:'النهاردة',sub:'today'},{k:'shop',i:'🛒',l:'مشترياتي',sub:'shop'},{k:'faults',i:'🔧',l:'الأعطال',sub:'faults'},{k:'money',i:'💵',l:'فلوسي',go:'money'}] },
-  { key:'needs', icon:'🛍', label:'الطلبات', hint:'حاجات عايز تشتريها بالأولوية', tab:'today', work:false, lifeTab:'الطلبات', lifeView:'home', color:'#4ade80', modules:{agenda:false,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false}, ptabs:[{k:'all',l:'الكل'},{k:'urgent',l:'مستعجل'},{k:'soon',l:'قريب'},{k:'later',l:'بعيد'}], dock:[{k:'all',i:'◉',l:'الطلبات',sub:'all'},{k:'urgent',i:'⚡',l:'مستعجل',sub:'urgent'},{k:'jars',i:'🏺',l:'حصالات',go:'money'},{k:'home',i:'🏠',l:'البيت',mode:'home'}] },
-  { key:'personal', icon:'🌱', label:'الشخصي', hint:'قراءة ومياه ودوا ومذكرات', tab:'today', work:false, lifeTab:'', lifeView:'', color:'#4ade80', modules:{agenda:true,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false}, ptabs:[{k:'today',l:'النهاردة'},{k:'habits',l:'عاداتي',go:'growth'},{k:'reading',l:'قراءاتي'},{k:'notes',l:'مذكراتي'}], dock:[{k:'today',i:'◉',l:'النهاردة',sub:'today'},{k:'reading',i:'📖',l:'قراءاتي',sub:'reading'},{k:'habits',i:'🔁',l:'عاداتي',go:'growth'},{k:'notes',i:'✍️',l:'مذكراتي',sub:'notes'}] },
-  { key:'out', icon:'🚗', label:'الخروجات', hint:'خروجة وميزانية وتجهيز', tab:'today', work:false, lifeTab:'الخروجات', lifeView:'outings', color:'#4ade80', modules:{agenda:true,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false}, ptabs:[{k:'month',l:'الشهر'},{k:'list',l:'الخروجات'},{k:'prep',l:'التجهيز'}], dock:[{k:'month',i:'◉',l:'النهاردة',sub:'month'},{k:'list',i:'🚗',l:'الخروجات',sub:'list'},{k:'money',i:'💵',l:'مصروفي',go:'money'},{k:'prep',i:'🎒',l:'التجهيز',sub:'prep'}] },
-  { key:'work', icon:'💼', label:'الشغل والبيع', hint:'بضاعة وعملاء وطلبات وربح', tab:'today', work:true, lifeTab:'', lifeView:'', color:'#4ade80', modules:{agenda:true,clients:true,growth:true,commissions:true,catalog:true,reservoir:true,tax:true}, ptabs:[{k:'hub',l:'النهاردة'},{k:'orders',l:'الطلبات',go:'work'},{k:'clients',l:'العملاء',go:'clients'},{k:'money',l:'فلوس',go:'money'}], dock:[{k:'hub',i:'◉',l:'النهاردة',sub:'hub'},{k:'orders',i:'📦',l:'الطلبات',go:'work'},{k:'clients',i:'👥',l:'العملاء',go:'clients'},{k:'money',i:'💵',l:'الفلوس',go:'money'}] },
-  { key:'employee', icon:'👔', label:'الموظف', hint:'ساعات شغل ومهام ومرتب', tab:'today', work:false, lifeTab:'', lifeView:'', color:'#4ade80', modules:{agenda:true,clients:false,growth:true,commissions:false,catalog:false,reservoir:true,tax:false}, ptabs:[{k:'today',l:'النهاردة'},{k:'hours',l:'الساعات'},{k:'tasks',l:'المهام',go:'tasks'},{k:'money',l:'المرتب',go:'money'}], dock:[{k:'today',i:'◉',l:'النهاردة',sub:'today'},{k:'hours',i:'⏱',l:'الساعات',sub:'hours'},{k:'tasks',i:'✓',l:'المهام',go:'tasks'},{k:'money',i:'💵',l:'المرتب',go:'money'}] },
-  { key:'study', icon:'📚', label:'الطالب', hint:'دروس وواجب ومتأخر وتركيز', tab:'today', work:false, lifeTab:'', lifeView:'', color:'#4ade80', modules:{agenda:true,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false}, ptabs:[{k:'lessons',l:'دروسي'},{k:'hw',l:'الواجب'},{k:'late',l:'متأخر'}], dock:[{k:'lessons',i:'◉',l:'النهاردة',sub:'lessons'},{k:'hw',i:'✍️',l:'الواجب',sub:'hw'},{k:'late',i:'⚠️',l:'متأخر',sub:'late'},{k:'goals',i:'🎯',l:'أهدافي',go:'growth'}] },
-  { key:'teach', icon:'🧑‍🏫', label:'المعلم', hint:'تحضير وتصحيح ومتابعة طلاب', tab:'today', work:false, lifeTab:'', lifeView:'', color:'#4ade80', modules:{agenda:true,clients:true,growth:true,commissions:true,catalog:true,reservoir:true,tax:false}, ptabs:[{k:'today',l:'النهاردة'},{k:'prep',l:'التحضير'},{k:'subs',l:'الاشتراكات',go:'money'}], dock:[{k:'today',i:'◉',l:'النهاردة',sub:'today'},{k:'prep',i:'📝',l:'تحضير',sub:'prep'},{k:'clients',i:'👥',l:'الطلاب',go:'clients'},{k:'money',i:'💵',l:'اشتراكات',go:'money'}] },
-  { key:'kids', icon:'🧸', label:'ركن الأطفال', hint:'ألعاب ومصروف وحصالة لبس رمضان', tab:'today', work:false, lifeTab:'ركن الطفل', lifeView:'child', color:'#4ade80', modules:{agenda:false,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false}, ptabs:[{k:'today',l:'يومي'},{k:'games',l:'ألعابي'},{k:'jar',l:'حصالتي'}], dock:[{k:'today',i:'◉',l:'يومي',sub:'today'},{k:'games',i:'🎮',l:'ألعابي',sub:'games'},{k:'jar',i:'🏺',l:'حصالتي',sub:'jar'}] },
-  { key:'occ', icon:'🎉', label:'المناسبات', hint:'رمضان وعيد ومعرض الكتاب ومناسبات', tab:'today', work:false, lifeTab:'المناسبات', lifeView:'home', color:'#4ade80', modules:{agenda:true,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false}, ptabs:[{k:'upcoming',l:'قربت'},{k:'fair',l:'معرض الكتاب'},{k:'prep',l:'التجهيز'},{k:'budget',l:'الميزانية'}], dock:[{k:'upcoming',i:'◉',l:'النهاردة',sub:'upcoming'},{k:'fair',i:'📚',l:'المعرض',sub:'fair'},{k:'prep',i:'🎁',l:'التجهيز',sub:'prep'},{k:'money',i:'💵',l:'الميزانية',go:'money'}] }
+  { key:'home', icon:'🏠', label:'البيت', hint:'طلبات وتصليحات ومصاريف البيت', tab:'today', work:false, lifeTab:'البيت', lifeView:'home', color:'#e58b4e', modules:{agenda:true,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false}, ptabs:[{k:'today',l:'النهاردة'},{k:'shop',l:'مشتريات'},{k:'faults',l:'أعطال'},{k:'money',l:'فلوس',go:'money'}], dock:[{k:'today',i:'◉',l:'النهاردة',sub:'today'},{k:'shop',i:'🛒',l:'مشترياتي',sub:'shop'},{k:'faults',i:'🔧',l:'الأعطال',sub:'faults'},{k:'money',i:'💵',l:'فلوسي',go:'money'}] },
+  { key:'needs', icon:'🛍', label:'الطلبات', hint:'حاجات عايز تشتريها بالأولوية', tab:'today', work:false, lifeTab:'الطلبات', lifeView:'home', color:'#e58b4e', modules:{agenda:false,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false}, ptabs:[{k:'all',l:'الكل'},{k:'urgent',l:'مستعجل'},{k:'soon',l:'قريب'},{k:'later',l:'بعيد'}], dock:[{k:'all',i:'◉',l:'الطلبات',sub:'all'},{k:'urgent',i:'⚡',l:'مستعجل',sub:'urgent'},{k:'jars',i:'🏺',l:'حصالات',go:'money'},{k:'home',i:'🏠',l:'البيت',mode:'home'}] },
+  { key:'personal', icon:'🌱', label:'الشخصي', hint:'قراءة ومياه ودوا ومذكرات', tab:'today', work:false, lifeTab:'', lifeView:'', color:'#3fa08a', modules:{agenda:true,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false}, ptabs:[{k:'today',l:'النهاردة'},{k:'habits',l:'عاداتي',go:'growth'},{k:'reading',l:'قراءاتي'},{k:'notes',l:'مذكراتي'}], dock:[{k:'today',i:'◉',l:'النهاردة',sub:'today'},{k:'reading',i:'📖',l:'قراءاتي',sub:'reading'},{k:'habits',i:'🔁',l:'عاداتي',go:'growth'},{k:'notes',i:'✍️',l:'مذكراتي',sub:'notes'}] },
+  { key:'out', icon:'🚗', label:'الخروجات', hint:'خروجة وميزانية وتجهيز', tab:'today', work:false, lifeTab:'الخروجات', lifeView:'outings', color:'#c96f9b', modules:{agenda:true,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false}, ptabs:[{k:'month',l:'الشهر'},{k:'list',l:'الخروجات'},{k:'prep',l:'التجهيز'}], dock:[{k:'month',i:'◉',l:'النهاردة',sub:'month'},{k:'list',i:'🚗',l:'الخروجات',sub:'list'},{k:'money',i:'💵',l:'مصروفي',go:'money'},{k:'prep',i:'🎒',l:'التجهيز',sub:'prep'}] },
+  { key:'work', icon:'💼', label:'الشغل والبيع', hint:'بضاعة وعملاء وطلبات وربح', tab:'today', work:true, lifeTab:'', lifeView:'', color:'#d9a441', modules:{agenda:true,clients:true,growth:true,commissions:true,catalog:true,reservoir:true,tax:true}, ptabs:[{k:'hub',l:'النهاردة'},{k:'orders',l:'الطلبات',go:'work'},{k:'clients',l:'العملاء',go:'clients'},{k:'money',l:'فلوس',go:'money'}], dock:[{k:'hub',i:'◉',l:'النهاردة',sub:'hub'},{k:'orders',i:'📦',l:'الطلبات',go:'work'},{k:'clients',i:'👥',l:'العملاء',go:'clients'},{k:'money',i:'💵',l:'الفلوس',go:'money'}] },
+  { key:'employee', icon:'👔', label:'الموظف', hint:'ساعات شغل ومهام ومرتب', tab:'today', work:false, lifeTab:'', lifeView:'', color:'#d9a441', modules:{agenda:true,clients:false,growth:true,commissions:false,catalog:false,reservoir:true,tax:false}, ptabs:[{k:'today',l:'النهاردة'},{k:'hours',l:'الساعات'},{k:'tasks',l:'المهام',go:'tasks'},{k:'money',l:'المرتب',go:'money'}], dock:[{k:'today',i:'◉',l:'النهاردة',sub:'today'},{k:'hours',i:'⏱',l:'الساعات',sub:'hours'},{k:'tasks',i:'✓',l:'المهام',go:'tasks'},{k:'money',i:'💵',l:'المرتب',go:'money'}] },
+  { key:'study', icon:'📚', label:'الطالب', hint:'دروس وواجب ومتأخر وتركيز', tab:'today', work:false, lifeTab:'', lifeView:'', color:'#d9a441', modules:{agenda:true,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false}, ptabs:[{k:'lessons',l:'دروسي'},{k:'hw',l:'الواجب'},{k:'late',l:'متأخر'}], dock:[{k:'lessons',i:'◉',l:'النهاردة',sub:'lessons'},{k:'hw',i:'✍️',l:'الواجب',sub:'hw'},{k:'late',i:'⚠️',l:'متأخر',sub:'late'},{k:'goals',i:'🎯',l:'أهدافي',go:'growth'}] },
+  { key:'teach', icon:'🧑‍🏫', label:'المعلم', hint:'تحضير وتصحيح ومتابعة طلاب', tab:'today', work:false, lifeTab:'', lifeView:'', color:'#d9a441', modules:{agenda:true,clients:true,growth:true,commissions:true,catalog:true,reservoir:true,tax:false}, ptabs:[{k:'today',l:'النهاردة'},{k:'prep',l:'التحضير'},{k:'subs',l:'الاشتراكات',go:'money'}], dock:[{k:'today',i:'◉',l:'النهاردة',sub:'today'},{k:'prep',i:'📝',l:'تحضير',sub:'prep'},{k:'clients',i:'👥',l:'الطلاب',go:'clients'},{k:'money',i:'💵',l:'اشتراكات',go:'money'}] },
+  { key:'kids', icon:'🧸', label:'ركن الأطفال', hint:'ألعاب ومصروف وحصالة لبس رمضان', tab:'today', work:false, lifeTab:'ركن الطفل', lifeView:'child', color:'#e58b4e', modules:{agenda:false,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false}, ptabs:[{k:'today',l:'يومي'},{k:'games',l:'ألعابي'},{k:'jar',l:'حصالتي'}], dock:[{k:'today',i:'◉',l:'يومي',sub:'today'},{k:'games',i:'🎮',l:'ألعابي',sub:'games'},{k:'jar',i:'🏺',l:'حصالتي',sub:'jar'}] },
+  { key:'occ', icon:'🎉', label:'المناسبات', hint:'رمضان وعيد ومعرض الكتاب ومناسبات', tab:'today', work:false, lifeTab:'المناسبات', lifeView:'home', color:'#c96f9b', modules:{agenda:true,clients:false,growth:true,commissions:false,catalog:false,reservoir:false,tax:false}, ptabs:[{k:'upcoming',l:'قربت'},{k:'fair',l:'معرض الكتاب'},{k:'prep',l:'التجهيز'},{k:'budget',l:'الميزانية'}], dock:[{k:'upcoming',i:'◉',l:'النهاردة',sub:'upcoming'},{k:'fair',i:'📚',l:'المعرض',sub:'fair'},{k:'prep',i:'🎁',l:'التجهيز',sub:'prep'},{k:'money',i:'💵',l:'الميزانية',go:'money'}] }
+];
+/* v2.35 مساحات الحياة الخمس (رؤية prompt.txt): تجميع بصري للأنماط
+   العشرة الموجودة، من غير تغيير بيانات أو منطق أي نمط */
+const LIFE_SPACES = [
+  { key:'personal', icon:'🌱', label:'الحياة الشخصية', hint:'شخصي وصحة وعادات ومذكرات', color:'#3fa08a', modes:['personal'] },
+  { key:'home', icon:'🏠', label:'البيت والعائلة', hint:'بيت وطلبات وركن الأطفال', color:'#e58b4e', modes:['home','needs','kids'] },
+  { key:'work', icon:'💼', label:'العمل والدراسة', hint:'شغل وموظف وطالب ومعلم', color:'#d9a441', modes:['work','employee','study','teach'] },
+  { key:'events', icon:'🎉', label:'الفعاليات والرحلات', hint:'خروجات ومناسبات ومعرض الكتاب', color:'#c96f9b', modes:['out','occ'] },
+  { key:'affairs', icon:'🗂', label:'شؤوني الخاصة', hint:'فلوس ومستندات والتزامات', color:'#7d8fb0', modes:[], go:'money' }
 ];
 const cleanLifeMode = v => {
   const s = String(v || '').trim();
@@ -12755,7 +12992,15 @@ const PREFS_KEYS = ['zakatRate', 'lastBackupAt', 'weekReviewAt', 'digits', 'them
   /* v2.4 تحصيل محلي */ 'reminderTemplates', 'reminderLog', 'personTags',
   /* v2.6 */ 'heroMode',
   /* v2.7 */ 'insightDismissals',
-  /* v2.8–v2.22 */ 'modules', 'commissions', 'catalog', 'auditLog', 'shoppingItems', 'priceMemory', 'yearPlan', 'business', 'wellness', 'lifeWheel', 'lifeSpace', 'modeData'];
+  /* v2.8–v2.22 */ 'modules', 'commissions', 'catalog', 'auditLog', 'shoppingItems', 'priceMemory', 'yearPlan', 'business', 'wellness', 'lifeWheel', 'lifeSpace', 'modeData', 'healthMeasures'];
+/* v2.35 قياسات صحة محلية: قائمة محدودة ومحققة، تدخل النسخة الاحتياطية */
+const cleanHealthMeasures = v => (Array.isArray(v) ? v : [])
+  .filter(m => m && typeof m === 'object' && ['weight','pressure','sugar','note'].includes(m.kind) &&
+    String(m.value || '').trim() && isRealISODate(m.date))
+  .map(m => ({ id: String(m.id || uid()), kind: m.kind,
+    value: String(m.value).trim().slice(0, 40), note: String(m.note || '').trim().slice(0, 200),
+    date: m.date }))
+  .slice(-365);
 const cleanSettingsRows = rows => {
   const out = [];
   for (const r of (rows || [])) {
@@ -12839,6 +13084,7 @@ const cleanSettingsRows = rows => {
       v.yearPlan = cleanYearPlan(v.yearPlan);
       v.business = cleanBusiness(v.business);
       v.wellness = cleanWellness(v.wellness);
+      v.healthMeasures = cleanHealthMeasures(v.healthMeasures);
       v.lifeWheel = cleanLifeWheel(v.lifeWheel);
       v.lifeSpace = cleanLifeSpace(v.lifeSpace);
       v.modeData = cleanModeData(v.modeData);
@@ -13126,7 +13372,7 @@ const validateBackupData = payload => {
       if (!v || typeof v !== 'object' || Array.isArray(v)) return 'الملف فيه إعدادات ناقصة';
       if ('zakatRate' in v && parseZakatRate(v.zakatRate) == null) return bad('settings');
       if ('digits' in v && v.digits !== 'latin' && v.digits !== 'arabic') return bad('settings');
-      if ('colorTheme' in v && !['green','blue','violet'].includes(v.colorTheme)) return bad('settings');
+      if ('colorTheme' in v && !['copper','green','blue','violet'].includes(v.colorTheme)) return bad('settings');
       if ('lifeMode' in v && !LIFE_MODES.some(m=>m.key===v.lifeMode)) return bad('settings');
       if ('lifeWheel' in v && (!v.lifeWheel || typeof v.lifeWheel !== 'object' || Array.isArray(v.lifeWheel))) return bad('settings');
       if ('lifeSpace' in v && (!v.lifeSpace || typeof v.lifeSpace !== 'object' || Array.isArray(v.lifeSpace))) return bad('settings');
@@ -13458,14 +13704,14 @@ function appData() {
     personStatement: null, csvImport: null,
     statementClientId: '', invoiceProjectId: '',
     quickClientChoice: 'create',
-    settings: { zakatRate: 2.5, lastBackupAt: '', weekReviewAt: '', digits: 'latin', theme: 'dark', colorTheme: 'green', lifeMode: 'home', uiFont: 15, dayStartedAt: '', lastZakatAt: '', zakatCoveredUntil: '', notify: false, notified: {}, goldGrams: 0, goldPricePerGramMinor: 0, hawlStartDate: '', goldKarat: 24, starterDone: false, jars: [], catStyles: {}, focusSessions: [], focusState: null, currencyLabel: 'ج.م', checklistDismissed: false, updateLastCheckAt: '', updateSnoozeUntil: '', backupRemindSnoozeUntil: '', lastOpenAt: '', returnPending: null, hideOverdueUntil: '', smsRules: {}, dayClose: {}, reservoir: cleanReservoir(null), recon: {},
+    settings: { zakatRate: 2.5, lastBackupAt: '', weekReviewAt: '', digits: 'latin', theme: 'dark', colorTheme: 'copper', lifeMode: 'home', uiFont: 15, dayStartedAt: '', lastZakatAt: '', zakatCoveredUntil: '', notify: false, notified: {}, goldGrams: 0, goldPricePerGramMinor: 0, hawlStartDate: '', goldKarat: 24, starterDone: false, jars: [], catStyles: {}, focusSessions: [], focusState: null, currencyLabel: 'ج.م', checklistDismissed: false, updateLastCheckAt: '', updateSnoozeUntil: '', backupRemindSnoozeUntil: '', lastOpenAt: '', returnPending: null, hideOverdueUntil: '', smsRules: {}, dayClose: {}, reservoir: cleanReservoir(null), recon: {},
       zakatMethod: 'pure24', goldPriceSource: '', goldPriceDate: '',
       goldPieces: [], memoryEnabled: false, nuqut: [], documents: [],
       meds: [], coupons: [], taxRateEstimate: 0, reviewDraft: null,
       reminderTemplates: cleanReminderTemplates(null), reminderLog: {},
       personTags: {}, heroMode: 'available', insightDismissals: {},
       modules: modeModulesFor('home'), commissions: [], catalog: [],
-      auditLog: [], shoppingItems: [], priceMemory: [], yearPlan: cleanYearPlan(null), business: cleanBusiness(null), wellness: {}, lifeWheel: cleanLifeWheel(null), lifeSpace: cleanLifeSpace(null), modeData: cleanModeData(null) },
+      auditLog: [], shoppingItems: [], priceMemory: [], yearPlan: cleanYearPlan(null), business: cleanBusiness(null), wellness: {}, healthMeasures: [], lifeWheel: cleanLifeWheel(null), lifeSpace: cleanLifeSpace(null), modeData: cleanModeData(null) },
     modePickerOpen: false, dailyModePromptOpen: false, lifeSub: 'home', modeSubTab: 'today', modeEnterKey: 0,
     voiceSheetOpen: false, voiceSheetText: '', voiceResult: null, voiceDraftSaved: false, voiceBusy: false,
     sosSheetOpen: false, sosKind: 'دوا', sosAmount: '',
@@ -13495,7 +13741,8 @@ function appData() {
     entryDraft: null,
     undo: null,
     toast: '',
-    newTask: '', newTaskProject: '', newTaskDate: '', newTaskTime: '', newTaskEnergy: '', newTaskPriority: 'عادي', newTaskType: 'شغل',
+    healthForm: { kind: 'weight', value: '', note: '' }, voiceTargetMode: '',
+    newTask: '', newTaskNote: '', newTaskProject: '', newTaskDate: '', newTaskTime: '', newTaskEnergy: '', newTaskPriority: 'عادي', newTaskType: 'شغل',
     quickText: '',
     newClient: '', newProject: '', newProjectClient: '', newProjectValue: '',
     newAccountName: '', newAccountOpening: '',
@@ -13506,7 +13753,7 @@ function appData() {
     review: { achievement: '', problem: '', next: '' },
     newTaskEstimate: '',
     moneyFilter: 'all', moneyView: 'all',
-    agendaView: 'week', calMonth: '',
+    agendaView: 'week', agendaFilter: 'all', calMonth: '',
     jarDraft: { name: '', goalText: '', targetDate: '', accountId: '', type: 'goal', calendar: 'gregorian', hijriMonth: '', hijriDay: '', category: '' },
     editJarId: '', jarAmounts: {}, showJarForm: false,
     focusNow: Date.now(), focusPreset: '25/5', focusCustomMin: '', focusCustomBreak: '',
@@ -13921,11 +14168,12 @@ function appData() {
 
     /* ---------- المظهر والتنقل ---------- */
     themePalette() {
-      const color = ['green','blue','violet'].includes(this.settings.colorTheme) ? this.settings.colorTheme : 'green';
+      const color = ['copper','green','blue','violet'].includes(this.settings.colorTheme) ? this.settings.colorTheme : 'copper';
       const pref = ['auto', 'auto-time', 'light', 'dark'].includes(this.settings.theme) ? this.settings.theme : 'dark';
       const hour = new Date().getHours();
       const dark = pref === 'dark' || (pref === 'auto-time' && (hour < 6 || hour >= 18));
       const palettes = {
+        copper: dark ? {bg:'#0b0a08',title:'#f6efe0',body:'#e3d5ba',accent:'#e58b4e'} : {bg:'#f6f1e7',title:'#191c26',body:'#a35424',accent:'#c96f3b'},
         green: dark ? {bg:'#0a0c12',title:'#f2f4f8',body:'#8ef0b4',accent:'#4ade80'} : {bg:'#f4ecdb',title:'#1d2b38',body:'#47603a',accent:'#5c7a45'},
         blue: dark ? {bg:'#0a0c12',title:'#f2f4f8',body:'#93c5fd',accent:'#60a5fa'} : {bg:'#f3f6f8',title:'#1d2b38',body:'#38647f',accent:'#4f7f9b'},
         violet: dark ? {bg:'#0a0c12',title:'#f2f4f8',body:'#d8b4fe',accent:'#c084fc'} : {bg:'#f7f4f8',title:'#2d2438',body:'#654c84',accent:'#7d639b'}
@@ -13943,7 +14191,7 @@ function appData() {
       this.syncWidget();
     },
     async saveTheme() { this.applyTheme(); this.applyUiFont(); await this.savePrefs(); },
-    async setColorTheme(color) { this.settings.colorTheme = ['green','blue','violet'].includes(color) ? color : 'green'; await this.saveTheme(); },
+    async setColorTheme(color) { this.settings.colorTheme = ['copper','green','blue','violet'].includes(color) ? color : 'copper'; await this.saveTheme(); },
     /* v2.5: حجم خط التطبيق — متغير واحد يحرّك سلم الخطوط كله بمعاينة حية */
     applyUiFont() {
       const base = Math.min(20, Math.max(14, Math.round(Number(this.settings.uiFont) || 15)));
@@ -14044,6 +14292,35 @@ function appData() {
     setLifeWheelScore(k,v){ this.settings.lifeWheel=cleanLifeWheel({...this.settings.lifeWheel,[k]:Number(v)}); },
     habitAccent(i){ const colors=['var(--ok)','var(--gold)','var(--blue)','var(--gold-deco)']; return colors[Math.abs(Number(i)||0)%colors.length]; },
     get wellnessToday(){ return (this.settings.wellness&&this.settings.wellness[this.today])||{water:0,move:0,sleep:0,supplements:false,mood:''}; },
+    get sleepWeek() {
+      const out = [];
+      for (let i = 6; i >= 0; i--) {
+        const iso = addDaysISO(this.today, -i);
+        const w = (this.settings.wellness || {})[iso] || {};
+        out.push({ iso, sleep: Math.max(0, Math.min(12, Number(w.sleep) || 0)),
+          label: i === 0 ? 'النهاردة' : dayLabel(iso).slice(0, 3) });
+      }
+      return out;
+    },
+    get healthMeasuresRecent() {
+      return cleanHealthMeasures(this.settings.healthMeasures).slice(-8).reverse();
+    },
+    healthKindLabel(k) { return { weight:'وزن', pressure:'ضغط', sugar:'سكر', note:'ملاحظة' }[k] || k; },
+    async saveHealthMeasure() {
+      const value = String(this.healthForm.value || '').trim().slice(0, 40);
+      if (!value) { this.flash('اكتب قيمة القياس الأول'); return; }
+      const list = cleanHealthMeasures(this.settings.healthMeasures);
+      list.push({ id: uid(), kind: this.healthForm.kind, value,
+        note: String(this.healthForm.note || '').trim().slice(0, 200), date: this.today });
+      this.settings.healthMeasures = list.slice(-365);
+      const ok = await this.savePrefs();
+      if (ok) { this.healthForm.value = ''; this.healthForm.note = ''; this.flash('اتسجل القياس على جهازك'); }
+      else this.flash(MSG.changeNotSaved);
+    },
+    async deleteHealthMeasure(m) {
+      this.settings.healthMeasures = cleanHealthMeasures(this.settings.healthMeasures).filter(x => x.id !== m.id);
+      await this.savePrefs();
+    },
     async setWellness(k,v){ if(!this.settings.wellness)this.settings.wellness={}; const d={...this.wellnessToday}; d[k]=v; this.settings.wellness={...this.settings.wellness,[this.today]:d}; await this.savePrefs(); },
     async bumpWellness(k,by){ await this.setWellness(k,Math.min(20,Math.max(0,(this.wellnessToday[k]||0)+by))); },
     async addYearGoal(){ const t=this.yearGoalText.trim(); if(!t)return; if(this.settings.yearPlan.goals.length>=3){this.flash('٣ أهداف كفاية للسنة');return;} this.settings.yearPlan.goals.push(t); if(!this.settings.yearPlan.goalProgress)this.settings.yearPlan.goalProgress=[]; this.settings.yearPlan.goalProgress.push(0); this.yearGoalText=''; await this.savePrefs(); },
@@ -14120,7 +14397,7 @@ function appData() {
     async loadInvoice(ev){ const f=ev.target.files&&ev.target.files[0]; if(!f)return; this.invoiceImg=URL.createObjectURL(f); this.invoiceRows=[]; try{ if('TextDetector' in window){ const bmp=await createImageBitmap(f); const det=new window.TextDetector(); const blocks=await det.detect(bmp); const text=blocks.map(b=>b.rawValue).join('\n'); if(text.trim()){ this.invoiceText=text; this.previewInvoice(); this.flash('اتقرت محليًا — راجع البنود قبل الحفظ'); return; } } }catch(e){} this.flash('القراءة المحلية مش متاحة هنا — اكتب البنود من الصورة وراجعها'); },
     previewInvoice(){ this.invoiceRows=parseInvoiceLines(this.invoiceText); if(!this.invoiceRows.length)this.flash('مفيش بنود بصيغة الاسم ثم السعر'); },
     async saveInvoice(){ const place=this.invoicePlace.trim(); if(!place){this.flash('اكتب اسم المحل الأول');return;} if(!this.invoiceRows.length)this.previewInvoice(); for(const r of this.invoiceRows) this.settings.priceMemory.push({id:uid(),product:r.product,place,price:r.price,date:this.today}); const n=this.invoiceRows.length; this.invoiceRows=[]; this.invoiceText=''; await this.savePrefs(); this.flash('اتحفظ '+n+' بند في ذاكرة الأسعار'); },
-    syncWidget(){ try{ const cap=window.Capacitor; const plugin=cap&&cap.Plugins&&cap.Plugins.DaftarWidget; if(!plugin||!plugin.setSummary)return; const pal=this.themePalette(); const tasks=(this.tasks||[]).filter(t=>!t.deletedAt&&t.status!=='تم'&&(!t.dueDate||t.dueDate<=this.today)).slice(0,3).map(t=>t.title); const habits=(this.habits||[]).filter(h=>!h.deletedAt).slice(0,4).map(h=>h.name); const shopping=(this.settings.shoppingItems||[]).filter(x=>!x.done).slice(0,4).map(x=>x.name); const follow=(this.tasks||[]).filter(t=>!t.deletedAt&&t.followUpDate).sort((a,b)=>String(a.followUpDate).localeCompare(String(b.followUpDate))).slice(0,2).map(t=>t.title); plugin.setSummary({title:'دفتر — مسار اليوم',tasks:tasks.join('\n'),habits:habits.join('\n'),shopping:shopping.join('\n'),follow:follow.join('\n'),themeKey:pal.color+'_'+(pal.dark?'dark':'light'),bgColor:pal.bg,titleColor:pal.title,bodyColor:pal.body,accentColor:pal.accent,progress:String(this.homeStats?this.homeStats.habitsDoneToday+'/'+this.homeStats.habitsTotal:'')}); }catch(e){} },
+    syncWidget(){ try{ const cap=window.Capacitor; const plugin=cap&&cap.Plugins&&cap.Plugins.DaftarWidget; if(!plugin||!plugin.setSummary)return; const pal=this.themePalette(); const tasks=(this.tasks||[]).filter(t=>!t.deletedAt&&t.status!=='تم'&&(!t.dueDate||t.dueDate<=this.today)).slice(0,3).map(t=>t.title); const habits=(this.habits||[]).filter(h=>!h.deletedAt).slice(0,4).map(h=>h.name); const shopping=(this.settings.shoppingItems||[]).filter(x=>!x.done).slice(0,4).map(x=>x.name); const follow=(this.tasks||[]).filter(t=>!t.deletedAt&&t.followUpDate).sort((a,b)=>String(a.followUpDate).localeCompare(String(b.followUpDate))).slice(0,2).map(t=>t.title); plugin.setSummary({title:'دفتر — نبض اليوم',tasks:tasks.join('\n'),habits:habits.join('\n'),shopping:shopping.join('\n'),follow:follow.join('\n'),themeKey:pal.color+'_'+(pal.dark?'dark':'light'),bgColor:pal.bg,titleColor:pal.title,bodyColor:pal.body,accentColor:pal.accent,progress:String(this.homeStats?this.homeStats.habitsDoneToday+'/'+this.homeStats.habitsTotal:'')}); }catch(e){} },
     async bizSave(){ this.settings.business=cleanBusiness(this.settings.business); await this.savePrefs(); },
     bizStateLabel(s){ return BIZ_STATE_LABELS[s]||s; },
     bizAgeDays(d){ return d?Math.max(0,Math.round((Date.parse(this.today)-Date.parse(d))/86400000)):0; },
@@ -14212,7 +14489,7 @@ function appData() {
       this.settings.zakatRate = (r == null ? 2.5 : r);
       this._lastValidZakatRate = this.settings.zakatRate;
       if (!['auto', 'auto-time', 'light', 'dark'].includes(this.settings.theme)) this.settings.theme = 'dark';
-      if (!['green','blue','violet'].includes(this.settings.colorTheme)) this.settings.colorTheme = 'green';
+      if (!['copper','green','blue','violet'].includes(this.settings.colorTheme)) this.settings.colorTheme = 'green';
       const rawMode = this.settings.lifeMode;
       this.settings.lifeMode = cleanLifeMode(rawMode);
       if (!rawMode && !(this.clients && this.clients.length) && !(this.settings.business && this.settings.business.orders && this.settings.business.orders.length)) {
@@ -14313,7 +14590,7 @@ function appData() {
         weekReviewAt: this.settings.weekReviewAt,
         digits: this.settings.digits,
         theme: ['auto', 'auto-time', 'light', 'dark'].includes(this.settings.theme) ? this.settings.theme : 'dark',
-        colorTheme: ['green','blue','violet'].includes(this.settings.colorTheme) ? this.settings.colorTheme : 'green',
+        colorTheme: ['copper','green','blue','violet'].includes(this.settings.colorTheme) ? this.settings.colorTheme : 'green',
         lifeMode: cleanLifeMode(this.settings.lifeMode),
         uiFont: Math.min(20, Math.max(14, Math.round(Number(this.settings.uiFont) || 15))),
         dayStartedAt: this.settings.dayStartedAt || '',
@@ -14806,7 +15083,51 @@ function appData() {
       return this.events.filter(e => this.eventCovers(e, this.today))
         .sort((a, b) => (a.start || '').localeCompare(b.start || ''));
     },
+    /* v2.35 تقويم موحّد: عناصر يوم مختار + قائمة القادم، بفلتر نوع */
+    agendaItemsFor(iso) {
+      const items = [];
+      if (this.agendaFilter !== 'task')
+        for (const e of (this.events || []).filter(x => this.eventCovers(x, iso)))
+          items.push({ kind:'event', id:e.id, date:iso, time:e.start || '', title:e.title,
+            sub:[this.eventTimeLabel(e), e.location, e.type].filter(Boolean).join(' · '), done:false, raw:e });
+      if (this.agendaFilter !== 'event')
+        for (const t of (this.tasks || []).filter(x => !x.deletedAt && x.dueDate === iso))
+          items.push({ kind:'task', id:t.id, date:iso, time:t.time || '', title:t.title,
+            sub:[t.time ? ('الساعة ' + fmtTime(t.time)) : '', t.priority || '', t.status === 'done' ? 'خلصت ✓' : ''].filter(Boolean).join(' · '),
+            done:t.status === 'done', raw:t });
+      return items.sort((a, b) => (a.time || '99').localeCompare(b.time || '99'));
+    },
+    get agendaDayItems() { return this.agendaItemsFor(this.selectedDay || this.today); },
+    get agendaListItems() {
+      const out = [];
+      for (let i = 0; i < 60 && out.length < 80; i++) {
+        const iso = addDaysISO(this.today, i);
+        for (const it of this.agendaItemsFor(iso)) if (!it.done) out.push(it);
+      }
+      return out.slice(0, 80);
+    },
+    shiftAgendaDay(n) { this.pickCalDay(addDaysISO(this.selectedDay || this.today, n)); },
     get heroTask() { return this.todayTasks[0] || null; },
+    /* v2.35 نبض اليوم: نسبة حقيقية من اللي خلص النهاردة (مهام + عادات) */
+    get dayPulse() {
+      const doneTasks = (this.tasks || []).filter(t => !t.deletedAt && t.status === 'done' &&
+        localDayOf(t.completedAt || t.lastDoneAt) === this.today).length;
+      const openTasks = this.todayTasks.length;
+      const habitsTotal = (this.habits || []).length;
+      const habitsDone = this.habitsDoneToday;
+      const total = doneTasks + openTasks + habitsTotal;
+      const done = doneTasks + habitsDone;
+      return { pct: total ? Math.round(done * 100 / total) : 0,
+        tasksDone: doneTasks, tasksTotal: doneTasks + openTasks,
+        doneTotal: done, leftTotal: Math.max(0, total - done) };
+    },
+    get lifeSpaces() { return LIFE_SPACES; },
+    openSpace(sp) {
+      this.modePickerOpen = false;
+      if (sp.go) { if (this.settings.lifeMode !== 'kids') this.go(sp.go); return; }
+      if (sp.modes && sp.modes.length && !sp.modes.includes(this.settings.lifeMode)) this.setLifeMode(sp.modes[0]);
+      else this.go('today');
+    },
     get backupStale() {
       /* مفيش نسخة أصلًا = تحذير، مش حالة عادية */
       if (!this.settings.lastBackupAt) return true;
@@ -16627,7 +16948,7 @@ function appData() {
       try {
         /* الحفظ الخام أولًا: لو الترتيب فشل أو التطبيق قفل، النص موجود في الوارد */
         capture = await this.saveVoiceCaptureFirst(txt);
-        const route = routeVoiceCapture(txt, this.settings.lifeMode);
+        const route = routeVoiceCapture(txt, this.voiceTargetMode || this.settings.lifeMode);
         if (route.kind === 'shopping' && route.items.length) {
           const before = this.settings.shoppingItems.slice();
           const added = [], existing = [];
@@ -18311,7 +18632,7 @@ function appData() {
     mkTaskRow(fields) {
       const now = new Date().toISOString();
       return Object.assign({
-        id: uid(), title: '', projectId: '', category: 'شغل', dueDate: '', priority: 'عادي',
+        id: uid(), title: '', note: '', projectId: '', category: 'شغل', dueDate: '', priority: 'عادي',
         energy: '', estimateMin: 0, status: 'open', postponeCount: 0,
         repeat: null, subtasks: [], doneLog: [], doneCount: 0,
         lastDoneAt: '', completedAt: '', snoozedUntil: '',
@@ -18463,7 +18784,7 @@ function appData() {
       this.clearErr('task');
       try {
         await db.tasks.put(this.mkTaskRow({
-          title, projectId: this.newTaskProject || '',
+          title, note: String(this.newTaskNote || '').trim().slice(0, 1000), projectId: this.newTaskProject || '',
           dueDate: this.newTaskDate || (repeat ? firstTaskOccurrence(repeat, this.today) : ''),
           time: this.newTaskTime || '', repeat,
           subtasks: this.cleanSubtasks(this.newTaskSubtasks),
@@ -18481,7 +18802,7 @@ function appData() {
             ? this.newTaskReviewDate : ''
         }));
       } catch (e) { this.flash(MSG.saveFailed); return; }
-      this.newTask = ''; this.newTaskDate = ''; this.newTaskTime = ''; this.newTaskEnergy = ''; this.newTaskEstimate = ''; this.newTaskProject = '';
+      this.newTask = ''; this.newTaskNote = ''; this.newTaskDate = ''; this.newTaskTime = ''; this.newTaskEnergy = ''; this.newTaskEstimate = ''; this.newTaskProject = '';
       this.newTaskPriority = 'عادي'; this.newTaskType = 'شغل';
       this.newTaskState = ''; this.newTaskDeferUntil = '';
       this.newTaskWaitingFor = ''; this.newTaskFollowUp = '';
@@ -18495,6 +18816,7 @@ function appData() {
     editTask(t) {
       this.editTaskId = t.id;
       this.newTask = t.title || '';
+      this.newTaskNote = t.note || '';
       this.newTaskProject = t.projectId || '';
       this.newTaskDate = t.dueDate || '';
       this.newTaskTime = t.time || '';
@@ -18514,7 +18836,7 @@ function appData() {
       this.menuFor = '';
     },
     cancelTaskEdit() {
-      this.editTaskId = ''; this.newTask = ''; this.newTaskProject = '';
+      this.editTaskId = ''; this.newTask = ''; this.newTaskNote = ''; this.newTaskProject = '';
       this.newTaskDate = ''; this.newTaskTime = ''; this.newTaskEnergy = ''; this.newTaskEstimate = '';
       this.newTaskPriority = 'عادي'; this.newTaskType = 'شغل'; this.clearErr('task');
       this.newTaskState = ''; this.newTaskDeferUntil = '';
@@ -18541,6 +18863,7 @@ function appData() {
       if (row) {
         const next = plain(row);
         next.title = title;
+        next.note = String(this.newTaskNote || '').trim().slice(0, 1000);
         next.projectId = this.newTaskProject || '';
         next.dueDate = this.newTaskDate || '';
         next.time = this.newTaskTime || '';
@@ -21806,7 +22129,7 @@ function appData() {
       await this.reload();
       // الإعدادات والمسودات والاسم من القاعدة المستوردة، ومفتاح الجهاز بيفضل بتاعنا
       const prefsAfter = await db.settings.get('prefs');
-      this.settings = Object.assign({ zakatRate: 2.5, lastBackupAt: '', weekReviewAt: '', digits: 'latin', theme: 'dark', colorTheme: 'green', lifeMode: 'home', dayStartedAt: '', lastZakatAt: '', zakatCoveredUntil: '', notify: false, notified: {}, goldGrams: 0, goldPricePerGramMinor: 0, hawlStartDate: '', goldKarat: 24, starterDone: false, jars: [], catStyles: {}, focusSessions: [], focusState: null, currencyLabel: 'ج.م', checklistDismissed: false, updateLastCheckAt: '', updateSnoozeUntil: '', backupRemindSnoozeUntil: '', lastOpenAt: '', returnPending: null, hideOverdueUntil: '', smsRules: {}, dayClose: {}, reservoir: cleanReservoir(null), recon: {},
+      this.settings = Object.assign({ zakatRate: 2.5, lastBackupAt: '', weekReviewAt: '', digits: 'latin', theme: 'dark', colorTheme: 'copper', lifeMode: 'home', dayStartedAt: '', lastZakatAt: '', zakatCoveredUntil: '', notify: false, notified: {}, goldGrams: 0, goldPricePerGramMinor: 0, hawlStartDate: '', goldKarat: 24, starterDone: false, jars: [], catStyles: {}, focusSessions: [], focusState: null, currencyLabel: 'ج.م', checklistDismissed: false, updateLastCheckAt: '', updateSnoozeUntil: '', backupRemindSnoozeUntil: '', lastOpenAt: '', returnPending: null, hideOverdueUntil: '', smsRules: {}, dayClose: {}, reservoir: cleanReservoir(null), recon: {},
       zakatMethod: 'pure24', goldPriceSource: '', goldPriceDate: '',
       goldPieces: [], memoryEnabled: false, nuqut: [], documents: [],
       meds: [], coupons: [], taxRateEstimate: 0, reviewDraft: null,
