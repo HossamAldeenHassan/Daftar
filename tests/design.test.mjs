@@ -228,4 +228,20 @@ t('v2.23 kids mode hides adult navigation, exit stays via mode switcher', () => 
   assert.ok(html.includes('class="pillmode" @click="modePickerOpen=true"'), 'mode switcher pill remains the exit');
   assert.ok(html.includes('لسه مفيش كتب في القايمة'), 'book-fair empty state');
 });
+
+t('v2.24 native Arabic speech in APK, typing fallback stays', () => {
+  assert.ok(html.includes('DaftarSpeech'), 'native speech plugin wired in UI');
+  assert.ok(html.includes("plugin.start({ lang: 'ar-EG' })"), 'Arabic recognition requested');
+  assert.ok(html.includes('speechResult') && html.includes('speechError'), 'result/error listeners');
+  assert.ok(html.includes('الميكروفون مرفوض'), 'permission-denied explained in Arabic');
+  assert.ok(html.includes('voiceSheetText'), 'typing fallback textarea remains');
+  const patch = readFileSync(join(here, '..', 'scripts', 'patch-android.py'), 'utf8');
+  assert.ok(patch.includes('DaftarSpeechPlugin.java'), 'plugin generated in CI');
+  assert.ok(patch.includes('android.permission.RECORD_AUDIO'), 'mic permission declared');
+  assert.ok(patch.includes('android.speech.RecognitionService'), 'recognition queries declared');
+  assert.ok(patch.includes('createOnDeviceSpeechRecognizer'), 'on-device recognition preferred');
+  assert.ok(patch.includes('EXTRA_PREFER_OFFLINE'), 'offline preferred, no server of ours');
+  assert.ok(patch.includes('registerPlugin(DaftarSpeechPlugin.class)'), 'plugin registered');
+});
+
 console.log(`\n${passed} design tests passed`);
