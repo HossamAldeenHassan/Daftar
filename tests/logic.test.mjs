@@ -67,7 +67,11 @@ vm.runInContext(src + `
   cleanAuditLog, appendAuditLog,
   evalMathExpr, cleanCoupons, couponStatus, hasDangerousKeys,
   cleanPriceHistory, appendPriceHistory, subscriptionRadar,
-  quickConfirmModel, MODULE_MAP, ALL_TASK_SOURCES, collectAllTasks, parseShoppingText, parseVoiceShoppingItems, routeVoiceCapture, VOICE_DRAFT_KEY, parseInvoiceLines, cleanPriceMemory, cleanBusiness, businessSummary, parseWhatsAppOrder, pricingCalc, walletUsage, splitCapital, cleanLifeWheel, lifeWheelPoints, safetyPlannerCalc, waMeUrl, renderQuickReply, cleanWellness, cleanYearPlan, DEFAULT_BIZ_TEMPLATES, cleanLifeSpace, waterCupAction, weekStripDays, LIFE_MODES, LIFE_MODE_ALIASES, cleanLifeMode, modeModulesFor, modePlaceholder, waterGlassAdd, waterGlassStats, DEFAULT_SUPPLEMENTS, sleepDialArc, dottedRingDash, habitWeekDots, cleanFeel, cleanModeData, groupShoppingByShop, sortNeedsByPriority, medsDueToday, outingsMonthSummary, occasionDaysLeft, bookFairSummary, overdueStudyLessons, DOCK_SHOW_MODE_BTN, vbarVisibleFor };`, ctx);
+  quickConfirmModel, MODULE_MAP, ALL_TASK_SOURCES, collectAllTasks, parseShoppingText, parseInvoiceLines, cleanPriceMemory, cleanBusiness, businessSummary, parseWhatsAppOrder, pricingCalc, walletUsage, splitCapital, cleanLifeWheel, lifeWheelPoints, safetyPlannerCalc, waMeUrl, renderQuickReply, cleanWellness, cleanYearPlan, DEFAULT_BIZ_TEMPLATES, cleanLifeSpace, waterCupAction, weekStripDays, LIFE_MODES, cleanLifeMode, modeModulesFor, modePlaceholder, waterGlassAdd, waterGlassStats, DEFAULT_SUPPLEMENTS, sleepDialArc, dottedRingDash, habitWeekDots,
+  SCHEMA_VERSION, EXPORT_SCHEMA_VERSION, COLOR_THEMES, LIFE_MODE_KEYS_ALL,
+  cleanFeel, cleanModeData, cleanHealthMeasures, SPACE20, cleanSpaces20,
+  cleanSpacePrefs, cleanShoppingItems, mergeUnknownPrefs, guardedUnknownCopy,
+  UNKNOWN_DROP, PREFS_KEYS };`, ctx);
 const X = ctx.__x;
 
 let passed = 0;
@@ -696,7 +700,7 @@ t('semver parse/compare', () => {
   assert.equal(X.compareSemver('2.2.0', '2.2.0'), 0);
   assert.equal(X.compareSemver('2.2.0', '2.11.0'), -1); /* رقمي مش نصي */
   assert.equal(X.compareSemver('x', '2.2.0'), null);
-  assert.equal(X.APP_VERSION, '2.26.0');
+  assert.equal(X.APP_VERSION, '2.37.0');
 });
 t('cleanUpdateManifest accepts official, rejects tampered', () => {
   const good = { version: '2.3.0', notes: 'جديد',
@@ -1882,7 +1886,7 @@ t('dataHealthCheck: read-only counts, deleted rows ignored', () => {
 });
 t('v2.7 markers present, version bumped, no cloud/serial surface', () => {
   const html = readFileSync(join(here, '..', 'index.html'), 'utf8');
-  assert.equal(X.APP_VERSION, '2.26.0');
+  assert.equal(X.APP_VERSION, '2.37.0');
   assert.ok(html.includes('نظرة هادية'));
   assert.ok(html.includes('quickAction('));
   assert.ok(html.includes('runHealthCheck()'));
@@ -2093,7 +2097,7 @@ t('homeInsights: forgotten 15/30 joins calm card, 7 stays in clients', () => {
 });
 t('v2.8 markers present, manual whatsapp only, no cloud/serial surface', () => {
   const html = readFileSync(join(here, '..', 'index.html'), 'utf8');
-  assert.equal(X.APP_VERSION, '2.26.0');
+  assert.equal(X.APP_VERSION, '2.37.0');
   for (const marker of ['منسي ومحتاج متابعة', 'عرض السعر', 'الربح الحقيقي',
     'محفظة العمولات', 'قائمة أسعارك', 'وحدات دفتر', 'سجل التغييرات',
     'سجل الطلب', 'سجل العميل', 'touchForgotten(', 'setQuoteState(',
@@ -2365,13 +2369,12 @@ t('v2.19 water cups, week strip, life space & separated modes', () => {
   const byKey = Object.fromEntries(X.LIFE_MODES.map(m => [m.key, m]));
   assert.equal(byKey.home.work, false);
   assert.equal(byKey.home.modules.clients, false);
-  assert.equal(byKey.out.work, false);
-  assert.equal(byKey.out.modules.clients, false);
-  assert.equal(byKey.kids.work, false);
-  assert.equal(byKey.kids.modules.clients, false);
-  assert.equal(byKey.work.work, true);
-  assert.equal(byKey.work.modules.clients, true);
-  assert.equal(byKey.employee.modules.clients, false);
+  assert.equal(byKey.outings.work, false);
+  assert.equal(byKey.outings.modules.clients, false);
+  assert.equal(byKey.child.work, false);
+  assert.equal(byKey.child.modules.clients, false);
+  assert.equal(byKey.seller.work, true);
+  assert.equal(byKey.seller.modules.clients, true);
 });
 t('v2.20 rising water glass, sleep dial, dotted rings, habit week dots, supps & home default', () => {
   assert.equal(X.cleanLifeMode(''), 'home');
@@ -2404,81 +2407,164 @@ t('v2.20 rising water glass, sleep dial, dotted rings, habit week dots, supps & 
   assert.ok(!X.modePlaceholder('child', 'quick').includes('مورد'));
   assert.ok(X.DEFAULT_SUPPLEMENTS.length === 4);
 });
-t('v2.22 ten-mode router, aliases, feel, shared shopping/meds/outings/fair/study engines', () => {
-  assert.equal(X.LIFE_MODES.length, 10);
-  assert.equal(X.cleanLifeMode('seller'), 'work');
-  assert.equal(X.cleanLifeMode('freelancer'), 'work');
-  assert.equal(X.cleanLifeMode('outings'), 'out');
-  assert.equal(X.cleanLifeMode('shopping'), 'needs');
-  assert.equal(X.cleanLifeMode('student'), 'study');
-  assert.equal(X.cleanLifeMode('teacher'), 'teach');
-  assert.equal(X.cleanLifeMode('child'), 'kids');
-  assert.equal(X.cleanLifeMode('all'), 'home');
-  assert.equal(X.cleanFeel(null).haptic, true);
-  assert.equal(X.cleanFeel({ haptic: false, sound: true }).haptic, false);
-  const md = X.cleanModeData({
-    feel: { haptic: false, sound: true },
-    studyLessons: [{ id: 's1', subject: 'إنجليزي', source: 'درس خصوصي', teacher: 'أ. منى', dueDate: '2026-12-20', done: false }]
-  });
-  assert.equal(md.feel.haptic, false);
-  assert.equal(X.overdueStudyLessons(md.studyLessons, '2026-12-23').length, 1);
-  const groups = X.groupShoppingByShop([
-    { id: '1', name: 'رز', shop: 'العطار', done: false },
-    { id: '2', name: 'عدس', shop: 'العطار', done: true },
-    { id: '3', name: 'لبن', shop: 'السوبر ماركت', done: false }
-  ]);
-  assert.equal(groups.length, 2);
-  assert.equal(groups[0].openCount, 1);
-  const sorted = X.sortNeedsByPriority([
-    { id: 'a', name: 'شطرنج', priority: 'بعيد', done: false },
-    { id: 'b', name: 'سكرينة', priority: 'مستعجل', done: false }
-  ]);
-  assert.equal(sorted[0].name, 'سكرينة');
-  const meds = X.medsDueToday([
-    { id: 'm1', med: 'ضغط', everyDays: 1, lastTakenDate: '' },
-    { id: 'm2', med: 'ب12', everyDays: 3, lastTakenDate: '2026-12-22' }
-  ], '2026-12-23');
-  assert.equal(meds.length, 1);
-  const outS = X.outingsMonthSummary(
-    [{ id: 'o1', place: 'سينما', date: '2026-12-25', budget: 500, done: false }],
-    [{ kind: 'expense', status: 'paid', date: '2026-12-19', amountMinor: 90000, mode: 'out' }],
-    '2026-12', 1200, 900
-  );
-  assert.equal(outS.spent, 900);
-  assert.equal(outS.left, 300);
-  assert.equal(outS.touchesOtherEnvelope, true);
-  assert.equal(outS.otherEnvelopeAfter, 700);
-  const bf = X.bookFairSummary(
-    [
-      { id: 'b1', occasionId: 'occ-bookfair', name: 'مقدمة', price: 180 },
-      { id: 'b2', occasionId: 'occ-bookfair', name: 'عادات', price: 220 },
-      { id: 'b3', occasionId: 'occ-bookfair', name: 'أطلس', price: 120 },
-      { id: 'b4', occasionId: 'occ-bookfair', name: 'فن', price: 150 }
-    ],
-    [],
-    { id: 'occ-bookfair', budget: 800, transportSpent: 60 }
-  );
-  assert.equal(bf.booksTotal, 670);
-  assert.equal(bf.transport, 60);
-  assert.equal(bf.left, 70);
-  assert.equal(X.occasionDaysLeft('2026-12-26', '2026-12-23'), 3);
-  assert.equal(typeof X.DOCK_SHOW_MODE_BTN, 'boolean');
-  assert.equal(X.vbarVisibleFor('home'), true);
+
+/* ---- v2.37: شيم حماية البيانات — round-trip لبيانات 2.36 + مستقبلي ---- */
+const prefs236 = () => ({
+  zakatRate: 2.5, colorTheme: 'copper', lifeMode: 'needs',
+  modeData: {
+    lastModePromptDate: '2026-12-20', feel: { haptic: false, sound: true },
+    envelopes: { food: 2000, med: 800, other: 600, emergency: 900 },
+    outingMonthlyBudget: 1500,
+    personal: { steps: 7000, stepsDate: '2026-12-20',
+      meals: [{ id: 'meal1', kind: 'غدا', text: 'رز وخضار',
+        date: '2026-12-20', futureMealField: 'x' }],
+      books: [{ id: 'book1', title: 'كتاب', pct: 40, rating: 5, note: 'حلو',
+        done: false, focusMin: 30, futureBookField: 7 }],
+      series: [{ id: 'ser1', title: 'مسلسل', episode: '٣', rating: 4, done: false }] },
+    occasions: [{ id: 'occ1', title: 'عيد', kind: 'مناسبة', icon: '🎉',
+      place: 'البيت', fromDate: '2026-12-25', toDate: '2026-12-26',
+      budget: 1000, transportSpent: 100, reminder: true, jarName: 'حصالة العيد',
+      prep: [{ id: 'p1', item: 'هدايا', done: true }],
+      gifts: [{ id: 'g1', person: 'أمي', title: 'ورد', budget: 200, done: false }] }],
+    studyLessons: [{ id: 'st1', subject: 'رياضة', source: 'مدرسة',
+      teacher: 'أستاذ', required: 'واجب', dueDate: '2026-12-27',
+      done: false, focusMin: 20 }],
+    teachLessons: [{ id: 'te1', title: 'درس عربي', student: 'طالب',
+      date: '2026-12-21', prepped: true, correctionsLeft: 2, note: '', done: false }],
+    employee: { paydayDay: 28,
+      hoursLog: [{ id: 'h1', date: '2026-12-20', hours: 8, note: '' }] },
+    futureModeDataField: { nested: [1, 2, 3] } },
+  healthMeasures: [{ id: 'hm1', kind: 'weight', value: '80', note: 'صباحًا',
+    date: '2026-12-20', futureMeasure: 1 }],
+  spaces20: { home: [{ id: 'sp1', title: 'تصليح حنفية', section: 'صيانة',
+      done: false, createdAt: '2026-12-20T10:00:00.000Z', futureSpaceField: 'y' }],
+    futureSpace: [{ id: 'fs1', title: 'مساحة مستقبلية' }] },
+  spacePrefs: { pinned: ['home', 'health'], hidden: ['pets'],
+    showPulse: false, showSpacesHome: true, futurePref: 1 },
+  shoppingItems: [{ id: 'sh1', name: 'مكرونة', qty: '٢', shop: 'سوبرماركت',
+    price: 45.5, priority: 'مستعجل', photo: 'data:image/png;base64,AAAA',
+    occasionId: 'occ1', cat: 'سوبرماركت', corner: 'ركن المطبخ', done: false,
+    createdAt: '2026-12-20T10:00:00.000Z', futureShopField: { a: 1 } }],
+  meds: [{ id: 'med1', person: 'أنا', med: 'بنادول', schedule: 'بعد الأكل',
+    time: '08:30', everyDays: 2, lastTakenDate: '2026-12-20', price: 60,
+    refillDate: '2027-01-01', remindDays: 3, note: '', deletedAt: null,
+    futureMedField: 'z' }],
+  futurePrefsField: { deep: { list: ['أ', 'ب'], n: 3 }, flag: true },
+  futureScalar: 'قيمة مستقبلية' });
+t('v2.37 shim: 2.36 prefs + future fields survive clean round-trip', () => {
+  assert.equal(X.SCHEMA_VERSION, 2); /* Dexie ما اتغيرش */
+  assert.equal(X.EXPORT_SCHEMA_VERSION, 3);
+  assert.equal(X.SPACE20.length, 20);
+  for (const k of ['modeData', 'healthMeasures', 'spaces20', 'spacePrefs'])
+    assert.ok(X.PREFS_KEYS.includes(k), k);
+  const rows = X.cleanSettingsRows([
+    { key: 'prefs', value: prefs236() },
+    { key: 'lock', value: { enabled: true, salt: 'x', hash: 'y' } },
+    { key: 'futureRow', value: { x: 1, list: [{ y: 2 }] } },
+    { key: 'profile', value: { name: 'حسام', futureProfileField: 1 } }]);
+  assert.ok(!rows.some(r => r.key === 'lock'), 'lock never travels');
+  assert.deepEqual(JSON.parse(JSON.stringify(
+    rows.find(r => r.key === 'futureRow').value)), { x: 1, list: [{ y: 2 }] });
+  assert.equal(rows.find(r => r.key === 'profile').value.futureProfileField, 1);
+  const v = rows.find(r => r.key === 'prefs').value;
+  assert.equal(v.colorTheme, 'copper'); /* ما اتعادش كتابته */
+  assert.equal(v.lifeMode, 'needs');
+  assert.equal(v.modeData.envelopes.food, 2000);
+  assert.equal(v.modeData.feel.haptic, false);
+  assert.equal(v.modeData.personal.books[0].futureBookField, 7);
+  assert.equal(v.modeData.personal.meals[0].futureMealField, 'x');
+  assert.equal(v.modeData.occasions[0].gifts[0].title, 'ورد');
+  assert.equal(v.modeData.studyLessons[0].subject, 'رياضة');
+  assert.equal(v.modeData.teachLessons[0].prepped, true);
+  assert.equal(v.modeData.employee.hoursLog[0].hours, 8);
+  assert.deepEqual([...v.modeData.futureModeDataField.nested], [1, 2, 3]);
+  assert.equal(v.healthMeasures[0].futureMeasure, 1);
+  assert.equal(v.spaces20.home[0].section, 'صيانة');
+  assert.equal(v.spaces20.home[0].futureSpaceField, 'y');
+  assert.equal(v.spaces20.futureSpace[0].title, 'مساحة مستقبلية');
+  assert.deepEqual([...v.spacePrefs.pinned], ['home', 'health']);
+  assert.equal(v.spacePrefs.showPulse, false);
+  assert.equal(v.spacePrefs.futurePref, 1);
+  const sh = v.shoppingItems[0];
+  assert.equal(sh.shop, 'سوبرماركت'); assert.equal(sh.price, 45.5);
+  assert.equal(sh.priority, 'مستعجل'); assert.ok(sh.photo.startsWith('data:image/'));
+  assert.equal(sh.occasionId, 'occ1'); assert.equal(sh.cat, 'سوبرماركت');
+  assert.equal(sh.corner, 'ركن المطبخ'); assert.equal(sh.futureShopField.a, 1);
+  const md = v.meds[0];
+  assert.equal(md.time, '08:30'); assert.equal(md.everyDays, 2);
+  assert.equal(md.lastTakenDate, '2026-12-20'); assert.equal(md.price, 60);
+  assert.equal(md.futureMedField, 'z');
+  assert.deepEqual(JSON.parse(JSON.stringify(v.futurePrefsField)),
+    { deep: { list: ['أ', 'ب'], n: 3 }, flag: true });
+  assert.equal(v.futureScalar, 'قيمة مستقبلية');
+  /* دورة تانية كاملة (إقلاع + حفظ + تصدير) ثابتة */
+  const again = X.cleanSettingsRows(rows).find(r => r.key === 'prefs').value;
+  assert.equal(again.colorTheme, 'copper');
+  assert.equal(again.lifeMode, 'needs');
+  assert.equal(again.shoppingItems[0].futureShopField.a, 1);
+  assert.equal(again.meds[0].futureMedField, 'z');
+  assert.equal(again.modeData.personal.books[0].futureBookField, 7);
+  assert.equal(again.futureScalar, 'قيمة مستقبلية');
+});
+t('v2.37 shim: lifeMode union preserved, bogus rejected/normalized', () => {
+  for (const m of ['home', 'seller', 'outings', 'child', 'employee', 'student',
+                   'teacher', 'freelancer', 'shopping', 'all',
+                   'needs', 'personal', 'out', 'work', 'study', 'teach',
+                   'kids', 'occ']) {
+    assert.equal(X.cleanLifeMode(m), m, m);
+    const v = X.cleanSettingsRows([{ key: 'prefs',
+      value: { lifeMode: m, colorTheme: 'copper' } }])[0].value;
+    assert.equal(v.lifeMode, m, m);
+    assert.equal(v.colorTheme, 'copper');
+  }
+  assert.equal(X.cleanLifeMode('bogus'), 'home');
+  const p = goodPayload(); p.schemaVersion = 3;
+  p.data.settings = [{ key: 'prefs', value: prefs236() },
+    { key: 'futureRow', value: { x: 1 } }];
+  assert.equal(X.validateBackupData(p), '', 'schema 3 + 2.36 prefs validate');
+  p.schemaVersion = 2;
+  assert.equal(X.validateBackupData(p), '', 'schema 2 still accepted');
+  p.schemaVersion = 4;
+  assert.notEqual(X.validateBackupData(p), '', 'schema 4 rejected');
+  const q = goodPayload();
+  q.data.settings = [{ key: 'prefs', value: { lifeMode: 'bogus' } }];
+  assert.notEqual(X.validateBackupData(q), '', 'bogus lifeMode rejected');
+  q.data.settings = [{ key: 'prefs', value: { colorTheme: 'pink' } }];
+  assert.notEqual(X.validateBackupData(q), '', 'bogus colorTheme rejected');
+  q.data.settings = [{ key: 'prefs', value: { modeData: [] } }];
+  assert.notEqual(X.validateBackupData(q), '', 'modeData type rejected');
+});
+t('v2.37 shim: unknown preservation guards', () => {
+  const raw = JSON.parse('{"zakatRate":2.5,"__proto__":{"polluted":1},' +
+    '"constructor":{"x":1},"prototype":{"x":1},"apiToken":"sekret",' +
+    '"_runtime":1,"futureOk":{"keep":1,"__proto__":{"polluted":2},"token":"s"},' +
+    '"futureHuge":"' + 'x'.repeat(300000) + '"}');
+  const v = X.cleanSettingsRows([{ key: 'prefs', value: raw }])[0].value;
+  assert.ok(!Object.prototype.hasOwnProperty.call(v, '__proto__'));
+  assert.ok(!('constructor' in v) || typeof v.constructor === 'function');
+  assert.equal({}.polluted, undefined);
+  assert.equal(v.apiToken, undefined);
+  assert.equal(v._runtime, undefined);
+  assert.equal(v.futureOk.keep, 1);
+  assert.equal(v.futureOk.token, undefined);
+  assert.equal(v.futureHuge, undefined); /* فوق سقف الحجم */
+  const rows = X.cleanSettingsRows([
+    { key: 'lock', value: { hash: 'y' } },
+    { key: 'syncToken', value: 'sekret' },
+    { key: 'futureRow', value: 'قيمة' }]);
+  assert.deepEqual([...rows.map(r => r.key)], ['futureRow']);
+  /* المجهول ما يزوّرش قيمة معروفة منقّاة */
+  const merged = X.mergeUnknownPrefs(
+    { lifeMode: 'home', shoppingItems: [{ id: 'a', price: 0 }] },
+    { lifeMode: 'needs', shoppingItems: [{ id: 'a', price: 999, future: 1 }] });
+  assert.equal(merged.lifeMode, 'home');
+  assert.equal(merged.shoppingItems[0].price, 0);
+  assert.equal(merged.shoppingItems[0].future, 1);
+  /* منظّفات العناصر نفسها تحفظ المجهول */
+  assert.equal(X.cleanShoppingItems(prefs236().shoppingItems)[0].futureShopField.a, 1);
+  assert.equal(X.cleanMeds(prefs236().meds)[0].futureMedField, 'z');
+  assert.equal(X.guardedUnknownCopy('x'.repeat(300000), { left: 1048576 }),
+    X.UNKNOWN_DROP);
 });
 
-t('v2.25 voice capture: molokhia shopping routing never vanishes',()=>{
-  const r=X.routeVoiceCapture('عايز اجيب ملوخية وحاجات','home');
-  assert.equal(r.kind,'shopping');
-  assert.equal(r.items.map(x=>x.name).join(','),'ملوخية,حاجات');
-  assert.equal(X.routeVoiceCapture('عايز أجيب ملوخية ولبن وفينو','home').items.map(x=>x.name).join(','),'ملوخية,لبن,فينو');
-  assert.equal(X.routeVoiceCapture('فينو ولانشون وجبنة','home').items.map(x=>x.name).join(','),'فينو,لانشون,جبنة');
-  assert.equal(X.routeVoiceCapture('أفكر في موضوع الشغل بكرة','home').kind,'inbox');
-  assert.equal(X.VOICE_DRAFT_KEY,'daftar-voice-draft-v1');
-});
-
-t('v2.26 spoken shopping list splits at every quantity',()=>{
-  const r=X.routeVoiceCapture('2 كيلو موز كيلو طماطم كيلو بطاطس كيلو نص كيلو خيار نص فراوله كيلو يوسفي كيلو برتقال بسمه ملوخيه كيس هو كيس بسله ساده بدون جزر وكيس باميه زيرو','home');
-  assert.equal(r.kind,'shopping');
-  assert.equal(r.items.map(x=>x.name+'|'+x.qty).join(','),'موز|2 كيلو,طماطم|كيلو,بطاطس|كيلو,خيار|نص كيلو,فراوله|نص,يوسفي|كيلو,برتقال|كيلو,بسمه ملوخيه|,بسله ساده بدون جزر|كيس,باميه زيرو|كيس');
-});
 console.log(`\n${passed} tests passed`);

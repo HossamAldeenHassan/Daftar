@@ -12,15 +12,15 @@ const sw = readFileSync(join(here, '..', 'sw.js'), 'utf8');
 let passed = 0;
 const t = (name, fn) => { fn(); passed++; console.log('ok -', name); };
 
-t('version files agree on 2.26.0 and apk stays unpublished', () => {
-  assert.equal(version.version, '2.26.0');
-  assert.equal(pkg.version, '2.26.0');
+t('version files agree on 2.37.0 and apk stays unpublished', () => {
+  assert.equal(version.version, '2.37.0');
+  assert.equal(pkg.version, '2.37.0');
   assert.equal(version.apkReady, false);
-  assert.ok(html.includes("const APP_VERSION = '2.26.0';"));
-  assert.ok(sw.includes("life-os-v2.26.0"));
+  assert.ok(html.includes("const APP_VERSION = '2.37.0';"));
+  assert.ok(sw.includes("life-os-v2.37.0"));
   const lock = JSON.parse(readFileSync(join(here, '..', 'package-lock.json'), 'utf8'));
-  assert.equal(lock.version, '2.26.0');
-  assert.equal(lock.packages[''].version, '2.26.0');
+  assert.equal(lock.version, '2.37.0');
+  assert.equal(lock.packages[''].version, '2.37.0');
 });
 t('v2.10 surfaces use theme tokens, no hard-coded light panels', () => {
   for (const sel of ['.qconfirm{', '.alltask{', '.radar{', '.mapcard{'])
@@ -81,7 +81,7 @@ t('v2.12 daftar icon: notebook mark, warm paper manifest, adaptive android', () 
 });
 
 t('life modes switchable anytime without deleting data', () => {
-  for (const x of ['LIFE_MODES','موظف','البيت','الشغل والبيع','الطلبات','المناسبات','setLifeMode','lifeModeSelect','modeShowsWork','مش بيحذف بيانات'])
+  for (const x of ['LIFE_MODES','موظف','قاعد في البيت','شغل / بيع','طلبات','setLifeMode','lifeModeSelect','modeShowsWork','مش بيحذف بيانات'])
     assert.ok(html.includes(x), x);
 });
 t('v2.17 widget previews, forced launcher icon, account wrap, day planner', () => {
@@ -126,41 +126,9 @@ t('v2.18 universal rings, account grid fix, work mobilebar, life wheel, safety p
     'prefillPriceFromInv',
     'supplements'
   ]) assert.ok(html.includes(x), x);
-  const mobileBarStart = html.indexOf('<nav class="mobilebar dock"');
+  const mobileBarStart = html.indexOf('<nav class="mobilebar"');
   const mobileBarEnd = html.indexOf('</nav>', mobileBarStart);
-  assert.ok(html.slice(mobileBarStart, mobileBarEnd).includes('activeModeDock'), 'mobilebar must render dynamic mode dock');
-  assert.ok(html.includes("{k:'orders',i:'📦',l:'الطلبات',go:'work'}"), 'work mode dock must route to work tab');
-});
-t('v2.22 ten-mode router, dark tokens, feel engine, voice sheet', () => {
-  for (const x of [
-    '--bg:#0a0c12',
-    '--card:#151821',
-    '--green:#4ade80',
-    '--ink2:#9aa1b2',
-    '--ink3:#6b7280',
-    '--r:24px',
-    'DOCK_SHOW_MODE_BTN',
-    'vbarVisibleFor',
-    'hero-main-num',
-    'bindFeelEngine',
-    'toggleFeel',
-    'wkPointerDown',
-    'wkslide',
-    'id="sh-voice"',
-    'id="sh-switch"',
-    'id="sh-entry"',
-    'id="sh-sos"',
-    'id="sh-buy"',
-    'cleanModeData',
-    'groupShoppingByShop',
-    'sortNeedsByPriority',
-    'medsDueToday',
-    'outingsMonthSummary',
-    'bookFairSummary',
-    'overdueStudyLessons',
-    'legacyTodayTools'
-  ]) assert.ok(html.includes(x), x);
-  assert.ok(!/linear-gradient|radial-gradient/.test(html.slice(0, html.indexOf('</style>'))), 'zero linear/radial gradients in <style>');
+  assert.ok(html.slice(mobileBarStart, mobileBarEnd).includes('الشغل'), 'mobilebar must include work tab');
 });
 t('v2.19-v2.20 interactive visual redesign: single rising water glass, dotted rings, sleep dial, supps, mode chips, labelled themes, home default', () => {
   for (const x of [
@@ -207,43 +175,5 @@ t('v2.21 user-review fixes', () => {
   assert.ok(html.includes("it.sourceKey !== 'tasks'"), 'tasks not duplicated in all-tasks');
   assert.ok(html.includes('@click="editTask(t)">تعديل</button>'), 'visible task edit');
   assert.ok(html.includes('تقدم الهدف') && html.includes('تقدم تحصيل المشروع'), 'goal/project rings');
-});
-
-t('v2.23 kids mode hides adult navigation, exit stays via mode switcher', () => {
-  const K = 'x-show="settings.lifeMode!==\'kids\'"';
-  assert.ok(html.includes('<nav class="tabs" role="tablist" aria-label="أقسام دفتر" ' + K + '>'), 'top tabs hidden in kids');
-  assert.ok(html.includes('privacyeye" ' + K), 'privacy eye hidden in kids');
-  assert.ok(html.includes('search-btn-top" ' + K), 'search hidden in kids');
-  assert.ok(html.includes('chip backup-top" ' + K), 'backup chip hidden in kids');
-  assert.ok(html.includes('settings-btn" ' + K), 'settings gear hidden in kids');
-  assert.ok(html.includes('<aside class="rail" ' + K + '>'), 'rail hidden in kids');
-  assert.ok(!html.includes("{k:'settings',i:'⚙️',l:'إعدادات',go:'backup'}"), 'kids dock has no settings entry');
-  assert.ok(html.includes("if (this.settings.lifeMode === 'kids' && tab !== 'today')"), 'go() guard');
-  assert.ok(html.includes("if (this.settings.lifeMode === 'kids') return;"), 'palette guard');
-  assert.ok(html.includes('class="pillmode" @click="modePickerOpen=true"'), 'mode switcher pill remains the exit');
-  assert.ok(html.includes('لسه مفيش كتب في القايمة'), 'book-fair empty state');
-});
-
-t('v2.24 native Arabic speech in APK, typing fallback stays', () => {
-  assert.ok(html.includes('DaftarSpeech'), 'native speech plugin wired in UI');
-  assert.ok(html.includes("plugin.start({ lang: 'ar-EG' })"), 'Arabic recognition requested');
-  assert.ok(html.includes('speechResult') && html.includes('speechError'), 'result/error listeners');
-  assert.ok(html.includes('الميكروفون مرفوض'), 'permission-denied explained in Arabic');
-  assert.ok(html.includes('voiceSheetText'), 'typing fallback textarea remains');
-  const patch = readFileSync(join(here, '..', 'scripts', 'patch-android.py'), 'utf8');
-  assert.ok(patch.includes('DaftarSpeechPlugin.java'), 'plugin generated in CI');
-  assert.ok(patch.includes('android.permission.RECORD_AUDIO'), 'mic permission declared');
-  assert.ok(patch.includes('android.speech.RecognitionService'), 'recognition queries declared');
-  assert.ok(patch.includes('createOnDeviceSpeechRecognizer'), 'on-device recognition preferred');
-  assert.ok(patch.includes('EXTRA_PREFER_OFFLINE'), 'offline preferred, no server of ours');
-  assert.ok(patch.includes('registerPlugin(DaftarSpeechPlugin.class)'), 'plugin registered');
-  assert.ok(patch.includes('shouldRetry'), 'speech fallback attempts');
-  assert.ok(patch.includes('EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE, false'), 'language not forced to ar-EG only');
-  assert.ok(html.includes('خدمة التعرف الصوتي على الجهاز رفضت'), 'device refusal explained in Arabic');
-});
-
-t('v2.25 voice capture saves first, visible destination', () => {
-  for (const x of ['persistVoiceDraft','saveVoiceCaptureFirst','routeVoiceCapture','voiceResult','افتح قائمة المشتريات','افتح صندوق الوارد','id="inboxCard"','محفوظة على الجهاز دلوقتي','اتحفظت في قائمة مشتريات البيت','toggleVoiceInSheet() {']) assert.ok(html.includes(x), x);
-  assert.ok(!html.includes("this.quickText = txt;\n      this.voiceSheetOpen = false;"), 'organize must not just move text and close');
 });
 console.log(`\n${passed} design tests passed`);
