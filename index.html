@@ -11,6 +11,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
+<script src="icons/logo-data.js"></script>
 <script>
 /* المظهر قبل أول رسم: الاختيار اليدوي محفوظ في الإعدادات (IndexedDB)
    ومرآته هنا في localStorage عشان ما يحصلش وميض فاتح قبل الإقلاع */
@@ -33,7 +34,7 @@
 }catch(e){document.documentElement.dataset.theme='light';document.documentElement.dataset.color='copper';document.documentElement.style.colorScheme='light';}})();
 </script>
 <!--
-  دفتر — v2.35.0
+  دفتر — v2.36.0
   ملف واحد، بدون build، بدون اعتماديات وقت التشغيل.
   المكتبات مضمّنة:
     Dexie 4.0.8      https://unpkg.com/dexie@4.0.8/dist/dexie.min.js
@@ -494,7 +495,7 @@
   .bar.green > i{background:#3f7d5c}
 
   /* ---------- لوحة الأوامر ---------- */
-  .overlay{position:fixed;inset:0;background:rgba(36,31,24,.32);backdrop-filter:blur(4px);z-index:60;
+  .overlay{position:fixed;inset:0;background:rgba(36,31,24,.32);backdrop-filter:blur(4px);z-index:110;
     display:flex;align-items:flex-start;justify-content:center;padding:10vh 16px 16px}
   .palette{width:min(620px,100%);background:var(--surface);border:1px solid var(--line);
     border-radius:var(--r-xl);overflow:hidden;box-shadow:0 30px 70px -20px rgba(60,45,25,.45)}
@@ -1431,6 +1432,7 @@
   /* شعار دفتر: كلمة دفتر + نقطتان معيّنتان + شريط علامة نحاسي/ذهبي */
   .brandmark{display:inline-flex;align-items:center;gap:7px}
   .brandmark .bword{font-weight:900;font-size:19px;letter-spacing:0;color:var(--text);line-height:1}
+  .brandmark .blogo{display:block;height:34px;width:auto;background:#f6f1e7;border-radius:9px;padding:3px 8px;box-sizing:border-box}
   .brandmark svg{flex:0 0 auto}
   /* نبض اليوم: قوس تقدم حقيقي من مهام وعادات النهاردة */
   .pulsecard{background:var(--hero);border:1px solid var(--line);
@@ -1989,13 +1991,23 @@
   .tick.done{background:var(--green);border-color:var(--green)}
   .tick.done path{stroke-dashoffset:0}
   .mline.is-done{animation:settle 300ms cubic-bezier(.2,.9,.2,1) both}
-  .mline.is-done .t{color:var(--ink3,var(--text-3));text-decoration:line-through;text-decoration-color:rgba(255,255,255,.28)}
+  .mline.is-done .t{color:var(--ink3,var(--text-3))} /* v2.36: المشترى يبان بسعره ومحله من غير شطب */
+  .mline.is-done .s{color:var(--gold-text,var(--text-2));text-decoration:none;font-weight:700}
   :root[data-theme="light"] .mline.is-done .t{text-decoration-color:rgba(29,43,56,.32)}
   @media (prefers-reduced-motion:reduce){
     button,.mc,.opt,.vbar,.vact,.mic,.mline,.tick,.ptabs button,.seg button,.wk>div,.frow,.modechip,.themepill,.wkslide,.sw::after{transition:opacity 150ms ease!important}
     button:active,.mc:active,.opt:active,.vbar:active,.vact:active,.mic:active,.mline.tap:active,.tick:active,.ptabs button:active,.seg button:active,.wk>div:active,.frow:active{transform:none!important;opacity:.86}
     .msheet,.msheet .in,.modehub.screen-enter,.mline.is-done,.wave.live i{animation:none!important}
   }
+  /* v2.36 مساحات الحياة العشرون */
+  .sp20grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .sp20card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:11px 4px 9px;color:var(--text);font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:78px}
+  .sp20card .ic{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-size:17px;color:#14100c;background:var(--spc,#e58b4e)}
+  .sp20card b{font-size:12px;line-height:1.25;text-align:center}
+  .sp20card small{font-size:10.5px;color:var(--text-2)}
+  .sp20secs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+  .sp20secs button{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:999px;padding:7px 12px;font-family:inherit;font-size:12.5px;cursor:pointer}
+  .sp20secs button.on{background:var(--accent);color:#14100c;border-color:transparent;font-weight:800}
 </style>
 </head>
 <body>
@@ -2058,10 +2070,7 @@
   <header class="topbar">
     <h1 class="sr-only">دفتر</h1>
     <div class="who">
-      <div class="brandmark" aria-label="دفتر">
-        <svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="12" fill="#16130f"/><path d="M20.2 15.8v22.6L24 33.6l3.8 4.8V15.8" fill="none" stroke="#e58b4e" stroke-width="4" stroke-linejoin="round"/><path d="M24 33.6l3.8 4.8V15.8" fill="none" stroke="#efc886" stroke-width="4" stroke-linejoin="round"/><rect x="13.5" y="6.5" width="7" height="7" rx="1.5" transform="rotate(45 17 10)" fill="#efc886"/><rect x="27.5" y="6.5" width="7" height="7" rx="1.5" transform="rotate(45 31 10)" fill="#e58b4e"/></svg>
-        <span class="bword">دفتر</span>
-      </div>
+      <div class="brandmark" aria-label="دفتر"><img class="blogo" alt="دفتر" :src="window.DAFTAR_LOGO || ''"></div>
       <div>
         <div class="hello" x-text="greeting || 'أهلاً'"></div>
         <div class="name" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
@@ -2210,6 +2219,23 @@
             <span x-text="'خلصت ' + fmtPlain(dayPulse.doneTotal) + ' · فاضل ' + fmtPlain(dayPulse.leftTotal)"></span>
           </div>
         </div>
+        <!-- v2.36 مساحات الحياة العشرون: مدخل مباشر من الرئيسية -->
+        <div class="card" x-show="settings.lifeMode!=='kids'" style="margin-top:12px">
+          <div class="inline" style="justify-content:space-between;align-items:center">
+            <div><h3 style="margin:0">مساحات حياتك العشرون</h3>
+            <p class="muted" style="margin:3px 0 0;font-size:12.5px">شخصي · البيت · العمل · الصحة · السفر… كل مساحة بأقسامها</p></div>
+            <button type="button" class="btn sm primary" @click="modePickerOpen=true">كل المساحات</button>
+          </div>
+          <div class="sp20grid" style="margin-top:12px">
+            <template x-for="sp in space20List.slice(0,8)" :key="'home-sp20-'+sp.key">
+              <button type="button" class="sp20card" :style="'--spc:'+sp.color" @click="openSpace20(sp.key)">
+                <span class="ic" x-text="sp.icon" aria-hidden="true"></span>
+                <b x-text="sp.label"></b>
+                <small x-text="space20OpenCount(sp.key) ? fmtPlain(space20OpenCount(sp.key))+' مفتوح' : 'فاضية'"></small>
+              </button>
+            </template>
+          </div>
+        </div>
         <div class="modehub screen-enter" :data-mode="settings.lifeMode" :key="'mh-'+modeEnterKey">
           <!-- 1) شريط تبويبات المود -->
           <div class="ptabs" role="tablist" :aria-label="'أقسام ' + currentLifeMode.label">
@@ -2282,14 +2308,14 @@
               <template x-for="g in homeShopGroups" :key="'hsg-'+g.shop">
                 <div>
                   <div class="mline">
-                    <span class="mic-tile" aria-hidden="true">🛒</span>
-                    <div class="b"><div class="t" x-text="g.shop"></div><div class="s" x-text="g.summary"></div></div>
+                    <span class="mic-tile" aria-hidden="true" x-text="g.icon"></span>
+                    <div class="b"><div class="t" x-text="g.cat + (g.place ? ' — ' + g.place : '')"></div><div class="s" x-text="g.summary"></div></div>
                     <span class="chip-off" x-text="fmtPlain(g.openCount)"></span>
                   </div>
                   <template x-for="it in g.items" :key="'hsi-'+it.id">
                     <div class="mline tap" :class="it.done?'is-done':''" @click="tapHomeShopping(it)" style="padding-inline-start:26px">
                       <span class="tick" :class="it.done?'done':''" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.6l4.2 4.2L19 7"/></svg></span>
-                      <div class="b"><div class="t" x-text="it.name+(it.qty?' · '+it.qty:'')"></div><div class="s" x-text="it.price ? (fmtPlain(it.price)+' ج.م') : priceHint(it.name)"></div></div>
+                      <div class="b"><div class="t" x-text="it.name+(it.qty?' · '+it.qty:'')"></div><div class="s" x-text="shopSub(it)"></div></div>
                       <span class="chip-off" x-show="!it.done">تم؟</span>
                     </div>
                   </template>
@@ -2367,7 +2393,7 @@
                 <div class="mline" :class="it.done?'is-done':''">
                   <span class="tick" :class="it.done?'done':''" @click="tapHomeShopping(it)"><svg viewBox="0 0 24 24"><path d="M5 12.6l4.2 4.2L19 7"/></svg></span>
                   <img x-show="it.photo" :src="it.photo" alt="" style="width:38px;height:38px;border-radius:10px;object-fit:cover;flex:none">
-                  <div class="b"><div class="t" x-text="it.name"></div><div class="s" x-text="[it.shop, it.price ? (fmtPlain(it.price)+' ج.م') : ''].filter(Boolean).join(' · ') || 'لسه من غير سعر'"></div></div>
+                  <div class="b"><div class="t" x-text="it.name"></div><div class="s" x-text="shopSub(it)"></div></div>
                   <span class="mtag" :class="it.priority==='مستعجل'?'r':(it.priority==='قريب'?'a':'')" x-text="it.priority||'قريب'"></span>
                   <button type="button" class="chip-ok" x-show="!it.done && it.price>0" @click="saveNeedToJar(it)">حوّش</button>
                 </div>
@@ -7366,6 +7392,17 @@
             </button>
           </template>
         </div>
+        <h3>مساحات حياتك العشرون</h3>
+        <p class="mh-sub">كل مساحة بأقسامها — دوس عليها وسجّل جواها على طول. كل حاجة محلية على جهازك.</p>
+        <div class="sp20grid" style="margin-bottom:14px">
+          <template x-for="sp in space20List" :key="'sp20-'+sp.key">
+            <button type="button" class="sp20card" :style="'--spc:'+sp.color" @click="openSpace20(sp.key)">
+              <span class="ic" x-text="sp.icon" aria-hidden="true"></span>
+              <b x-text="sp.label"></b>
+              <small x-text="space20OpenCount(sp.key) ? fmtPlain(space20OpenCount(sp.key))+' مفتوح' : 'فاضية'"></small>
+            </button>
+          </template>
+        </div>
         <h3>غيّر المود</h3>
         <template x-for="m in lifeModes" :key="'sw-'+m.key">
           <button type="button" class="opt" :class="settings.lifeMode===m.key?'on':''" @click="setLifeMode(m.key)">
@@ -7452,6 +7489,41 @@
     </div>
   </template>
 
+  <!-- مساحة من المساحات العشرين -->
+  <template x-if="space20Current">
+    <div class="msheet" id="sh-space20" @click.self="space20Open=''">
+      <div class="in" role="dialog" aria-modal="true" :aria-label="space20Current.label" @keydown.escape="space20Open=''">
+        <div class="inline" style="gap:10px;align-items:center">
+          <span class="sp20card" style="min-height:0;padding:0;border:0;background:transparent"><span class="ic" :style="'background:'+space20Current.color" x-text="space20Current.icon"></span></span>
+          <div style="flex:1"><h3 style="margin:0" x-text="space20Current.label"></h3>
+          <p class="mh-sub" style="margin:2px 0 0" x-text="space20Current.hint"></p></div>
+          <button type="button" class="btn sm ghost" @click="space20Open=''">رجوع</button>
+        </div>
+        <div class="sp20secs" role="tablist" aria-label="أقسام المساحة">
+          <template x-for="sec in space20Current.sections" :key="'sec-'+sec">
+            <button type="button" :class="space20Section===sec?'on':''" @click="space20Section=sec" x-text="sec"></button>
+          </template>
+        </div>
+        <div class="inline" style="gap:8px">
+          <input x-model="space20Draft" :placeholder="'أضف في «'+space20Section+'»…'" style="flex:1" @keydown.enter.prevent="addSpace20Item()">
+          <button type="button" class="btn primary" @click="addSpace20Item()">أضف</button>
+        </div>
+        <div class="list" style="margin-top:12px">
+          <template x-for="it in space20Items(space20Current.key).filter(x=>x.section===space20Section)" :key="it.id">
+            <div class="item">
+              <button type="button" class="check" :class="it.done?'done':''" @click="toggleSpace20Item(it)" :aria-label="it.done?'رجّعها':'علّمها تمت'"></button>
+              <span class="grow" :style="it.done?'text-decoration:line-through;opacity:.6':''" x-text="it.title"></span>
+              <button type="button" class="btn sm ghost" @click="removeSpace20Item(it)" aria-label="حذف">✕</button>
+            </div>
+          </template>
+          <div class="empty" x-show="!space20Items(space20Current.key).filter(x=>x.section===space20Section).length">
+            <b x-text="'«'+space20Section+'» فاضية لسه'"></b>اكتب أول حاجة فوق ودوس أضف — هتتحفظ هنا محليًا.
+          </div>
+        </div>
+      </div>
+    </div>
+  </template>
+
   <!-- شيت الطوارئ -->
   <template x-if="sosSheetOpen">
     <div class="msheet" id="sh-sos" @click.self="sosSheetOpen=false">
@@ -7475,6 +7547,7 @@
     <div class="msheet" id="sh-buy" @click.self="buyPromptItem=null">
       <div class="in" role="dialog" aria-modal="true" aria-label="تسجيل السعر والمحل" @keydown.escape="buyPromptItem=null">
         <h3 x-text="'جبت «' + buyPromptItem.name + '» بكام ومنين؟'"></h3>
+        <p class="mnote" style="margin:0 0 10px" x-text="'تصنيفها: ' + shopCat(buyPromptItem).icon + ' ' + shopCat(buyPromptItem).cat + ' — السعر والمحل هيبانوا على البند ومش هيتمسحوا'"></p>
         <div class="inline" style="gap:8px;flex-wrap:wrap">
           <input x-model="buyPriceDraft" inputmode="decimal" placeholder="السعر (اختياري)" style="flex:1;min-width:110px">
           <input x-model="buyShopDraft" placeholder="المحل (اختياري)" style="flex:1;min-width:110px">
@@ -7893,7 +7966,7 @@ const MAX_ICS_BYTES = 5 * 1024 * 1024;
 const MAX_ICS_EVENTS = 2000;
 const MAX_MINOR = 1000000000000;               /* ١٠ مليار جنيه بالقروش — سقف أي مبلغ */
 
-const APP_VERSION = '2.35.0';
+const APP_VERSION = '2.36.0';
 const APP_BUILD = 'v' + APP_VERSION;
 /* ملف الإصدار على GitHub: الفحص بيقراه بس، وما بيبعتش أي بيانات أو معرّفات */
 const UPDATE_MANIFEST_URL =
@@ -12372,20 +12445,88 @@ const cleanModeData = v => {
     }
   };
 };
+
+/* ===== v2.36: تصنيف المشتريات تلقائيًا بالمصري =====
+   كل حاجة بتتقال أو تتكتب بتتصنف لمحلها الطبيعي: مكرونة سوبرماركت،
+   فراولة فاكهة، بنادول ومناديل صيدلية، كاري وكركم عطار.
+   التصنيف بيتحسب من الاسم، فالبنود القديمة اللي كانت «عام»
+   بتتصنف لوحدها من غير ما نلمس بيانات حسام. */
+const SHOP_CATS = [
+  { cat: 'صيدلية', icon: '💊', words: ['بنادول','بانادول','دوا','دواء','كحة','كحه','مناديل','منديل','فيتامين','مسكن','قطرة','قطره','مرهم','بلاستر','كمامة','كمامه','مطهر جروح','شاش','قطن طبي','سرنجة','سرنجه','ترمومتر','حفاضات','حفاض','فوط صحية','فوط صحيه','معجون اسنان','معجون أسنان','فرشة اسنان','فرشة أسنان','غسول فم','مزيل عرق','شامبو','بلسم','كريم','لوشن','حلاقة','حلاقه','موس حلاقة','صابون وش','صابون وجه'] },
+  { cat: 'عطار', icon: '🧂', words: ['كاري','كركم','بهارات','توابل','فلفل اسود','فلفل أسود','كمون','قرفة','قرفه','زنجبيل','جنزبيل','حبهان','مستكة','مستكه','زعتر','بابريكا','شطة','شطه','كزبرة ناشفة','كزبره ناشفه','كسبرة ناشفة','ينسون','كركديه','تمر هندي','عرقسوس','مكسرات','لب','سوداني','فستق','كاجو','لوز','عين جمل','بندق','زبيب','جوز هند','فانيليا','بيكنج بودر','خميرة','خميره','نشا','كاكاو','سمسم','حبة البركة','حبه البركه','شمر','حلبه','حلبة','مغات','سحلب','قمر الدين','خروب','دوم'] },
+  { cat: 'فاكهة', icon: '🍓', words: ['فراولة','فراوله','موز','تفاح','برتقال','يوسفي','مانجو','مانجا','عنب','بطيخ','شمام','كنتالوب','خوخ','مشمش','كمثرى','كمثري','جوافة','جوافه','رمان','تين','بلح','تمر','اناناس','أناناس','كيوي','افوكادو','أفوكادو','ليمون','برقوق','كرز','توت','قشطة','قشطه','كاكا','بشملة','بشمله','حرنكش','نبق','جريب فروت','استفندي','سفندي'] },
+  { cat: 'خضار', icon: '🥦', words: ['طماطم','بطاطس','خيار','بصل','ثوم','توم','جزر','كوسة','كوسه','باذنجان','بتنجان','فلفل اخضر','فلفل أخضر','فلفل الوان','خس','جرجير','بقدونس','كزبرة خضرا','كزبرة خضراء','كسبرة خضرا','شبت','ملوخية','ملوخيه','بسلة','بسله','بامية','باميه','فاصوليا خضرا','لوبيا خضرا','سبانخ','قرنبيط','كرنب','بنجر','فجل','بطاطا','ذرة','دره','ذره','مشروم','عيش الغراب','قلقاس','خرشوف','كرفس','نعناع اخضر','ريحان','ورق عنب','محشي','خضرة','خضره'] },
+  { cat: 'لحوم ودواجن', icon: '🥩', words: ['لحمة','لحمه','فراخ','دجاج','كبدة','كبده','سجق','مفروم','بانيه','شاورما','كفتة','كفته','برجر','سمك','جمبري','تونة','تونه','سردين','رنجة','رنجه','فسيخ','بط','حمام','ارانب','أرانب','ريش','موزة لحمة','لانشون','بسطرمة','بسطرمه','هوت دوج','نقانق','كابوريا','سبيط','فيليه'] },
+  { cat: 'ألبان وبيض', icon: '🧀', words: ['لبن','حليب','جبنة','جبنه','زبادي','بيض','قشطة','قشطه','زبدة','زبده','سمنة','سمنه','كريمة','كريمه','رايب','لبنة','لبنه','موتزاريلا','شيدر','رومي','قريش','فيتا','مثلثات','كيري'] },
+  { cat: 'مخبوزات', icon: '🍞', words: ['عيش','فينو','توست','كرواسون','بقسماط','قرص','فطير','كحك','بسكويت سادة','عيش بلدي','عيش شامي','عيش فينو','رقاق','جلاش','سمبوسة','سمبوسه','باتيه','دنش','سينابون'] },
+  { cat: 'منظفات', icon: '🧴', words: ['مسحوق غسيل','صابون مواعين','سائل مواعين','كلور','منعم','اكياس زبالة','أكياس زبالة','اسفنجة','اسفنجه','ليفة','ليفه','مطهر ارضيات','منظف','فلاش','هاربك','بريل','اوكسي','تايد','اريال','برسيل','داوني','كومفورت','فانيش','بيروسول','رش ناموس','مبيد'] },
+  { cat: 'أدوات منزلية', icon: '🏠', words: ['لمبة','لمبه','بطارية','بطاريه','مسمار','مفك','شريط لاصق','سلوتيب','ولاعة','ولاعه','كبريت','شمع','حبل','مقص','سكينة','سكينه','معلقة','معلقه','شوكة','شوكه','طبق','كوباية','كوبايه','حلة','حله','طاسة','طاسه','صينية','صينيه','فوطة مطبخ','مفرش','ستارة','ستاره','سجادة','سجاده','مخدة','مخده','بطانية','بطانيه','ملاية','ملايه'] },
+  { cat: 'مكتبة ودراسة', icon: '📚', words: ['كراسة','كراسه','كشكول','قلم','كتاب','شنطة مدرسة','مسطرة','مسطره','استيكة','استيكه','براية','برايه','الوان','ألوان','ورق','دفتر','ملزمة','ملزمه','آلة حاسبة','اله حاسبه'] },
+  { cat: 'ملابس', icon: '👕', words: ['تيشيرت','بنطلون','قميص','فستان','عباية','عبايه','جاكيت','شراب','جزمة','جزمه','كوتشي','شبشب','بيجامة','بيجامه','طرحة','طرحه','حزام','طاقية','طاقيه','كاب','جوانتي','كوفية','كوفيه'] },
+  { cat: 'سوبرماركت', icon: '🛒', words: ['مكرونة','مكرونه','رز','ارز','أرز','سكر','شاي','قهوة','قهوه','زيت','دقيق','عدس','فول','حمص','فاصوليا','لوبيا','صلصة','صلصه','خل','ملح','عسل','مربى','مربي','حلاوة','حلاوه','طحينة','طحينه','عصير','مياه معدنية','ميه معدنية','بيبسي','كولا','شيبسي','شوكولاتة','شوكولاته','بسكوت','بسكويت','كيك','كورن فليكس','شوفان','مايونيز','كاتشب','مستردة','مسترده','تونة','زيتون','مخلل','بسطرمة','نوتيلا','زبدة فول','فول سوداني','لبن بودرة','نسكافيه','كابتشينو','هووت شوكليت'] }
+];
+const normShopWord = t => String(t || '').toLowerCase()
+  .replace(/[ً-ٰٟ]/g, '').replace(/ـ/g, '')
+  .replace(/[إأآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+  .replace(/\s+/g, ' ').trim();
+const classifyShopping = name => {
+  const n = ' ' + normShopWord(name) + ' ';
+  if (!n.trim()) return { cat: 'عام', icon: '🛒' };
+  for (const g of SHOP_CATS) {
+    for (const w of g.words) {
+      if (n.includes(' ' + normShopWord(w) + ' ')) {
+        return { cat: g.cat, icon: g.icon };
+      }
+    }
+  }
+  return { cat: 'عام', icon: '🛒' };
+};
+const shoppingCatOf = it => {
+  if (!it) return { cat: 'عام', icon: '🛒' };
+  const saved = String(it.cat || '').trim();
+  if (saved && saved !== 'عام') {
+    const g = SHOP_CATS.find(x => x.cat === saved);
+    return { cat: saved, icon: g ? g.icon : '🛒' };
+  }
+  return classifyShopping(it.name);
+};
+
 const groupShoppingByShop = items => {
   const map = new Map();
   for (const it of (Array.isArray(items) ? items : [])) {
     if (!it || it.occasionId) continue;
-    const shop = String(it.shop || '').trim() || 'عام';
-    if (!map.has(shop)) map.set(shop, []);
-    map.get(shop).push(it);
+    const c = shoppingCatOf(it);
+    const shop = String(it.shop || '').trim();
+    /* التجميع بالتصنيف الطبيعي، واسم المحل اللي كتبه حسام بيبان
+       على البند نفسه وفي عنوان المجموعة لو كلها من محل واحد */
+    const key = c.cat;
+    if (!map.has(key)) map.set(key, { cat: c.cat, icon: c.icon, items: [], shops: new Set() });
+    const g = map.get(key);
+    g.items.push(it);
+    if (shop) g.shops.add(shop);
   }
-  return Array.from(map.entries()).map(([shop, list]) => ({
-    shop,
-    items: list,
-    openCount: list.filter(x => !x.done).length,
-    summary: list.map(x => x.name + (x.qty ? ' ' + x.qty : '')).join(' · ')
+  return Array.from(map.values()).map(g => ({
+    shop: g.cat,
+    cat: g.cat,
+    icon: g.icon,
+    place: g.shops.size === 1 ? Array.from(g.shops)[0] : '',
+    items: g.items,
+    openCount: g.items.filter(x => !x.done).length,
+    summary: g.items.map(x => x.name + (x.qty ? ' ' + x.qty : '')).join(' · ')
   }));
+};
+/* سطر البند بعد الشراء: التصنيف والسعر والمحل باينين دايمًا،
+   مش بيتشطبوا ولا بيختفوا */
+const shoppingItemSub = it => {
+  if (!it) return '';
+  const c = shoppingCatOf(it);
+  const parts = [c.cat];
+  if (Number(it.price) > 0) parts.push(it.price + ' ج.م');
+  const shop = String(it.shop || '').trim();
+  if (shop) parts.push('من ' + shop);
+  if (it.done && Number(it.price) > 0) parts.push('✓ اتشرت');
+  else if (it.done) parts.push('✓ خلصت');
+  return parts.join(' · ');
 };
 const NEED_PRIORITY_ORDER = { 'مستعجل': 0, 'قريب': 1, 'بعيد': 2 };
 const sortNeedsByPriority = items => (Array.isArray(items) ? items : [])
@@ -12769,7 +12910,7 @@ const cleanLifeSpace=v=>{
   };
 };
 /* v2.13–v2.19: طلبات وأسعار وخطة سنة وعافية وعجلة حياة — محلي في prefs، بلا جداول جديدة */
-const cleanShoppingItems=v=>{const out=[];if(!Array.isArray(v))return out;for(const x of v.slice(-300)){if(!x||typeof x!=='object')continue;const name=String(x.name||'').trim().slice(0,120);if(!name)continue;const pr=Number(x.price);const pri=['مستعجل','قريب','بعيد'].includes(x.priority)?x.priority:'قريب';out.push({id:String(x.id||name).slice(0,80),name,qty:String(x.qty||'').trim().slice(0,40),shop:String(x.shop||'').trim().slice(0,60),price:(isFinite(pr)&&pr>=0&&pr<=1000000)?Math.round(pr*100)/100:0,priority:pri,photo:typeof x.photo==='string'&&x.photo.startsWith('data:image/')&&x.photo.length<=250000?x.photo:'',occasionId:String(x.occasionId||'').trim().slice(0,60),corner:String(x.corner||'').trim().slice(0,80),done:x.done===true,createdAt:optTimestamp(x.createdAt)?x.createdAt:''});}return out;};
+const cleanShoppingItems=v=>{const out=[];if(!Array.isArray(v))return out;for(const x of v.slice(-300)){if(!x||typeof x!=='object')continue;const name=String(x.name||'').trim().slice(0,120);if(!name)continue;const pr=Number(x.price);const pri=['مستعجل','قريب','بعيد'].includes(x.priority)?x.priority:'قريب';out.push({id:String(x.id||name).slice(0,80),name,qty:String(x.qty||'').trim().slice(0,40),shop:String(x.shop||'').trim().slice(0,60),price:(isFinite(pr)&&pr>=0&&pr<=1000000)?Math.round(pr*100)/100:0,priority:pri,photo:typeof x.photo==='string'&&x.photo.startsWith('data:image/')&&x.photo.length<=250000?x.photo:'',occasionId:String(x.occasionId||'').trim().slice(0,60),cat:String(x.cat||'').trim().slice(0,40),corner:String(x.corner||'').trim().slice(0,80),done:x.done===true,createdAt:optTimestamp(x.createdAt)?x.createdAt:''});}return out;};
 const cleanPriceMemory=v=>{const out=[];if(!Array.isArray(v))return out;for(const x of v.slice(-1000)){if(!x||typeof x!=='object')continue;const product=String(x.product||'').trim().slice(0,120),place=String(x.place||'').trim().slice(0,120),price=Number(x.price);if(!product||!place||!isFinite(price)||price<=0||price>1000000)continue;out.push({id:String(x.id||product+place).slice(0,100),product,place,price:Math.round(price*100)/100,date:isRealISODate(x.date)?x.date:''});}return out;};
 const SUPP_KEYS = DEFAULT_SUPPLEMENTS.map(s=>s.key);
 const cleanWellness=v=>{const o=(v&&typeof v==='object'&&!Array.isArray(v))?v:{};const out={};for(const k of Object.keys(o).slice(-90)){if(!/^\d{4}-\d{2}-\d{2}$/.test(k))continue;const d=o[k]||{};const supps=Array.isArray(d.supps)?[...new Set(d.supps.filter(s=>SUPP_KEYS.includes(s)))].slice(0,8):[];out[k]={water:Math.min(20,Math.max(0,Number(d.water)||0)),move:Math.min(600,Math.max(0,Number(d.move)||0)),sleep:Math.min(24,Math.max(0,Number(d.sleep)||0)),supps,supplements:d.supplements===true||supps.length>0,mood:['هادي','تمام','تعبان','مضغوط'].includes(d.mood)?d.mood:''};}return out;};
@@ -12850,7 +12991,7 @@ const DEFAULT_BIZ_TEMPLATES={
   return:'أهلًا {customer_name}، بخصوص مرتجع {product} هننسق معاك الاستلام والفحص ونبلغك بالنتيجة.',
   paid:'أهلًا {customer_name}، تم استلام مبلغ طلب {product} بنجاح. شكرًا لتعاملك معانا.'
 };
-const bizNum=v=>{const n=Number(String(v==null?'':v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/,/g,'.'));return isFinite(n)?Math.round(n*100)/100:0;};
+const bizNum=v=>{let t=String(v==null?'':v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9.,]/g,'');if(/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(t))t=t.replace(/,/g,'');else t=t.replace(/,/g,'.');const n=Number(t);return isFinite(n)?Math.round(n*100)/100:0;};
 const bizStr=(v,n)=>String(v||'').trim().slice(0,n||160);
 const bizArr=(v,fn,max)=>Array.isArray(v)?v.slice(-(max||500)).map(fn).filter(Boolean):[];
 const renderQuickReply=(tpl,order)=>{
@@ -12992,7 +13133,7 @@ const PREFS_KEYS = ['zakatRate', 'lastBackupAt', 'weekReviewAt', 'digits', 'them
   /* v2.4 تحصيل محلي */ 'reminderTemplates', 'reminderLog', 'personTags',
   /* v2.6 */ 'heroMode',
   /* v2.7 */ 'insightDismissals',
-  /* v2.8–v2.22 */ 'modules', 'commissions', 'catalog', 'auditLog', 'shoppingItems', 'priceMemory', 'yearPlan', 'business', 'wellness', 'lifeWheel', 'lifeSpace', 'modeData', 'healthMeasures'];
+  /* v2.8–v2.22 */ 'modules', 'commissions', 'catalog', 'auditLog', 'shoppingItems', 'priceMemory', 'yearPlan', 'business', 'wellness', 'lifeWheel', 'lifeSpace', 'modeData', 'healthMeasures', 'spaces20'];
 /* v2.35 قياسات صحة محلية: قائمة محدودة ومحققة، تدخل النسخة الاحتياطية */
 const cleanHealthMeasures = v => (Array.isArray(v) ? v : [])
   .filter(m => m && typeof m === 'object' && ['weight','pressure','sugar','note'].includes(m.kind) &&
@@ -13001,6 +13142,49 @@ const cleanHealthMeasures = v => (Array.isArray(v) ? v : [])
     value: String(m.value).trim().slice(0, 40), note: String(m.note || '').trim().slice(0, 200),
     date: m.date }))
   .slice(-365);
+
+/* ===== v2.36: مساحات الحياة العشرون =====
+   كل مساحة من صورة حسام: أقسامها الخاصة وبنود محلية محفوظة
+   في الإعدادات وتدخل النسخة الاحتياطية، فوق بيانات 2.26
+   من غير نظام بيانات موازٍ. */
+const SPACE20 = [
+  { key:'personal', label:'شخصي', icon:'◎', color:'#e58b4e', hint:'روتينك وعاداتك وأهدافك', sections:['أهدافي','قائمة أمنياتي','قائمة المؤجلة','قائمة الانتظار','مهام'] },
+  { key:'home', label:'البيت', icon:'⌂', color:'#d97757', hint:'تنظيف وصيانة ومشتريات البيت', sections:['جدول التنظيف','صيانة','مشتريات','مهام'] },
+  { key:'work', label:'العمل', icon:'▣', color:'#c9a86a', hint:'مشاريع ومهام ومواعيد الشغل', sections:['مشاريعي','مهام متكررة','مهام','مواعيد'] },
+  { key:'student', label:'الطالب', icon:'✎', color:'#8fb573', hint:'جدول وامتحانات ومذاكرة', sections:['الجدول','امتحانات','مهام','مصروفات'] },
+  { key:'events', label:'المناسبات', icon:'✦', color:'#e0a458', hint:'أعياد وتجمعات وقوالب جاهزة', sections:['قوالب المناسبات','مواعيد','مهام','قوائم'] },
+  { key:'health', label:'الصحة', icon:'♥', color:'#7fb069', hint:'مياه ونوم وأدوية وقياسات', sections:['المياه','النوم','الأدوية','الحركة','قياسات'] },
+  { key:'money', label:'المال', icon:'◈', color:'#d4a373', hint:'التزامات وميزانيات واشتراكات', sections:['التزامات وأقساط','ميزانيات','اشتراكات','مهام'] },
+  { key:'interests', label:'الاهتمامات', icon:'★', color:'#b08968', hint:'أفلام وكتب وألعاب وأماكن', sections:['قائمتي','ملاحظات','مهام'] },
+  { key:'family', label:'الأسرة', icon:'♡', color:'#e5989b', hint:'أفراد الأسرة واحتياجاتهم', sections:['أفراد الأسرة','احتياجاتهم','مهام','مواعيد'] },
+  { key:'learning', label:'التعلم', icon:'✿', color:'#90a955', hint:'كورسات ومهارات وتقدمك', sections:['الكورسات والمهارات','مهام','ملاحظات'] },
+  { key:'journal', label:'اليوميات', icon:'☰', color:'#a98467', hint:'يوميات وذكريات ومزاج', sections:['يومية النهاردة','ذكريات نفس اليوم','كل اليوميات'] },
+  { key:'travel', label:'السفر', icon:'✈', color:'#6a994e', hint:'رحلات وحجوزات وقوائم تجهيز', sections:['رحلاتك','حجوزات','قوائم','أوراق ومستندات','مهام'] },
+  { key:'wishlist', label:'الأمنيات والتجارب', icon:'☆', color:'#dda15e', hint:'حاجات نفسك فيها وتجارب', sections:['أمنيات','ملاحظات','مهام'] },
+  { key:'worship', label:'العبادات', icon:'☾', color:'#bc6c25', hint:'صلاة وورد وأذكار وصيام', sections:['تسجيل النهاردة','ورد القرآن','أذكار','صيام'] },
+  { key:'documents', label:'المستندات', icon:'▤', color:'#9c6644', hint:'ملفاتك وشهاداتك وضماناتك', sections:['ملفاتك','ملاحظات','مهام'] },
+  { key:'digital', label:'الحياة الرقمية', icon:'⌘', color:'#7f5539', hint:'اشتراكات وأدوات وطلبات أونلاين', sections:['اشتراكات رقمية','مشتريات رقمية','طلبات المنصات'] },
+  { key:'vehicle', label:'المركبة', icon:'⬢', color:'#606c38', hint:'عربيتك وصيانتها ومواعيدها', sections:['عربيتك','سجل الصيانة','مهام','ملاحظات'] },
+  { key:'pets', label:'الحيوانات', icon:'♞', color:'#588157', hint:'أكل وتطعيمات وبيطري', sections:['حيواناتك','تطعيمات وبيطري','سجل الوزن','مهام'] },
+  { key:'wardrobe', label:'الملابس', icon:'♜', color:'#b56576', hint:'قطعك وتنسيقاتك وقوائمك', sections:['قطعك','تنسيقات','قوائم','مهام'] },
+  { key:'assets', label:'الممتلكات', icon:'⬣', color:'#a26769', hint:'ممتلكاتك وضماناتها وملاحظاتها', sections:['ممتلكاتك','ملاحظات','مهام'] }
+];
+const cleanSpaces20 = v => {
+  const out = {};
+  const src = (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
+  for (const sp of SPACE20) {
+    const list = Array.isArray(src[sp.key]) ? src[sp.key] : [];
+    out[sp.key] = list.filter(x => x && typeof x === 'object' && String(x.title || '').trim())
+      .map(x => ({ id: String(x.id || uid()).slice(0, 80),
+        title: String(x.title).trim().slice(0, 160),
+        section: sp.sections.includes(x.section) ? x.section : sp.sections[0],
+        done: x.done === true,
+        createdAt: optTimestamp(x.createdAt) ? x.createdAt : '' }))
+      .slice(-200);
+  }
+  return out;
+};
+
 const cleanSettingsRows = rows => {
   const out = [];
   for (const r of (rows || [])) {
@@ -13085,6 +13269,7 @@ const cleanSettingsRows = rows => {
       v.business = cleanBusiness(v.business);
       v.wellness = cleanWellness(v.wellness);
       v.healthMeasures = cleanHealthMeasures(v.healthMeasures);
+      v.spaces20 = cleanSpaces20(v.spaces20);
       v.lifeWheel = cleanLifeWheel(v.lifeWheel);
       v.lifeSpace = cleanLifeSpace(v.lifeSpace);
       v.modeData = cleanModeData(v.modeData);
@@ -13711,7 +13896,7 @@ function appData() {
       reminderTemplates: cleanReminderTemplates(null), reminderLog: {},
       personTags: {}, heroMode: 'available', insightDismissals: {},
       modules: modeModulesFor('home'), commissions: [], catalog: [],
-      auditLog: [], shoppingItems: [], priceMemory: [], yearPlan: cleanYearPlan(null), business: cleanBusiness(null), wellness: {}, healthMeasures: [], lifeWheel: cleanLifeWheel(null), lifeSpace: cleanLifeSpace(null), modeData: cleanModeData(null) },
+      auditLog: [], shoppingItems: [], priceMemory: [], yearPlan: cleanYearPlan(null), business: cleanBusiness(null), wellness: {}, healthMeasures: [], spaces20: cleanSpaces20(null), lifeWheel: cleanLifeWheel(null), lifeSpace: cleanLifeSpace(null), modeData: cleanModeData(null) },
     modePickerOpen: false, dailyModePromptOpen: false, lifeSub: 'home', modeSubTab: 'today', modeEnterKey: 0,
     voiceSheetOpen: false, voiceSheetText: '', voiceResult: null, voiceDraftSaved: false, voiceBusy: false,
     sosSheetOpen: false, sosKind: 'دوا', sosAmount: '',
@@ -14217,10 +14402,62 @@ function appData() {
       if (!this._hashBound) {
         this._hashBound = true;
         window.addEventListener('hashchange', () => {
+          if (this._navRestoring) return;
           const nt = this.tabFromHash();
           if (nt && nt !== this.tab) this.tab = (this.settings.lifeMode === 'kids' && nt !== 'today') ? 'today' : nt;
         });
       }
+      this.initBackStack();
+    },
+    /* ===== v2.36: زر الرجوع يرجع جوه التطبيق، ما يقفلوش =====
+       شيت مفتوح يتقفل الأول، بعدين الشاشة اللي قبلها،
+       والخروج من الجذر بس. */
+    _navStack: [],
+    navSnapshot() {
+      return { tab: this.tab, modeSubTab: this.modeSubTab, lifeSub: this.lifeSub };
+    },
+    pushNav() {
+      const snap = this.navSnapshot();
+      const top = this._navStack[this._navStack.length - 1];
+      if (top && top.tab === snap.tab && top.modeSubTab === snap.modeSubTab && top.lifeSub === snap.lifeSub) return;
+      this._navStack.push(snap);
+      if (this._navStack.length > 50) this._navStack.shift();
+    },
+    closeTopSheet() {
+      if (this.buyPromptItem) { this.buyPromptItem = null; return true; }
+      if (this.smsReview) { this.smsReview = null; return true; }
+      if (this.voiceSheetOpen) { this.voiceSheetOpen = false; return true; }
+      if (this.sosSheetOpen) { this.sosSheetOpen = false; return true; }
+      if (this.modePickerOpen) { this.modePickerOpen = false; return true; }
+      if (this.moduleMapOpen) { this.moduleMapOpen = false; return true; }
+      if (this.dailyModePromptOpen) { this.dailyModePromptOpen = false; return true; }
+      if (this.space20Open) { this.space20Open = ''; return true; }
+      return false;
+    },
+    initBackStack() {
+      if (this._backBound) return;
+      this._backBound = true;
+      try { history.pushState({ daftarRoot: 1 }, '', location.href); } catch (e) {}
+      window.addEventListener('popstate', () => {
+        if (this.closeTopSheet()) {
+          try { history.pushState({ daftarRoot: 1 }, '', location.href); } catch (e) {}
+          return;
+        }
+        const prev = this._navStack.pop();
+        if (prev) {
+          this._navRestoring = true;
+          this.tab = (this.settings.lifeMode === 'kids' && prev.tab !== 'today') ? 'today' : prev.tab;
+          this.modeSubTab = prev.modeSubTab || 'today';
+          this.lifeSub = prev.lifeSub || 'home';
+          const hash = { today: 'today', agenda: 'agenda', money: 'money', tasks: 'tasks',
+            clients: 'clients', work: 'work', life: 'life', growth: 'goals', backup: 'settings' }[this.tab] || 'today';
+          try { history.pushState({ daftarRoot: 1 }, '', '#' + hash); } catch (e) {}
+          this._navRestoring = false;
+          return;
+        }
+        /* الجذر: الرجوع اللي بعده يخرج من التطبيق عادي */
+        try { history.back(); } catch (e) {}
+      });
     },
     go(tab) {
       let hash = { today: 'today', agenda: 'agenda', money: 'money', tasks: 'tasks',
@@ -14231,8 +14468,15 @@ function appData() {
       /* وحدة مخفية: ما نفتحش تابها، ونرجع للنهاردة بهدوء */
       if ((tab === 'agenda' || tab === 'clients' || tab === 'growth') &&
           !this.moduleOn(tab)) { tab = 'today'; hash = 'today'; }
+      if (tab !== this.tab) this.pushNav();
+      this.smsReview = null;
+      this.buyPromptItem = null;
       this.tab = tab;
-      if (location.hash !== '#' + hash) location.hash = '#' + hash;
+      if (location.hash !== '#' + hash) {
+        this._navRestoring = true;
+        location.hash = '#' + hash;
+        this._navRestoring = false;
+      }
       /* كل شاشة تفتح من فوق، مش من مكان ما سبت الشاشة اللي قبلها */
       this.$nextTick(() => window.scrollTo({ top: 0, behavior: 'auto' }));
     },
@@ -14353,7 +14597,7 @@ function appData() {
       });
     },
     async brainDump(){ const parts=parseShoppingText(this.brainText); if(!parts.length){this.flash('اكتب أي حاجة في دماغك الأول');return;} const now=new Date().toISOString(); for(const x of parts){ await db.inbox.put({id:uid(),text:x.name,note:'تفريغ سريع',triage:'new',createdAt:now,updatedAt:now,deletedAt:null,deviceId:this.deviceId}); } this.brainText=''; await this.reload(); this.flash('اتقسمت '+parts.length+' حاجة في صندوق الوارد — باين فوق في النهاردة'); this.$nextTick(()=>{const el=document.getElementById('inboxCard'); if(el) el.scrollIntoView({behavior:'smooth',block:'start'});}); },
-    async brainDumpToShopping(){ const parts=parseShoppingText(this.brainText); if(!parts.length){this.flash('اكتب الطلبات الأول');return;} for(const x of parts){ if(!this.settings.shoppingItems.some(y=>!y.done&&y.name===x.name)) this.settings.shoppingItems.push({id:uid(),name:x.name,qty:x.qty,done:false,createdAt:new Date().toISOString()}); } this.brainText=''; const ok=await this.savePrefs(); this.flash(ok?'اتضافت لقائمة مشتريات البيت':'ما اتحفظتش — جرّب تاني'); if(ok){this.modeSubTab='shop';} },
+    async brainDumpToShopping(){ const parts=parseShoppingText(this.brainText); if(!parts.length){this.flash('اكتب الطلبات الأول');return;} for(const x of parts){ if(!this.settings.shoppingItems.some(y=>!y.done&&y.name===x.name)) this.settings.shoppingItems.push({id:uid(),name:x.name,qty:x.qty,cat:classifyShopping(x.name).cat,done:false,createdAt:new Date().toISOString()}); } this.brainText=''; const ok=await this.savePrefs(); this.flash(ok?'اتضافت لقائمة مشتريات البيت':'ما اتحفظتش — جرّب تاني'); if(ok){this.modeSubTab='shop';} },
     modeShowsLife(){ return Boolean(this.currentLifeMode.lifeTab); },
     get lifeTabLabel(){ return this.currentLifeMode.lifeTab || 'حياتي'; },
     get shoppingDoneCount(){ return (this.settings.shoppingItems||[]).filter(x=>x.done).length; },
@@ -14386,7 +14630,7 @@ function appData() {
     async addChildWish(){ const t=this.childWishDraft.title.trim(); if(!t)return; this.settings.lifeSpace.child.wishlist.push({id:uid(),title:t,price:bizNum(this.childWishDraft.price),done:false}); this.childWishDraft={title:'',price:''}; await this.savePrefs(); },
     async toggleChildWish(w){ w.done=!w.done; await this.savePrefs(); },
     async removeChildWish(w){ this.settings.lifeSpace.child.wishlist=this.settings.lifeSpace.child.wishlist.filter(x=>x.id!==w.id); await this.savePrefs(); },
-    async addShopping(){ const parts=parseShoppingText(this.shopText); if(!parts.length)return; for(const x of parts){ if(!this.settings.shoppingItems.some(y=>!y.done&&y.name===x.name)) this.settings.shoppingItems.push({id:uid(),name:x.name,qty:x.qty,done:false,createdAt:new Date().toISOString()}); } this.shopText=''; await this.savePrefs(); this.syncWidget(); },
+    async addShopping(){ const parts=parseShoppingText(this.shopText); if(!parts.length)return; const added=[]; for(const x of parts){ if(!this.settings.shoppingItems.some(y=>!y.done&&y.name===x.name)){ const c=classifyShopping(x.name); this.settings.shoppingItems.push({id:uid(),name:x.name,qty:x.qty,cat:c.cat,done:false,createdAt:new Date().toISOString()}); added.push(x.name+' ← '+c.cat); } } this.shopText=''; await this.savePrefs(); this.syncWidget(); if(added.length) this.flash('اتصنفت: '+added.join(' · ')); },
     voiceToShopping(){ this.quickText=this.shopText; this.toggleVoice(); const iv=setInterval(()=>{ if(!this.voiceListening){ clearInterval(iv); if(this.quickText){this.shopText=this.quickText; this.quickText='';} } },400); },
     async toggleShopping(it){ it.done=!it.done; await this.savePrefs(); this.syncWidget(); },
     async removeShopping(it){ this.settings.shoppingItems=this.settings.shoppingItems.filter(x=>x.id!==it.id); await this.savePrefs(); },
@@ -14397,7 +14641,7 @@ function appData() {
     async loadInvoice(ev){ const f=ev.target.files&&ev.target.files[0]; if(!f)return; this.invoiceImg=URL.createObjectURL(f); this.invoiceRows=[]; try{ if('TextDetector' in window){ const bmp=await createImageBitmap(f); const det=new window.TextDetector(); const blocks=await det.detect(bmp); const text=blocks.map(b=>b.rawValue).join('\n'); if(text.trim()){ this.invoiceText=text; this.previewInvoice(); this.flash('اتقرت محليًا — راجع البنود قبل الحفظ'); return; } } }catch(e){} this.flash('القراءة المحلية مش متاحة هنا — اكتب البنود من الصورة وراجعها'); },
     previewInvoice(){ this.invoiceRows=parseInvoiceLines(this.invoiceText); if(!this.invoiceRows.length)this.flash('مفيش بنود بصيغة الاسم ثم السعر'); },
     async saveInvoice(){ const place=this.invoicePlace.trim(); if(!place){this.flash('اكتب اسم المحل الأول');return;} if(!this.invoiceRows.length)this.previewInvoice(); for(const r of this.invoiceRows) this.settings.priceMemory.push({id:uid(),product:r.product,place,price:r.price,date:this.today}); const n=this.invoiceRows.length; this.invoiceRows=[]; this.invoiceText=''; await this.savePrefs(); this.flash('اتحفظ '+n+' بند في ذاكرة الأسعار'); },
-    syncWidget(){ try{ const cap=window.Capacitor; const plugin=cap&&cap.Plugins&&cap.Plugins.DaftarWidget; if(!plugin||!plugin.setSummary)return; const pal=this.themePalette(); const tasks=(this.tasks||[]).filter(t=>!t.deletedAt&&t.status!=='تم'&&(!t.dueDate||t.dueDate<=this.today)).slice(0,3).map(t=>t.title); const habits=(this.habits||[]).filter(h=>!h.deletedAt).slice(0,4).map(h=>h.name); const shopping=(this.settings.shoppingItems||[]).filter(x=>!x.done).slice(0,4).map(x=>x.name); const follow=(this.tasks||[]).filter(t=>!t.deletedAt&&t.followUpDate).sort((a,b)=>String(a.followUpDate).localeCompare(String(b.followUpDate))).slice(0,2).map(t=>t.title); plugin.setSummary({title:'دفتر — نبض اليوم',tasks:tasks.join('\n'),habits:habits.join('\n'),shopping:shopping.join('\n'),follow:follow.join('\n'),themeKey:pal.color+'_'+(pal.dark?'dark':'light'),bgColor:pal.bg,titleColor:pal.title,bodyColor:pal.body,accentColor:pal.accent,progress:String(this.homeStats?this.homeStats.habitsDoneToday+'/'+this.homeStats.habitsTotal:'')}); }catch(e){} },
+    syncWidget(){ try{ const cap=window.Capacitor; const plugin=cap&&cap.Plugins&&cap.Plugins.DaftarWidget; if(!plugin||!plugin.setSummary)return; const pal=this.themePalette(); const tasks=(this.tasks||[]).filter(t=>!t.deletedAt&&t.status!=='تم'&&(!t.dueDate||t.dueDate<=this.today)).slice(0,3).map(t=>t.title); const habits=(this.habits||[]).filter(h=>!h.deletedAt).slice(0,4).map(h=>h.name); const shopping=(this.settings.shoppingItems||[]).filter(x=>!x.done).slice(0,4).map(x=>x.name+' · '+shoppingCatOf(x).cat); const follow=(this.tasks||[]).filter(t=>!t.deletedAt&&t.followUpDate).sort((a,b)=>String(a.followUpDate).localeCompare(String(b.followUpDate))).slice(0,2).map(t=>t.title); const agenda=(this.events||[]).filter(e=>!e.deletedAt&&e.date>=this.today).sort((a,b)=>String(a.date+(a.time||'')).localeCompare(String(b.date+(b.time||'')))).slice(0,3).map(e=>(e.time?e.time+' ':'')+e.title); let dateLabel=''; try{ dateLabel=new Intl.DateTimeFormat('ar-EG',{weekday:'long',day:'numeric',month:'long'}).format(new Date(this.today+'T12:00:00')); }catch(e){} const hs=this.homeStats||{}; const dayPct=hs.habitsTotal?Math.round((hs.habitsDoneToday/hs.habitsTotal)*100):0; plugin.setSummary({title:'دفتر — نبض اليوم',tasks:tasks.join('\n'),habits:habits.join('\n'),shopping:shopping.join('\n'),follow:follow.join('\n'),agenda:agenda.join('\n'),dateLabel:dateLabel,dayPct:String(dayPct),tasksLeft:String((this.tasks||[]).filter(t=>!t.deletedAt&&t.status!=='تم'&&(!t.dueDate||t.dueDate<=this.today)).length),themeKey:pal.color+'_'+(pal.dark?'dark':'light'),bgColor:pal.bg,titleColor:pal.title,bodyColor:pal.body,accentColor:pal.accent,progress:String(hs.habitsTotal?hs.habitsDoneToday+'/'+hs.habitsTotal:'')}); }catch(e){} },
     async bizSave(){ this.settings.business=cleanBusiness(this.settings.business); await this.savePrefs(); },
     bizStateLabel(s){ return BIZ_STATE_LABELS[s]||s; },
     bizAgeDays(d){ return d?Math.max(0,Math.round((Date.parse(this.today)-Date.parse(d))/86400000)):0; },
@@ -14581,6 +14825,8 @@ function appData() {
       this.settings.lifeWheel = cleanLifeWheel(this.settings.lifeWheel);
       this.settings.lifeSpace = cleanLifeSpace(this.settings.lifeSpace);
       this.settings.modeData = cleanModeData(this.settings.modeData);
+      this.settings.healthMeasures = cleanHealthMeasures(this.settings.healthMeasures);
+      this.settings.spaces20 = cleanSpaces20(this.settings.spaces20);
     },
     prefsValue() {
       const r = parseZakatRate(this.settings.zakatRate);
@@ -14646,7 +14892,9 @@ function appData() {
         lifeWheel: cleanLifeWheel(this.settings.lifeWheel),
         lifeSpace: cleanLifeSpace(this.settings.lifeSpace),
         business: cleanBusiness(this.settings.business),
-        modeData: cleanModeData(this.settings.modeData)
+        modeData: cleanModeData(this.settings.modeData),
+        healthMeasures: cleanHealthMeasures(this.settings.healthMeasures),
+        spaces20: cleanSpaces20(this.settings.spaces20)
       };
     },
     async savePrefs() {
@@ -16867,12 +17115,14 @@ function appData() {
       if (item.openModes) { this.modePickerOpen = true; return; }
       if (item.mode) { this.setLifeMode(item.mode); return; }
       if (item.go) { this.go(item.go); return; }
+      if ((item.sub || 'today') !== this.modeSubTab || this.tab !== 'today') this.pushNav();
       this.modeSubTab = item.sub || 'today';
       this.go('today');
     },
     tapModePtab(pt) {
       if (!pt) return;
       if (pt.go) { this.go(pt.go); return; }
+      if (pt.k !== this.modeSubTab) this.pushNav();
       this.modeSubTab = pt.k;
     },
     get modeDateSub() {
@@ -16954,7 +17204,7 @@ function appData() {
           const added = [], existing = [];
           for (const x of route.items) {
             if (this.settings.shoppingItems.some(y => !y.done && !y.occasionId && y.name === x.name)) existing.push(x.name + (x.qty ? ' — ' + x.qty : ''));
-            else { this.settings.shoppingItems.push({ id: uid(), name: x.name, qty: x.qty || '', shop: '', price: 0, priority: 'مستعجل', photo: '', occasionId: '', corner: '', done: false, createdAt: new Date().toISOString() }); added.push(x.name + (x.qty ? ' — ' + x.qty : '')); }
+            else { const c = classifyShopping(x.name); this.settings.shoppingItems.push({ id: uid(), name: x.name, qty: x.qty || '', shop: '', cat: c.cat, price: 0, priority: 'مستعجل', photo: '', occasionId: '', corner: '', done: false, createdAt: new Date().toISOString() }); added.push(x.name + (x.qty ? ' — ' + x.qty : '') + ' ← ' + c.cat); }
           }
           const ok = await this.savePrefs();
           if (!ok) { this.settings.shoppingItems = before; throw new Error('shopping-save-failed'); }
@@ -16988,6 +17238,38 @@ function appData() {
       } finally { this.voiceBusy = false; }
     },
     get homeShopGroups() { return groupShoppingByShop(this.settings.shoppingItems); },
+    shopSub(it) { return shoppingItemSub(it) || this.priceHint(it.name); },
+    space20Open: '', space20Section: '', space20Draft: '',
+    get space20List() { return SPACE20; },
+    get space20Current() { return SPACE20.find(x => x.key === this.space20Open) || null; },
+    space20Items(key) { return (this.settings.spaces20 && this.settings.spaces20[key]) || []; },
+    space20OpenCount(key) { return this.space20Items(key).filter(x => !x.done).length; },
+    openSpace20(key) {
+      const sp = SPACE20.find(x => x.key === key);
+      if (!sp) return;
+      this.space20Open = key;
+      this.space20Section = sp.sections[0];
+      this.space20Draft = '';
+      this.modePickerOpen = false;
+    },
+    async addSpace20Item() {
+      const sp = this.space20Current;
+      const title = String(this.space20Draft || '').trim();
+      if (!sp || !title) return;
+      if (!this.settings.spaces20) this.settings.spaces20 = cleanSpaces20(null);
+      this.settings.spaces20[sp.key].push({ id: uid(), title, section: this.space20Section || sp.sections[0], done: false, createdAt: new Date().toISOString() });
+      this.space20Draft = '';
+      await this.savePrefs();
+      this.flash('اتضافت في «' + sp.label + '» — ' + (this.space20Section || sp.sections[0]));
+    },
+    async toggleSpace20Item(it) { it.done = !it.done; await this.savePrefs(); },
+    async removeSpace20Item(it) {
+      const sp = this.space20Current;
+      if (!sp) return;
+      this.settings.spaces20[sp.key] = this.space20Items(sp.key).filter(x => x.id !== it.id);
+      await this.savePrefs();
+    },
+    shopCat(it) { return shoppingCatOf(it); },
     get homeShopStats() {
       const items = (this.settings.shoppingItems || []).filter(x => !x.occasionId);
       const done = items.filter(x => x.done).length;
@@ -17019,10 +17301,11 @@ function appData() {
       const price = Math.max(0, bizNum(this.buyPriceDraft));
       const shop = String(this.buyShopDraft || '').trim().slice(0, 60);
       it.done = true;
+      it.cat = shoppingCatOf(it).cat;
       if (price > 0) it.price = price;
       if (shop) it.shop = shop;
-      if (price > 0 && shop) {
-        this.settings.priceMemory.push({ id: uid(), product: it.name, place: shop, price, date: this.today });
+      if (price > 0) {
+        this.settings.priceMemory.push({ id: uid(), product: it.name, place: shop || it.cat, price, date: this.today });
       }
       if (saveExpense && price > 0) {
         const now = new Date().toISOString();
@@ -17032,7 +17315,7 @@ function appData() {
       await this.savePrefs();
       await this.reload();
       this.syncWidget();
-      this.flash('اتعلّم كمُشترى واتحفظ في ذاكرة الأسعار');
+      this.flash('✓ ' + it.name + (price > 0 ? ' بـ' + price + ' ج.م' : '') + (shop ? ' من ' + shop : '') + ' — باينة في القائمة تحت ' + it.cat);
     },
     async submitSos() {
       const amt = bizNum(this.sosAmount);
@@ -17047,7 +17330,7 @@ function appData() {
     async addNeedItem() {
       const name = String(this.needDraft.name || '').trim();
       if (!name) return;
-      this.settings.shoppingItems.push({ id: uid(), name, qty: '', shop: String(this.needDraft.shop || '').trim(), price: Math.max(0, bizNum(this.needDraft.price)), priority: this.needDraft.priority || 'قريب', photo: this.needDraft.photo || '', occasionId: '', corner: '', done: false, createdAt: new Date().toISOString() });
+      this.settings.shoppingItems.push({ id: uid(), name, qty: '', shop: String(this.needDraft.shop || '').trim(), cat: classifyShopping(name).cat, price: Math.max(0, bizNum(this.needDraft.price)), priority: this.needDraft.priority || 'قريب', photo: this.needDraft.photo || '', occasionId: '', corner: '', done: false, createdAt: new Date().toISOString() });
       this.needDraft = { name: '', shop: '', price: '', priority: 'مستعجل', photo: '' };
       await this.savePrefs(); this.flash('اتضاف الطلب وبقى ظاهر في البيت كمان');
     },

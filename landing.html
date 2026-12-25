@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دفتر — نظام تشغيل حياتك</title>
+<meta name="description" content="دفتر: يومك ومساحات حياتك ومشترياتك المصنفة وتقويمك في مكان واحد، محليًا على جهازك ومن غير حساب.">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+<script src="icons/logo-data.js"></script>
+<style>
+  *{box-sizing:border-box}
+  :root{--bg:#16130f;--card:#1e1a14;--card2:#26201a;--line:#3d3325;--ink:#f6efe0;--muted:#c9b99b;--copper:#e58b4e;--gold:#efc886}
+  body{margin:0;background:radial-gradient(900px 500px at 85% -10%,#3a2417 0,transparent 60%),var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7}
+  .wrap{max-width:1080px;margin:0 auto;padding:24px 20px 64px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 0 28px}
+  .logo{height:52px;width:auto;background:#f6f1e7;border-radius:14px;padding:6px 14px}
+  nav{display:flex;gap:18px;flex-wrap:wrap}
+  nav a{color:var(--muted);text-decoration:none;font-weight:600}
+  nav a:hover{color:var(--gold)}
+  .hero{display:grid;grid-template-columns:1.15fr .85fr;gap:36px;align-items:center;padding:24px 0 44px}
+  h1{font-size:clamp(34px,6vw,58px);line-height:1.25;margin:0 0 14px}
+  h1 .accent{color:var(--copper)}
+  .lead{color:var(--muted);font-size:19px;margin:0 0 26px}
+  .cta{display:flex;gap:12px;flex-wrap:wrap}
+  .btn{display:inline-block;padding:14px 26px;border-radius:16px;font-weight:800;text-decoration:none}
+  .btn.primary{background:var(--copper);color:#221407}
+  .btn.ghost{border:1px solid var(--line);color:var(--ink);background:var(--card)}
+  .note{color:var(--muted);font-size:14px;margin-top:14px}
+  .phone{background:#0e0c09;border:1px solid var(--line);border-radius:36px;padding:18px;box-shadow:0 30px 60px rgba(0,0,0,.45)}
+  .phone .screen{background:linear-gradient(180deg,#1c1712,#14110d);border-radius:26px;padding:18px;min-height:480px}
+  .pulse{display:flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+  .ring{width:84px;height:84px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--copper) 0 75%,#3a2f22 75% 100%);color:var(--ink);font-weight:900;font-size:20px}
+  .ring span{background:#171310;width:64px;height:64px;border-radius:50%;display:grid;place-items:center}
+  .row{display:flex;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+  .row b{color:var(--gold)}
+  .chip{display:inline-block;background:#2a2118;border:1px solid var(--copper);color:var(--ink);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700}
+  h2{font-size:30px;margin:44px 0 18px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px}
+  .card .ico{font-size:30px}
+  .card h3{margin:10px 0 6px;font-size:19px}
+  .card p{margin:0;color:var(--muted)}
+  .privacy{background:var(--card2);border:1px solid var(--copper);border-radius:22px;padding:24px;margin-top:36px}
+  footer{color:var(--muted);text-align:center;padding-top:40px;font-size:14px}
+  @media(max-width:820px){.hero{grid-template-columns:1fr}.grid{grid-template-columns:1fr}nav{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img class="logo" id="logo" alt="دفتر">
+    <nav>
+      <a href="#features">المميزات</a>
+      <a href="#widgets">الودجتات</a>
+      <a href="#privacy">الخصوصية</a>
+      <a href="index.html">افتح التطبيق</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h1>دفتر — نظام تشغيل <span class="accent">حياتك</span> بالكامل في مكان واحد</h1>
+      <p class="lead">يومك، مساحات حياتك، مشترياتك المصنّفة لوحدها، تقويمك وعاداتك — عربي بالكامل، بيشتغل على جهازك من غير حساب ومن غير سيرفر.</p>
+      <div class="cta">
+        <a class="btn primary" href="index.html">افتح دفتر دلوقتي</a>
+        <a class="btn ghost" href="https://github.com/HossamAldeenHassan/Daftar/releases/download/v2.36.0-debug/daftar-2.36.0-debug.apk">حمّل نسخة أندرويد</a>
+      </div>
+      <p class="note">نسخة أندرويد تجريبية (debug) — صدّر نسخة احتياطية من بياناتك قبل التثبيت فوق نسخة أقدم.</p>
+    </div>
+    <div class="phone" aria-label="معاينة واجهة دفتر">
+      <div class="screen">
+        <div class="pulse">
+          <div class="ring"><span>75%</span></div>
+          <div>
+            <b>نبض اليوم</b>
+            <div style="color:var(--muted)">مراجعة خطة الأسبوع ✓<br>شراء مستلزمات المنزل<br>قراءة ٣٠ دقيقة</div>
+          </div>
+        </div>
+        <div class="row"><span>🍓 فراولة · كيلو</span><b>فاكهة</b></div>
+        <div class="row"><span>🛒 مكرونة · كيلو</span><b>سوبرماركت</b></div>
+        <div class="row"><span>💊 شريط بنادول</span><b>صيدلية</b></div>
+        <div class="row"><span>🧂 كركم وكاري</span><b>عطار</b></div>
+        <p><span class="chip">✓ مهمة</span> <span class="chip">✎ ملاحظة</span> <span class="chip">▦ موعد</span> <span class="chip">🛒 طلبات</span></p>
+      </div>
+    </div>
+  </section>
+
+  <h2 id="features">إيه اللي دفتر بيعمله؟</h2>
+  <div class="grid">
+    <div class="card"><div class="ico">◉</div><h3>يومي — نبض اليوم</h3><p>مهامك وعاداتك ومواعيدك في شاشة واحدة، بنسبة إنجاز باينة على طول.</p></div>
+    <div class="card"><div class="ico">▦</div><h3>مساحات الحياة</h3><p>البيت والشغل والدراسة والمناسبات — كل وضع بأقسامه، من غير ما يزحم التاني.</p></div>
+    <div class="card"><div class="ico">🛒</div><h3>مشتريات بتتصنف لوحدها</h3><p>قول «مكرونة وفراولة وبنادول وكركم» وكل حاجة تروح لمحلها: سوبرماركت، فاكهة، صيدلية، عطار.</p></div>
+    <div class="card"><div class="ico">🎙</div><h3>التقاط سريع بالصوت</h3><p>فضّي دماغك بالكلام العربي، ودفتر يقسمه مهام وطلبات وملاحظات ويقولك راح فين.</p></div>
+    <div class="card"><div class="ico">🗓</div><h3>تقويم موحّد</h3><p>يوم وأسبوع وشهر وقائمة، بفلاتر لكل مساحة من مساحات حياتك.</p></div>
+    <div class="card"><div class="ico">💵</div><h3>فلوسك جوه التطبيق بس</h3><p>مصاريف وميزانيات وذاكرة أسعار — ومفيش أي رقم مالي بيظهر بره التطبيق.</p></div>
+  </div>
+
+  <h2 id="widgets">ودجتات الشاشة الرئيسية</h2>
+  <div class="grid">
+    <div class="card"><div class="ico">◉</div><h3>يومي ٤×٢</h3><p>نبض اليوم ومهامك من غير ما تفتح التطبيق.</p></div>
+    <div class="card"><div class="ico">🎙</div><h3>التقاط سريع ٤×١</h3><p>مهمة، ملاحظة، موعد، طلبات — بضغطة واحدة.</p></div>
+    <div class="card"><div class="ico">✓</div><h3>عادات ٢×٢ وأجندة ٤×٢</h3><p>عاداتك اليومية ومواعيدك الجاية، من غير أي بيانات مالية.</p></div>
+  </div>
+
+  <div class="privacy" id="privacy">
+    <h3 style="margin-top:0">خصوصية محلية بالكامل</h3>
+    <p style="color:var(--muted);margin:0">بياناتك على جهازك بس: مفيش حساب إجباري، ومفيش سحابة، ومفيش أرقام مالية في الودجتات أو الإشعارات. النسخة الاحتياطية بإيدك أنت، تصدّرها وتحتفظ بيها في المكان اللي تختاره.</p>
+  </div>
+
+  <footer>دفتر — صُنع ليومك، بالعربي.</footer>
+</div>
+<script>document.getElementById('logo').src = window.DAFTAR_LOGO || '';</script>
+</body>
+</html>

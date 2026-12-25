@@ -67,7 +67,7 @@ vm.runInContext(src + `
   cleanAuditLog, appendAuditLog,
   evalMathExpr, cleanCoupons, couponStatus, hasDangerousKeys,
   cleanPriceHistory, appendPriceHistory, subscriptionRadar,
-  quickConfirmModel, MODULE_MAP, ALL_TASK_SOURCES, collectAllTasks, parseShoppingText, parseVoiceShoppingItems, routeVoiceCapture, VOICE_DRAFT_KEY, parseInvoiceLines, cleanPriceMemory, cleanBusiness, businessSummary, parseWhatsAppOrder, pricingCalc, walletUsage, splitCapital, cleanLifeWheel, lifeWheelPoints, safetyPlannerCalc, waMeUrl, renderQuickReply, cleanWellness, cleanHealthMeasures, LIFE_SPACES, cleanYearPlan, DEFAULT_BIZ_TEMPLATES, cleanLifeSpace, waterCupAction, weekStripDays, LIFE_MODES, LIFE_MODE_ALIASES, cleanLifeMode, modeModulesFor, modePlaceholder, waterGlassAdd, waterGlassStats, DEFAULT_SUPPLEMENTS, sleepDialArc, dottedRingDash, habitWeekDots, cleanFeel, cleanModeData, groupShoppingByShop, sortNeedsByPriority, medsDueToday, outingsMonthSummary, occasionDaysLeft, bookFairSummary, overdueStudyLessons, DOCK_SHOW_MODE_BTN, vbarVisibleFor };`, ctx);
+  quickConfirmModel, MODULE_MAP, ALL_TASK_SOURCES, collectAllTasks, parseShoppingText, parseVoiceShoppingItems, routeVoiceCapture, VOICE_DRAFT_KEY, parseInvoiceLines, cleanPriceMemory, cleanBusiness, businessSummary, parseWhatsAppOrder, pricingCalc, walletUsage, splitCapital, cleanLifeWheel, lifeWheelPoints, safetyPlannerCalc, waMeUrl, renderQuickReply, cleanWellness, cleanHealthMeasures, LIFE_SPACES, cleanYearPlan, DEFAULT_BIZ_TEMPLATES, cleanLifeSpace, waterCupAction, weekStripDays, LIFE_MODES, LIFE_MODE_ALIASES, cleanLifeMode, modeModulesFor, modePlaceholder, waterGlassAdd, waterGlassStats, DEFAULT_SUPPLEMENTS, sleepDialArc, dottedRingDash, habitWeekDots, cleanFeel, cleanModeData, groupShoppingByShop, classifyShopping, shoppingCatOf, shoppingItemSub, bizNum, SPACE20, cleanSpaces20, sortNeedsByPriority, medsDueToday, outingsMonthSummary, occasionDaysLeft, bookFairSummary, overdueStudyLessons, DOCK_SHOW_MODE_BTN, vbarVisibleFor };`, ctx);
 const X = ctx.__x;
 
 let passed = 0;
@@ -696,7 +696,7 @@ t('semver parse/compare', () => {
   assert.equal(X.compareSemver('2.2.0', '2.2.0'), 0);
   assert.equal(X.compareSemver('2.2.0', '2.11.0'), -1); /* رقمي مش نصي */
   assert.equal(X.compareSemver('x', '2.2.0'), null);
-  assert.equal(X.APP_VERSION, '2.35.0');
+  assert.equal(X.APP_VERSION, '2.36.0');
 });
 t('cleanUpdateManifest accepts official, rejects tampered', () => {
   const good = { version: '2.3.0', notes: 'جديد',
@@ -1882,7 +1882,7 @@ t('dataHealthCheck: read-only counts, deleted rows ignored', () => {
 });
 t('v2.7 markers present, version bumped, no cloud/serial surface', () => {
   const html = readFileSync(join(here, '..', 'index.html'), 'utf8');
-  assert.equal(X.APP_VERSION, '2.35.0');
+  assert.equal(X.APP_VERSION, '2.36.0');
   assert.ok(html.includes('نظرة هادية'));
   assert.ok(html.includes('quickAction('));
   assert.ok(html.includes('runHealthCheck()'));
@@ -2093,7 +2093,7 @@ t('homeInsights: forgotten 15/30 joins calm card, 7 stays in clients', () => {
 });
 t('v2.8 markers present, manual whatsapp only, no cloud/serial surface', () => {
   const html = readFileSync(join(here, '..', 'index.html'), 'utf8');
-  assert.equal(X.APP_VERSION, '2.35.0');
+  assert.equal(X.APP_VERSION, '2.36.0');
   for (const marker of ['منسي ومحتاج متابعة', 'عرض السعر', 'الربح الحقيقي',
     'محفظة العمولات', 'قائمة أسعارك', 'وحدات دفتر', 'سجل التغييرات',
     'سجل الطلب', 'سجل العميل', 'touchForgotten(', 'setQuoteState(',
@@ -2496,4 +2496,50 @@ t('v2.35 health measures clean + life spaces cover ten modes',()=>{
   const covered=X.LIFE_SPACES.flatMap(sp=>sp.modes);
   for (const k of X.LIFE_MODES.map(m=>m.key)) assert.ok(covered.includes(k), k);
 });
+t('v2.36 shopping auto-classification: Hossam examples literally',()=>{
+  assert.equal(X.classifyShopping('مكرونة').cat,'سوبرماركت');
+  assert.equal(X.classifyShopping('مكرونه كيلو').cat,'سوبرماركت');
+  assert.equal(X.classifyShopping('فراولة').cat,'فاكهة');
+  assert.equal(X.classifyShopping('فراوله').cat,'فاكهة');
+  assert.equal(X.classifyShopping('شريط بنادول').cat,'صيدلية');
+  assert.equal(X.classifyShopping('دوا كحة').cat,'صيدلية');
+  assert.equal(X.classifyShopping('علبة مناديل').cat,'صيدلية');
+  assert.equal(X.classifyShopping('كاري').cat,'عطار');
+  assert.equal(X.classifyShopping('كركم').cat,'عطار');
+  assert.equal(X.classifyShopping('رز').cat,'سوبرماركت');
+  assert.equal(X.classifyShopping('عصير').cat,'سوبرماركت');
+  assert.equal(X.classifyShopping('بسكوت').cat,'سوبرماركت');
+  assert.equal(X.classifyShopping('موز').cat,'فاكهة');
+  assert.equal(X.classifyShopping('طماطم').cat,'خضار');
+  assert.equal(X.classifyShopping('ملوخية').cat,'خضار');
+  assert.equal(X.classifyShopping('لبن').cat,'ألبان وبيض');
+  assert.equal(X.classifyShopping('فينو').cat,'مخبوزات');
+  /* البنود القديمة «عام» بتتصنف من اسمها */
+  const g=X.groupShoppingByShop([
+    {id:'1',name:'رز',qty:'كيلو',done:false},{id:'2',name:'مكرونه',qty:'كيلو',done:false},
+    {id:'3',name:'عصير',qty:'علبه',done:false},{id:'4',name:'بسكوت',qty:'2',done:false},
+    {id:'5',name:'فراوله',qty:'كيلو',done:false},{id:'6',name:'موز',qty:'كيلو',done:false}]);
+  assert.equal(g.map(x=>x.cat).sort().join(','),['سوبرماركت','فاكهة'].sort().join(','));
+  /* السعر والمحل باينين على البند بعد الشراء */
+  const sub=X.shoppingItemSub({name:'مكرونة',cat:'سوبرماركت',price:45,shop:'كارفور',done:true});
+  assert.ok(sub.includes('سوبرماركت')&&sub.includes('45')&&sub.includes('كارفور'),sub);
+  assert.equal(X.bizNum('50 جنيه'),50);
+  assert.equal(X.bizNum('1,000'),1000);
+  assert.equal(X.bizNum('١٢٫٥'.replace('٫',',')),12.5);
+});
+t('v2.36 twenty life spaces with sections, cleaned locally', () => {
+  const SPACE20 = X.SPACE20;
+  const cleanSpaces20 = X.cleanSpaces20;
+  assert.equal(SPACE20.length, 20);
+  assert.equal(SPACE20.map(x=>x.key).join(','),
+    'personal,home,work,student,events,health,money,interests,family,learning,journal,travel,wishlist,worship,documents,digital,vehicle,pets,wardrobe,assets');
+  for (const sp of SPACE20) assert.ok(sp.sections.length >= 3 && sp.label && sp.icon, sp.key);
+  const c = cleanSpaces20({ personal:[{title:'هدف السنة',section:'أهدافي'}], evil:[{title:'x'}], home:[{title:'تنظيف',section:'قسم غلط'}] });
+  assert.equal(c.personal[0].section, 'أهدافي');
+  assert.equal(c.home[0].section, 'جدول التنظيف');
+  assert.equal(c.evil, undefined);
+  assert.equal(Object.keys(c).length, 20);
+});
+
 console.log(`\n${passed} tests passed`);
+

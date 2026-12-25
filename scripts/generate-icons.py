@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""توليد أيقونات «دفتر» PNG من اللوجو الرسمي الجديد (v2.35.0).
+"""توليد أيقونات «دفتر» PNG من لوجو حسام نفسه (v2.36.0).
 
-العلامة مستخرجة من لوجو حسام: شريط علامة دفتر (bookmark) نصفه
-نحاسي #e58b4e ونصفه ذهبي #efc886، وفوقه نقطتان معيّنتان، على
-خلفية سوداء دافئة #16130f — نفس هوية الواجهة النحاسية.
+اللوجو كلمة «دفتر» كاملة كما بعتها حسام، محفوظة نصيًا في
+icons/logo-data.js (مقصوصة من الفراغ الشفاف بس). الأيقونة:
+اللوجو كما هو على لوحة كريمية #f6f1e7 عشان حروفه السوداء
+تبان، من غير إعادة رسم ولا علامة مستخرجة.
 
 الأيقونات ملفات ثنائية، فبنولّدها من الكود بدل رفعها يدويًا:
 - محليًا:  python3 scripts/generate-icons.py   (يحتاج Pillow)
@@ -11,7 +12,10 @@
   وscripts/patch-android.py بيستورد دوال الرسم من هنا عشان
   أيقونات أندرويد القديمة (قبل adaptive) وشاشة البداية.
 """
+import base64
+import io
 import os
+import re
 
 from PIL import Image, ImageDraw
 
@@ -26,37 +30,40 @@ def _diamond(d, cx, cy, r, fill):
               fill=fill)
 
 
+def load_logo():
+    """اللوجو الأصلي من icons/logo-data.js (مصدر واحد للكل)."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    path = os.path.join(here, "..", "icons", "logo-data.js")
+    with open(path, encoding="utf-8") as f:
+        m = re.search(r"base64,([A-Za-z0-9+/=]+)", f.read())
+    if not m:
+        raise RuntimeError("logo-data.js: no base64 logo found")
+    return Image.open(io.BytesIO(base64.b64decode(m.group(1)))).convert("RGBA")
+
+
+CREAM = (246, 241, 231, 255)  # #f6f1e7 — لوحة اللوجو
+
+
 def draw_mark(size, maskable=False, background=True):
-    """العلامة كاملة. maskable: خلفية كاملة والعلامة جوه منطقة الأمان.
-    background=False: خلفية شفافة (لأيقونة أندرويد الأمامية/البداية)."""
-    s = size * SS
-    img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    """اللوجو نفسه على لوحة كريمية. maskable: اللوجو جوه منطقة
+    الأمان. background=False: اللوجو على شفاف (foreground)."""
+    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
-    k = 0.82 if maskable else 1.0
-
-    def X(v):
-        return (0.5 + (v - 0.5) * k) * s
-
     if background:
         if maskable:
-            d.rectangle([0, 0, s, s], fill=BG)
+            d.rectangle([0, 0, size, size], fill=CREAM)
         else:
-            d.rounded_rectangle([0, 0, s - 1, s - 1],
-                                radius=int(s * 0.22), fill=BG)
-
-    # النقطتان المعيّنتان فوق الشريط (من نقطتي اللوجو)
-    _diamond(d, X(0.42), X(0.215), 0.052 * k * s, GOLD)
-    _diamond(d, X(0.58), X(0.215), 0.052 * k * s, COPPER)
-
-    # شريط العلامة: عمودان وسنّ سفلي، شمال نحاسي ويمين ذهبي
-    w = 0.085 * k * s          # سمك العمود
-    top, bot, notch = X(0.33), X(0.80), X(0.70)
-    lx, rx = X(0.42), X(0.58)
-    d.line([(lx, top), (lx, bot), (s / 2, notch)], fill=COPPER,
-           width=int(w), joint="curve")
-    d.line([(s / 2, notch), (rx, bot), (rx, top)], fill=GOLD,
-           width=int(w), joint="curve")
-    return img.resize((size, size), Image.LANCZOS)
+            d.rounded_rectangle([0, 0, size - 1, size - 1],
+                                radius=int(size * 0.22), fill=CREAM)
+    logo = load_logo()
+    frac = 0.72 if maskable else 0.86
+    if not background:
+        frac = 0.80
+    w = int(size * frac)
+    h = max(1, round(w * logo.height / logo.width))
+    logo = logo.resize((w, h), Image.LANCZOS)
+    img.alpha_composite(logo, ((size - w) // 2, (size - h) // 2))
+    return img
 
 
 def draw_round(size):
@@ -81,26 +88,24 @@ def draw_foreground(size):
 def draw_splash(width, height):
     """شاشة بداية: أسود دافئ والعلامة في النص بنفس أبعاد الملف الأصلي."""
     img = Image.new("RGBA", (width, height), BG)
-    side = int(min(width, height) * 0.46)
-    mark = draw_mark(side, background=False)
+    side = int(min(width, height) * 0.62)
+    mark = draw_mark(side)
     img.alpha_composite(mark, ((width - side) // 2, (height - side) // 2))
     return img
 
 
 def draw_svg():
-    """نفس العلامة SVG (ملف نصي بيترفع للريبو، فأيقونة الويب
-    بتتحدث فورًا من غير رفع PNG يدوي؛ الـPNG بتتولد في CI)."""
+    """نفس اللوجو مضمّنًا في SVG (ملف نصي بيترفع للريبو، فأيقونة
+    الويب بتتحدث فورًا من غير رفع PNG يدوي؛ الـPNG بتتولد في CI)."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    with open(os.path.join(here, "..", "icons", "logo-data.js"),
+              encoding="utf-8") as f:
+        m = re.search(r"(data:image/webp;base64,[A-Za-z0-9+/=]+)", f.read())
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">\n'
-        '<rect width="100" height="100" rx="22" fill="#16130f"/>\n'
-        '<rect x="36.8" y="16.3" width="10.4" height="10.4" rx="1.6" '
-        'transform="rotate(45 42 21.5)" fill="#efc886"/>\n'
-        '<rect x="52.8" y="16.3" width="10.4" height="10.4" rx="1.6" '
-        'transform="rotate(45 58 21.5)" fill="#e58b4e"/>\n'
-        '<path d="M42 33v47L50 70" fill="none" stroke="#e58b4e" '
-        'stroke-width="8.5" stroke-linejoin="round"/>\n'
-        '<path d="M50 70L58 80V33" fill="none" stroke="#efc886" '
-        'stroke-width="8.5" stroke-linejoin="round"/>\n'
+        '<rect width="100" height="100" rx="22" fill="#f6f1e7"/>\n'
+        f'<image href="{m.group(1)}" x="7" y="29" width="86" height="42" '
+        'preserveAspectRatio="xMidYMid meet"/>\n'
         '</svg>\n'
     )
 
