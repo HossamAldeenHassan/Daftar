@@ -1,6 +1,6 @@
 {
   "apkReady": false,
-  "apkUrl": "https://github.com/HossamAldeenHassan/Daftar/releases/download/v2.35.0-debug/daftar-2.35.0-debug.apk",
+  "apkUrl": "https://github.com/HossamAldeenHassan/Daftar/releases/download/v2.35.0/daftar-2.35.0.apk",
   "minSupported": "2.0.0",
   "notes": "دفتر v2.35: الهوية النحاسية الرسمية واللوجو الجديد، نبض اليوم ومساحات الحياة الخمس فوق الأنماط العشرة، تقويم يوم/أسبوع/شهر/قائمة بفلاتر، قياسات صحة ونوم ٧ أيام، وصف للمهمة، واختيار المساحة في الالتقاط السريع — كلها فوق كود v2.26 السليم من غير تغيير بيانات أو منطق فلوس. apkReady لسه false لحد التوقيع الرسمي.",
   "version": "2.35.0"
