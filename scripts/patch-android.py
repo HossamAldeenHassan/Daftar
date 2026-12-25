@@ -528,14 +528,14 @@ public class DaftarWidgetProvider extends AppWidgetProvider {
       v.setTextViewText(R.id.widget_meta, dateLabel.isEmpty() ? "اليوم" : dateLabel);
       v.setTextColor(R.id.widget_meta, accentColor);
       String body = agenda.isEmpty() ? "مفيش مواعيد جاية — دوس وضيف موعد" : agenda;
-      if (!follow.isEmpty()) body = body + "\nمتابعة: " + follow.replace("\n", "، ");
+      if (!follow.isEmpty()) body = body + "\\nمتابعة: " + follow.replace("\\n", "، ");
       v.setTextViewText(R.id.widget_body, body);
       v.setTextColor(R.id.widget_body, bodyColor);
     } else if (layout == R.layout.daftar_widget_focus) {
       String first = tasks.split("\\n")[0];
       v.setTextViewText(R.id.widget_title, "المهمة الحالية");
       v.setTextColor(R.id.widget_title, titleColor);
-      v.setTextViewText(R.id.widget_body, first + (shopping.isEmpty() ? "" : "\nطلبات: " + shopping.replace("\n", " • ")));
+      v.setTextViewText(R.id.widget_body, first + (shopping.isEmpty() ? "" : "\\nطلبات: " + shopping.replace("\\n", " • ")));
       v.setTextColor(R.id.widget_body, bodyColor);
       v.setTextViewText(R.id.widget_meta, "تم الإنجاز ✓");
       v.setTextColor(R.id.widget_meta, titleColor);
@@ -545,13 +545,13 @@ public class DaftarWidgetProvider extends AppWidgetProvider {
       v.setTextViewText(R.id.widget_meta, dateLabel);
       v.setTextColor(R.id.widget_meta, accentColor);
     } else if (layout == R.layout.daftar_widget_4x3) {
-      v.setTextViewText(R.id.widget_tasks, "مهام\n" + tasks);
+      v.setTextViewText(R.id.widget_tasks, "مهام\\n" + tasks);
       v.setTextColor(R.id.widget_tasks, titleColor);
-      v.setTextViewText(R.id.widget_habits, "عادات: " + (habits.isEmpty() ? "—" : habits.replace("\n", " • ")));
+      v.setTextViewText(R.id.widget_habits, "عادات: " + (habits.isEmpty() ? "—" : habits.replace("\\n", " • ")));
       v.setTextColor(R.id.widget_habits, bodyColor);
-      v.setTextViewText(R.id.widget_shopping, "طلبات: " + (shopping.isEmpty() ? "—" : shopping.replace("\n", " • ")));
+      v.setTextViewText(R.id.widget_shopping, "طلبات: " + (shopping.isEmpty() ? "—" : shopping.replace("\\n", " • ")));
       v.setTextColor(R.id.widget_shopping, bodyColor);
-      v.setTextViewText(R.id.widget_follow, "أجندة: " + (agenda.isEmpty() ? "—" : agenda.replace("\n", " • ")));
+      v.setTextViewText(R.id.widget_follow, "أجندة: " + (agenda.isEmpty() ? "—" : agenda.replace("\\n", " • ")));
       v.setTextColor(R.id.widget_follow, bodyColor);
     } else if (layout == R.layout.daftar_widget_2x2) {
       v.setTextViewText(R.id.widget_title, "العادات اليومية");

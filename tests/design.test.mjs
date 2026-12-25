@@ -288,4 +288,12 @@ t('v2.36 inline scripts parse and widget joins stay escaped', () => {
   assert.ok(scripts.length >= 3);
   for (const sc of scripts) new Script(sc);
 });
+t('v2.36 widget Java strings keep escaped newlines', () => {
+  const patch = readFileSync(join(here, '..', 'scripts', 'patch-android.py'), 'utf8');
+  for (const bad of ['replace("\\n",', '"مهام\\n"', 'body + "\\nمتابعة'])
+    assert.ok(!patch.includes(bad.replace('\\\\n', '\\n')) || patch.includes(bad), bad);
+  assert.ok(patch.includes('follow.replace("\\\\n",'));
+  assert.ok(patch.includes('"مهام\\\\n"'));
+});
+
 console.log(`\n${passed} design tests passed`);
