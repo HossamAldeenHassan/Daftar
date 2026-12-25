@@ -67,11 +67,8 @@ vm.runInContext(src + `
   cleanAuditLog, appendAuditLog,
   evalMathExpr, cleanCoupons, couponStatus, hasDangerousKeys,
   cleanPriceHistory, appendPriceHistory, subscriptionRadar,
-  quickConfirmModel, MODULE_MAP, ALL_TASK_SOURCES, collectAllTasks, parseShoppingText, parseInvoiceLines, cleanPriceMemory, cleanBusiness, businessSummary, parseWhatsAppOrder, pricingCalc, walletUsage, splitCapital, cleanLifeWheel, lifeWheelPoints, safetyPlannerCalc, waMeUrl, renderQuickReply, cleanWellness, cleanYearPlan, DEFAULT_BIZ_TEMPLATES, cleanLifeSpace, waterCupAction, weekStripDays, LIFE_MODES, cleanLifeMode, modeModulesFor, modePlaceholder, waterGlassAdd, waterGlassStats, DEFAULT_SUPPLEMENTS, sleepDialArc, dottedRingDash, habitWeekDots,
-  SCHEMA_VERSION, EXPORT_SCHEMA_VERSION, COLOR_THEMES, LIFE_MODE_KEYS_ALL,
-  cleanFeel, cleanModeData, DOCK_SHOW_MODE_BTN, occasionDaysLeft, vbarVisibleFor, LIFE_MODE_ALIASES, groupShoppingByShop, sortNeedsByPriority, medsDueToday, outingsMonthSummary, bookFairSummary, overdueStudyLessons, cleanHealthMeasures, SPACE20, cleanSpaces20,
-  cleanSpacePrefs, cleanShoppingItems, mergeUnknownPrefs, guardedUnknownCopy,
-  UNKNOWN_DROP, PREFS_KEYS };`, ctx);const X = ctx.__x;
+  quickConfirmModel, MODULE_MAP, ALL_TASK_SOURCES, collectAllTasks, parseShoppingText, parseVoiceShoppingItems, routeVoiceCapture, VOICE_DRAFT_KEY, parseInvoiceLines, cleanPriceMemory, cleanBusiness, businessSummary, parseWhatsAppOrder, pricingCalc, walletUsage, splitCapital, cleanLifeWheel, lifeWheelPoints, safetyPlannerCalc, waMeUrl, renderQuickReply, cleanWellness, cleanYearPlan, DEFAULT_BIZ_TEMPLATES, cleanLifeSpace, waterCupAction, weekStripDays, LIFE_MODES, LIFE_MODE_ALIASES, cleanLifeMode, modeModulesFor, modePlaceholder, waterGlassAdd, waterGlassStats, DEFAULT_SUPPLEMENTS, sleepDialArc, dottedRingDash, habitWeekDots, cleanFeel, cleanModeData, groupShoppingByShop, sortNeedsByPriority, medsDueToday, outingsMonthSummary, occasionDaysLeft, bookFairSummary, overdueStudyLessons, DOCK_SHOW_MODE_BTN, vbarVisibleFor, SCHEMA_VERSION, EXPORT_SCHEMA_VERSION, COLOR_THEMES, LIFE_MODE_KEYS_ALL, cleanHealthMeasures, SPACE20, cleanSpaces20, cleanSpacePrefs, cleanShoppingItems, mergeUnknownPrefs, guardedUnknownCopy, UNKNOWN_DROP, PREFS_KEYS };`, ctx);
+const X = ctx.__x;
 
 let passed = 0;
 const t = (name, fn) => { fn(); passed++; console.log('ok -', name); };
@@ -2466,6 +2463,15 @@ t('v2.22 ten-mode router, aliases, feel, shared shopping/meds/outings/fair/study
   assert.equal(X.vbarVisibleFor('home'), true);
 });
 
+t('v2.25 voice capture: molokhia shopping routing never vanishes',()=>{
+  const r=X.routeVoiceCapture('عايز اجيب ملوخية وحاجات','home');
+  assert.equal(r.kind,'shopping');
+  assert.equal(r.items.map(x=>x.name).join(','),'ملوخية,حاجات');
+  assert.equal(X.routeVoiceCapture('عايز أجيب ملوخية ولبن وفينو','home').items.map(x=>x.name).join(','),'ملوخية,لبن,فينو');
+  assert.equal(X.routeVoiceCapture('فينو ولانشون وجبنة','home').items.map(x=>x.name).join(','),'فينو,لانشون,جبنة');
+  assert.equal(X.routeVoiceCapture('أفكر في موضوع الشغل بكرة','home').kind,'inbox');
+  assert.equal(X.VOICE_DRAFT_KEY,'daftar-voice-draft-v1');
+});
 /* ---- v2.37: شيم حماية البيانات — round-trip لبيانات 2.36 + مستقبلي ---- */
 const prefs236 = () => ({
   zakatRate: 2.5, colorTheme: 'copper', lifeMode: 'needs',

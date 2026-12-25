@@ -2127,6 +2127,18 @@
             </span>
           </button>
 
+          <div class="card" id="inboxCard" x-show="inbox.length && settings.lifeMode!=='kids'" x-cloak>
+            <div class="card-head"><h2>📥 صندوق الوارد</h2><span class="pill" x-text="fmtPlain(inbox.length)"></span></div>
+            <p class="muted" style="margin:0 0 8px">أي حاجة كتبتها في «فضّي دماغك» وما اترتبتش هتلاقيها هنا، مش هتضيع.</p>
+            <div class="list">
+              <template x-for="i in inbox.slice(0,6)" :key="'vis-'+i.id">
+                <div class="item"><div class="grow"><p class="title" x-text="i.text"></p><p class="sub" x-text="i.note || ''"></p></div>
+                <button class="btn sm" @click="inboxToTask(i)">مهمة</button>
+                <button class="btn sm danger rowdel" @click="softDelete('inbox', i)">حذف</button></div>
+              </template>
+            </div>
+          </div>
+
           <!-- ===== 1) مود البيت (home) ===== -->
           <div x-show="settings.lifeMode==='home'" style="display:flex;flex-direction:column;gap:12px">
             <div class="mhero">
@@ -7180,10 +7192,26 @@
           <i style="--h:18px;animation-delay:0.00s"></i><i style="--h:34px;animation-delay:0.08s"></i><i style="--h:52px;animation-delay:0.16s"></i><i style="--h:26px;animation-delay:0.24s"></i><i style="--h:44px;animation-delay:0.32s"></i><i style="--h:62px;animation-delay:0.40s"></i><i style="--h:38px;animation-delay:0.48s"></i><i style="--h:24px;animation-delay:0.56s"></i><i style="--h:48px;animation-delay:0.64s"></i><i style="--h:32px;animation-delay:0.72s"></i><i style="--h:58px;animation-delay:0.80s"></i><i style="--h:28px;animation-delay:0.88s"></i><i style="--h:16px;animation-delay:0.96s"></i>
         </div>
         <div class="vl" x-text="voiceListening ? 'بتسمع... دوس تاني لما تخلص' : (voiceSupported ? 'دوس على الميكروفون أو اكتب تحت' : 'اكتب كلامك هنا (الميكروفون غير متاح هنا)')"></div>
-        <textarea x-model="voiceSheetText" rows="3" placeholder="اكتب أو اتكلم: صرفت 150 مواصلات، أو فينو ولبن…" style="width:100%;max-width:340px;margin-top:14px"></textarea>
-        <div class="vacts">
-          <button type="button" class="vact primary" @click="voiceSheetOrganize()">رتّبها</button>
-          <button type="button" class="vact" @click="voiceSheetSaveNote()">سجّلها كملاحظة</button>
+        <textarea x-model="voiceSheetText" @input="persistVoiceDraft()" rows="3" placeholder="اكتب أو اتكلم: عايز أجيب ملوخية وحاجات…" style="width:100%;max-width:340px;margin-top:14px"></textarea>
+        <div class="vl" x-show="voiceSheetText.trim()" x-text="voiceDraftSaved ? '✓ محفوظة على الجهاز دلوقتي — لو قفلت هتلاقيها زي ما هي' : 'بتتحفظ على الجهاز وانت بتكتب…'"></div>
+        <div class="vacts" x-show="!voiceResult">
+          <button type="button" class="vact primary" :disabled="voiceBusy" @click="voiceSheetOrganize()" x-text="voiceBusy ? 'بيحفظ…' : 'رتّبها'"></button>
+          <button type="button" class="vact" :disabled="voiceBusy" @click="voiceSheetSaveNote()">سجّلها كملاحظة</button>
+        </div>
+        <div x-show="voiceResult" x-cloak style="width:100%;max-width:340px;margin-top:14px;text-align:start" aria-live="polite">
+          <h3 style="margin:0 0 6px" x-text="voiceResult ? voiceResult.title : ''"></h3>
+          <p class="vp" style="margin:0 0 10px" x-text="voiceResult ? voiceResult.detail : ''"></p>
+          <div class="list" x-show="voiceResult && voiceResult.items && voiceResult.items.length">
+            <template x-for="(it,ix) in (voiceResult ? voiceResult.items : [])" :key="'vr-'+ix">
+              <div class="item"><span class="grow" x-text="it"></span></div>
+            </template>
+          </div>
+          <div class="vacts">
+            <button type="button" class="vact primary" x-show="voiceResult && voiceResult.action==='shopping'" @click="openVoiceDestination()">افتح قائمة المشتريات</button>
+            <button type="button" class="vact primary" x-show="voiceResult && voiceResult.action==='inbox'" @click="openVoiceDestination()">افتح صندوق الوارد</button>
+            <button type="button" class="vact" @click="voiceResult=null">اكتب حاجة تانية</button>
+            <button type="button" class="vact" @click="voiceSheetOpen=false; voiceResult=null">اقفل</button>
+          </div>
         </div>
       </div>
     </div>
@@ -12614,6 +12642,11 @@ const lifeWheelPoints=(scores,cx=130,cy=130,r=84)=>{
   return{ring,axes,polygon,avg};
 };
 const parseShoppingText=t=>String(t||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).split(/[,،؛\n]+|\s+و(?=[\u0600-\u06FF0-9])/).map(x=>x.replace(/^(عايز|هات|اشتري|اجيب|جيب|محتاج)\s+/,'').trim()).filter(Boolean).slice(0,50).map(x=>{const m=x.match(/^(\d+(?:\.\d+)?)\s*(كيلو|كجم|جرام|علبة|كيس|زجاجة|لتر)?\s+(.+)$/);return m?{name:m[3].trim(),qty:(m[1]+' '+(m[2]||'')).trim()}:{name:x,qty:''};}).filter(x=>x.name);
+const VOICE_DRAFT_KEY='daftar-voice-draft-v1';
+const GROCERY_WORDS=['ملوخية','فينو','لبن','حليب','جبنة','جبن','لانشون','رز','أرز','سكر','شاي','قهوة','زيت','سمنة','زبدة','بيض','فراخ','لحمة','سمك','بطاطس','طماطم','خيار','بصل','ثوم','ليمون','عيش','خبز','مكرونة','دقيق','ملح','فلفل','خضار','فاكهة','موز','تفاح','برتقال','زبادي','عسل','مربى','تونة','عدس','فول','حمص','بامية','كوسة','باذنجان','جزر','خس','جرجير','بقدونس','كزبرة','شبت','نعناع','حاجات','طلبات'];
+const stripBuyPrefix=t=>{let x=String(t||'').trim();let prev='';while(x&&x!==prev){prev=x;x=x.replace(/^(?:أنا|انا)\s+/,'').replace(/^(?:عايز|عاوز|محتاج|نفسي|لازم|ياريت)\s+(?=(?:أجيب|اجيب|هجيب|أشتري|اشتري|هشتري|أخد|اخد|هات|جيب)\s)/,'').replace(/^(?:أجيب|اجيب|هجيب|أشتري|اشتري|هشتري|أخد|اخد|هات|جيب|اشتريلي|هاتلي|جيبلي)\s+/,'').trim();}return x;};
+const parseVoiceShoppingItems=t=>parseShoppingText(stripBuyPrefix(t)).map(x=>({...x,name:stripBuyPrefix(x.name)})).filter(x=>x.name&&!/^(?:عايز|عاوز|محتاج|أجيب|اجيب|هجيب|أشتري|اشتري|هشتري)$/.test(x.name));
+const routeVoiceCapture=(text,mode)=>{const raw=String(text||'').trim();if(!raw)return{kind:'empty',items:[]};const buyIntent=/(?:^|\s)(?:عايز|عاوز|محتاج|نفسي|لازم)?\s*(?:أجيب|اجيب|هجيب|أشتري|اشتري|هشتري|هات|جيب|اشتريلي|هاتلي|جيبلي)(?:\s|$)/.test(raw);const items=parseVoiceShoppingItems(raw);const groceryHits=items.filter(x=>GROCERY_WORDS.some(w=>x.name.includes(w))).length;const listLike=items.length>1&&groceryHits>=Math.min(2,items.length);if((buyIntent||listLike)&&items.length)return{kind:'shopping',items};return{kind:'inbox',items:[]};};
 const parseInvoiceLines=t=>String(t||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).split(/\n+/).map(line=>{const m=line.trim().match(/^(.+?)\s+(\d+(?:[.,]\d+)?)\s*(?:جنيه|ج\.م)?$/);return m?{product:m[1].trim(),price:Number(m[2].replace(',','.'))}:null;}).filter(x=>x&&x.product&&x.price>0);
 
 /* v2.14–v2.18: منظومة شغل محلية — طلبات/COD/مخزون/رأس مال/خصوصية/ردود سريعة/أمان مالي.
@@ -13562,7 +13595,7 @@ function appData() {
       modeData: cleanModeData(null), healthMeasures: [], spaces20: cleanSpaces20(null), spacePrefs: cleanSpacePrefs(null) },
     modePickerOpen: false,
     modePickerOpen: false, dailyModePromptOpen: false, lifeSub: 'home', modeSubTab: 'today', modeEnterKey: 0,
-    voiceSheetOpen: false, voiceSheetText: '',
+    voiceSheetOpen: false, voiceSheetText: '', voiceResult: null, voiceDraftSaved: false, voiceBusy: false,
     sosSheetOpen: false, sosKind: 'دوا', sosAmount: '',
     buyPromptItem: null, buyPriceDraft: '', buyShopDraft: '',
     personalStepsDraft: '', personalMealDraft: '', personalMealKind: 'فطار',
@@ -14173,8 +14206,8 @@ function appData() {
         return{...d,hasDot:hasTask||hasEvent};
       });
     },
-    async brainDump(){ const parts=parseShoppingText(this.brainText); if(!parts.length){this.flash('اكتب أي حاجة في دماغك الأول');return;} const now=new Date().toISOString(); for(const x of parts){ await db.inbox.put({id:uid(),text:x.name,note:'تفريغ سريع',triage:'new',createdAt:now,updatedAt:now,deletedAt:null,deviceId:this.deviceId}); } this.brainText=''; await this.reload(); this.flash('اتقسمت '+parts.length+' حاجة في الوارد'); },
-    async brainDumpToShopping(){ const parts=parseShoppingText(this.brainText); if(!parts.length){this.flash('اكتب الطلبات الأول');return;} for(const x of parts){ if(!this.settings.shoppingItems.some(y=>!y.done&&y.name===x.name)) this.settings.shoppingItems.push({id:uid(),name:x.name,qty:x.qty,done:false,createdAt:new Date().toISOString()}); } this.brainText=''; await this.savePrefs(); this.flash('اتضافت لطلبات البيت'); },
+    async brainDump(){ const parts=parseShoppingText(this.brainText); if(!parts.length){this.flash('اكتب أي حاجة في دماغك الأول');return;} const now=new Date().toISOString(); for(const x of parts){ await db.inbox.put({id:uid(),text:x.name,note:'تفريغ سريع',triage:'new',createdAt:now,updatedAt:now,deletedAt:null,deviceId:this.deviceId}); } this.brainText=''; await this.reload(); this.flash('اتقسمت '+parts.length+' حاجة في صندوق الوارد — باين فوق في النهاردة'); this.$nextTick(()=>{const el=document.getElementById('inboxCard'); if(el) el.scrollIntoView({behavior:'smooth',block:'start'});}); },
+    async brainDumpToShopping(){ const parts=parseShoppingText(this.brainText); if(!parts.length){this.flash('اكتب الطلبات الأول');return;} for(const x of parts){ if(!this.settings.shoppingItems.some(y=>!y.done&&y.name===x.name)) this.settings.shoppingItems.push({id:uid(),name:x.name,qty:x.qty,done:false,createdAt:new Date().toISOString()}); } this.brainText=''; const ok=await this.savePrefs(); this.flash(ok?'اتضافت لقائمة مشتريات البيت':'ما اتحفظتش — جرّب تاني'); if(ok){this.modeSubTab='shop';} },
     modeShowsLife(){ return Boolean(this.currentLifeMode.lifeTab); },
     get lifeTabLabel(){ return this.currentLifeMode.lifeTab || 'حياتي'; },
     get shoppingDoneCount(){ return (this.settings.shoppingItems||[]).filter(x=>x.done).length; },
@@ -15278,7 +15311,7 @@ function appData() {
     _voiceAppend(heard) {
       if (!heard || !String(heard).trim()) return;
       if (this._voiceTarget === 'sheet') {
-        this.voiceSheetText = mergeVoiceTranscript(this.voiceSheetText, heard);
+        this.voiceSheetText = mergeVoiceTranscript(this.voiceSheetText, heard); this.persistVoiceDraft();
       } else {
         this.quickText = mergeVoiceTranscript(this.quickText, heard);
         this.clearErr('capture');
@@ -16665,8 +16698,23 @@ function appData() {
     get modeEventsForDay() {
       return (this.events || []).filter(e => !e.deletedAt && e.date === this.selectedDay && (!e.mode || e.mode === this.settings.lifeMode));
     },
+    persistVoiceDraft() {
+      try {
+        if (String(this.voiceSheetText || '').trim()) localStorage.setItem(VOICE_DRAFT_KEY, this.voiceSheetText);
+        else localStorage.removeItem(VOICE_DRAFT_KEY);
+        this.voiceDraftSaved = !!String(this.voiceSheetText || '').trim();
+      } catch (e) { this.voiceDraftSaved = false; }
+    },
+    clearVoiceDraft() {
+      this.voiceSheetText = ''; this.voiceDraftSaved = false;
+      try { localStorage.removeItem(VOICE_DRAFT_KEY); } catch (e) {}
+    },
     openVoiceSheet() {
-      this.voiceSheetText = this.quickText || '';
+      let draft = '';
+      try { draft = localStorage.getItem(VOICE_DRAFT_KEY) || ''; } catch (e) {}
+      this.voiceSheetText = this.quickText || draft || this.voiceSheetText || '';
+      this.voiceDraftSaved = !!String(this.voiceSheetText || '').trim();
+      this.voiceResult = null;
       this.voiceSheetOpen = true;
     },
     toggleVoiceInSheet() {
@@ -16689,26 +16737,71 @@ function appData() {
       };
       try { rec.start(); } catch (e) { this.voiceListening = false; }
     },
-    voiceSheetOrganize() {
+    async saveVoiceCaptureFirst(txt) {
+      const now = new Date().toISOString();
+      const row = { id: uid(), text: txt, note: 'من «فضّي دماغك» — اتحفظت قبل الترتيب', triage: 'capture', createdAt: now, updatedAt: now, deletedAt: null, deviceId: this.deviceId };
+      await db.inbox.put(row);
+      return row;
+    },
+    openVoiceDestination() {
+      const action = this.voiceResult && this.voiceResult.action;
+      this.voiceSheetOpen = false; this.voiceResult = null;
+      if (action === 'shopping') {
+        if (this.settings.lifeMode === 'kids') this.setLifeMode('home');
+        else if (!['home','shopping'].includes(this.settings.lifeMode)) this.setLifeMode('home');
+        this.modeSubTab = 'shop'; this.go('today');
+      } else {
+        if (this.settings.lifeMode === 'kids') this.setLifeMode('home');
+        this.go('today');
+        this.$nextTick(() => { const el = document.getElementById('inboxCard'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+      }
+    },
+    async voiceSheetOrganize() {
       const txt = String(this.voiceSheetText || '').trim();
-      if (!txt) { this.flash('اكتب أو اتكلم الأول'); return; }
-      this.quickText = txt;
-      this.voiceSheetOpen = false;
-      this.go('today');
-      this.$nextTick(() => {
-        const el = document.getElementById('quickInput');
-        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      });
+      if (!txt || this.voiceBusy) { if (!txt) this.flash('اكتب أو اتكلم الأول'); return; }
+      this.voiceBusy = true; this.persistVoiceDraft();
+      let capture = null;
+      try {
+        /* الحفظ الخام أولًا: لو الترتيب فشل أو التطبيق قفل، النص موجود في الوارد */
+        capture = await this.saveVoiceCaptureFirst(txt);
+        const route = routeVoiceCapture(txt, this.settings.lifeMode);
+        if (route.kind === 'shopping' && route.items.length) {
+          const before = this.settings.shoppingItems.slice();
+          const added = [], existing = [];
+          for (const x of route.items) {
+            if (this.settings.shoppingItems.some(y => !y.done && !y.occasionId && y.name === x.name)) existing.push(x.name + (x.qty ? ' — ' + x.qty : ''));
+            else { this.settings.shoppingItems.push({ id: uid(), name: x.name, qty: x.qty || '', shop: '', price: 0, priority: 'مستعجل', photo: '', occasionId: '', corner: '', done: false, createdAt: new Date().toISOString() }); added.push(x.name + (x.qty ? ' — ' + x.qty : '')); }
+          }
+          const ok = await this.savePrefs();
+          if (!ok) { this.settings.shoppingItems = before; throw new Error('shopping-save-failed'); }
+          this.syncWidget();
+          /* اترتبت خلاص: شيل النسخة الخام من الوارد عشان ما تتكررش */
+          try { await db.inbox.put({ ...capture, triage: 'routed-shopping', deletedAt: new Date().toISOString(), updatedAt: new Date().toISOString() }); } catch (e) {}
+          await this.reload();
+          this.clearVoiceDraft();
+          this.voiceResult = { action: 'shopping', title: '✓ اتحفظت في قائمة مشتريات البيت', detail: added.length ? ('ضفنا ' + added.length + ' بند تحت بعض في المشتريات' + (existing.length ? '، و' + existing.length + ' كان موجود أصلًا' : '') + ':') : 'البنود دي موجودة أصلًا في قائمة المشتريات:', items: added.concat(existing) };
+          return;
+        }
+        await this.reload();
+        this.clearVoiceDraft();
+        this.voiceResult = { action: 'inbox', title: '✓ اتحفظت في صندوق الوارد', detail: 'ما عرفناش نرتبها لوحدها، فحفظناها زي ما هي في صندوق الوارد — افتحه وهتلاقيها:', items: [txt] };
+      } catch (e) {
+        try { await this.reload(); } catch (_) {}
+        this.voiceResult = { action: 'inbox', title: 'اتحفظت في صندوق الوارد', detail: 'الترتيب ما كملش، بس كلامك ما ضاعش — موجود زي ما هو في صندوق الوارد:', items: [txt] };
+      } finally { this.voiceBusy = false; }
     },
     async voiceSheetSaveNote() {
       const txt = String(this.voiceSheetText || '').trim();
-      if (!txt) { this.flash('اكتب أو اتكلم الأول'); return; }
-      const now = new Date().toISOString();
-      await db.inbox.put({ id: uid(), text: txt, note: 'مود: ' + this.currentLifeMode.label, triage: 'new', createdAt: now, updatedAt: now, deletedAt: null, deviceId: this.deviceId });
-      this.voiceSheetText = '';
-      this.voiceSheetOpen = false;
-      await this.reload();
-      this.flash('اتسجلت ملاحظة في ' + this.currentLifeMode.label);
+      if (!txt || this.voiceBusy) { if (!txt) this.flash('اكتب أو اتكلم الأول'); return; }
+      this.voiceBusy = true; this.persistVoiceDraft();
+      try {
+        await this.saveVoiceCaptureFirst(txt);
+        await this.reload();
+        this.clearVoiceDraft();
+        this.voiceResult = { action: 'inbox', title: '✓ اتحفظت في صندوق الوارد', detail: 'ملاحظتك محفوظة زي ما هي — افتح صندوق الوارد وهتلاقيها:', items: [txt] };
+      } catch (e) {
+        this.voiceResult = { action: 'inbox', title: 'لسه محفوظة كمسودة على الجهاز', detail: 'الحفظ في الوارد ما كملش، بس النص لسه موجود هنا ومحفوظ على الجهاز — جرّب تاني:', items: [txt] };
+      } finally { this.voiceBusy = false; }
     },
     get homeShopGroups() { return groupShoppingByShop(this.settings.shoppingItems); },
     get homeShopStats() {
