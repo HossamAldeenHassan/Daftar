@@ -1,20 +1,18 @@
-/* دفتر — service worker (v2.33.0)
+/* دفتر — service worker (v2.34.0)
    - التثبيت: بيخزّن الأساسيات، ولو حاجة فشلت بيطبع الخطأ في الكونسول
      وبيكمّل تفعيل عادي (مش بيبلع الخطأ في صمت، ومش بيوقف التطبيق).
    - التنقّل والصفحة الرئيسية: الشبكة الأول عشان التحديث يبان على طول،
      والكاش بديل لو مفيش نت.
    - باقي الملفات (أيقونات، manifest): الكاش الأول.
    - ما بيخزّنش غير الردود السليمة (r.ok) بس. */
-const CACHE = 'life-os-v2.33.0';
+const CACHE = 'life-os-v2.34.0';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './icons/icon.svg',
-  './icons/logo.webp',
-  './icons/logo-dark.png'
+  './icons/icon.svg'
 ];
 
 self.addEventListener('install', e => {
@@ -81,8 +79,8 @@ self.addEventListener('fetch', e => {
         console.error('[daftar-sw] offline and nothing cached for navigation:', err);
         return new Response(
           '<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8">' +
-          '<title>دفتر</title><body style="font-family:sans-serif;background:#0b0a08;' +
-          'color:#f6f1e7;text-align:center;padding:3rem 1rem">' +
+          '<title>دفتر</title><body style="font-family:sans-serif;background:#f4ecdb;' +
+          'color:#1d2b38;text-align:center;padding:3rem 1rem">' +
           '<h1>دفتر</h1><p>مفيش نت، والنسخة المحفوظة لسه ما اتخزّنتش. ' +
           'وصّل نت مرة واحدة وافتح التطبيق، وبعدها هيشتغل أوفلاين.</p></body></html>',
           { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }

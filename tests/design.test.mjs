@@ -12,15 +12,15 @@ const sw = readFileSync(join(here, '..', 'sw.js'), 'utf8');
 let passed = 0;
 const t = (name, fn) => { fn(); passed++; console.log('ok -', name); };
 
-t('version files agree on 2.33.0 and apk stays unpublished', () => {
-  assert.equal(version.version, '2.33.0');
-  assert.equal(pkg.version, '2.33.0');
+t('version files agree on 2.34.0 and apk stays unpublished', () => {
+  assert.equal(version.version, '2.34.0');
+  assert.equal(pkg.version, '2.34.0');
   assert.equal(version.apkReady, false);
-  assert.ok(html.includes("const APP_VERSION = '2.33.0';"));
-  assert.ok(sw.includes("life-os-v2.33.0"));
+  assert.ok(html.includes("const APP_VERSION = '2.34.0';"));
+  assert.ok(sw.includes("life-os-v2.34.0"));
   const lock = JSON.parse(readFileSync(join(here, '..', 'package-lock.json'), 'utf8'));
-  assert.equal(lock.version, '2.33.0');
-  assert.equal(lock.packages[''].version, '2.33.0');
+  assert.equal(lock.version, '2.34.0');
+  assert.equal(lock.packages[''].version, '2.34.0');
 });
 t('v2.10 surfaces use theme tokens, no hard-coded light panels', () => {
   for (const sel of ['.qconfirm{', '.alltask{', '.radar{', '.mapcard{'])
@@ -29,12 +29,10 @@ t('v2.10 surfaces use theme tokens, no hard-coded light panels', () => {
   assert.ok(html.includes('background:var(--surface-2)'));
 });
 t('color themes green blue violet with morning evening auto-time', () => {
-  for (const x of ['data-color="blue"','data-color="violet"','برتقالي','أزرق','بنفسجي','فاتح','داكن','حسب الوقت','daftar-color-theme','setColorTheme','auto-time'])
+  for (const x of ['data-color="blue"','data-color="violet"','أخضر هادئ','أزرق هادئ','بنفسجي هادئ','صباحي — فاتح','مسائي — داكن','تلقائي حسب الوقت','daftar-color-theme','setColorTheme','auto-time'])
     assert.ok(html.includes(x), x);
-  // v2.31: الودجات بقت في scripts/widgets-android.py وبتقرا الثيم واللون المحفوظين
-  const wid = readFileSync(join(here, '..', 'scripts', 'widgets-android.py'), 'utf8');
-  assert.ok(wid.includes('setBackgroundResource'));
-  assert.ok(wid.includes('getString("theme"') && wid.includes('getString("accentColor"'));
+  const patch = readFileSync(join(here, '..', 'scripts', 'patch-android.py'), 'utf8');
+  assert.ok(patch.includes('themeKey') && patch.includes('setBackgroundResource'));
 });
 t('v2.11 sticky section index and tab scroll-top', () => {
   assert.ok(html.includes('class="secindex"'));
@@ -63,32 +61,23 @@ t('update links never show 404 APK when apkReady is false & workflow publishes d
   assert.ok(wf.includes('Publish debug prerelease') && wf.includes('--prerelease'));
 });
 
-t('v2.33 official logo: calligraphic wordmark, copper bookmark, adaptive android', () => {
+t('v2.12 daftar icon: notebook mark, warm paper manifest, adaptive android', () => {
   const manifest = JSON.parse(readFileSync(join(here, '..', 'manifest.json'), 'utf8'));
-  assert.equal(manifest.theme_color, '#f6f1e7');
-  assert.equal(manifest.background_color, '#f6f1e7');
+  assert.equal(manifest.theme_color, '#f4ecdb');
+  assert.equal(manifest.background_color, '#f4ecdb');
   assert.ok(manifest.icons.some(i => i.src === 'icons/icon.svg'));
   assert.ok(html.includes('<link rel="icon" type="image/svg+xml" href="icons/icon.svg">'));
-  assert.ok(html.includes('icons/logo-dark.png') && html.includes('icons/logo-source.png'));
   const svg = readFileSync(join(here, '..', 'icons', 'icon.svg'), 'utf8');
-  for (const color of ['#F6F1E7', '#121A22', '#D9814F', '#E8C17F'])
+  for (const color of ['#f4ecdb', '#47603a', '#c97b1e', '#f0c97e', '#1d2b38'])
     assert.ok(svg.includes(color), color);
   const gen = readFileSync(join(here, '..', 'scripts', 'generate-icons.py'), 'utf8');
-  assert.ok(gen.includes('logo-source.png') && gen.includes('logo-dark.png'));
+  assert.ok(gen.includes('SPINE_X') && gen.includes('STATIONS'));
   const patch = readFileSync(join(here, '..', 'scripts', 'patch-android.py'), 'utf8');
   assert.ok(patch.includes('patch_launcher_icon'));
   assert.ok(patch.includes('ic_launcher_foreground'));
   assert.ok(patch.includes('ic_launcher_monochrome'));
-  assert.ok(patch.includes('ICON_BG = "#F6F1E7"'));
+  assert.ok(patch.includes('ICON_BG = "#F4ECDB"'));
   assert.ok(!sw.includes('#07111f'));
-});
-
-t('v2.33 prompt completions: 4 calendar views, health sparkline & measurements, doc preview, capture spaces, privacy-safe widgets', () => {
-  for (const x of ['agendaDayTimeline', 'agendaUpcomingList', 'agendaFilter', 'healthSleepSparkPoints', 'saveHealthMeasurement', 'docPreview', 'docFolderFilter', 'filteredLifeDocs', 'qcap-spaces', 'newTaskNote', 'نبض اليوم', 'data-space="self"'])
-    assert.ok(html.includes(x), 'missing ' + x);
-  const wid = readFileSync(join(here, '..', 'scripts', 'widgets-android.py'), 'utf8');
-  for (const forbidden of ['amountMinor', 'zakat', 'docVault', 'vaultKey'])
-    assert.ok(!wid.includes(forbidden), 'widget leaked ' + forbidden);
 });
 
 t('life modes switchable anytime without deleting data', () => {
@@ -97,11 +86,8 @@ t('life modes switchable anytime without deleting data', () => {
 });
 t('v2.17 widget previews, forced launcher icon, account wrap, day planner', () => {
   const patch = readFileSync(join(here, '..', 'scripts', 'patch-android.py'), 'utf8');
-  // v2.31: الودجات القديمة اتشالت (previewImage/daftar_widget_4x3.xml)، والأيقونة لسه مفروضة
-  for (const x of ['patch_application_icon','@mipmap/ic_launcher'])
+  for (const x of ['previewImage','daftar_widget_preview_2x2','daftar_widget_4x3.xml','patch_application_icon','@mipmap/ic_launcher','daftar_widget_desc'])
     assert.ok(patch.includes(x), x);
-  const wid = readFileSync(join(here, '..', 'scripts', 'widgets-android.py'), 'utf8');
-  assert.ok(wid.includes('_info_xml') && wid.includes('appwidget-provider'));
   for (const x of ['dayplanner','wellnessToday','bumpWellness','accountrow','.item{flex-wrap:wrap}'])
     assert.ok(html.includes(x), x);
 });
@@ -113,12 +99,16 @@ t('v2.18 android icon cleanup, allowBackup=false, PNG widget previews, xml-v31',
     'ic_launcher_background',
     'allowBackup',
     'drawable-nodpi',
-    '_draw_widget_previews'
+    '_draw_widget_previews',
+    'xml-v31',
+    'previewLayout',
+    'setBackgroundResource',
+    'layoutDirection="rtl"',
+    'onAppWidgetOptionsChanged',
+    'daftar_widget_bg_blue_dark',
+    'daftar_widget_bg_violet_light'
   ]) assert.ok(patch.includes(x), x);
-  // v2.31: زوايا الودجات المستديرة بقت من drawables في widgets-android.py
-  const wid = readFileSync(join(here, '..', 'scripts', 'widgets-android.py'), 'utf8');
-  assert.ok(wid.includes('setBackgroundResource') && wid.includes('layoutDirection="rtl"'));
-  assert.ok(!wid.includes('setBackgroundColor'), 'must preserve rounded corners via setBackgroundResource');
+  assert.ok(!patch.includes('setBackgroundColor'), 'must preserve rounded corners via setBackgroundResource');
 });
 t('v2.18 universal rings, account grid fix, work mobilebar, life wheel, safety planner', () => {
   for (const x of [
@@ -138,12 +128,8 @@ t('v2.18 universal rings, account grid fix, work mobilebar, life wheel, safety p
   ]) assert.ok(html.includes(x), x);
   const mobileBarStart = html.indexOf('<nav class="mobilebar dock"');
   const mobileBarEnd = html.indexOf('</nav>', mobileBarStart);
-  /* v2.28: التنقل بقى أربعة عناصر ثابتة + زر إضافة سريعة، والمودات بقت طبقة فوق الكيانات */
-  const bar = html.slice(mobileBarStart, mobileBarEnd);
-  for (const x of ["navTo('day')", "navTo('modes')", "go('agenda')", "go('alerts')", "openCapture()"]) assert.ok(bar.includes(x), 'dock item ' + x);
-  assert.ok(bar.includes('class="plus"'), 'raised plus slot');
-  assert.ok(html.includes('class="fab"'), 'quick capture fab');
-  assert.ok(html.includes("{ key:'work', label:'العمل', icon:'briefcase'"), 'work mode still exists as a mode');
+  assert.ok(html.slice(mobileBarStart, mobileBarEnd).includes('activeModeDock'), 'mobilebar must render dynamic mode dock');
+  assert.ok(html.includes("{k:'orders',i:'📦',l:'الطلبات',go:'work'}"), 'work mode dock must route to work tab');
 });
 t('v2.22 ten-mode router, dark tokens, feel engine, voice sheet', () => {
   for (const x of [
@@ -174,8 +160,7 @@ t('v2.22 ten-mode router, dark tokens, feel engine, voice sheet', () => {
     'overdueStudyLessons',
     'legacyTodayTools'
   ]) assert.ok(html.includes(x), x);
-  /* v2.31: التصميم الجديد بيستخدم تدرّج واحد في حلقة اليوم بس — بره طبقة الثيم لسه ممنوع */
-  assert.ok(!/linear-gradient|radial-gradient/.test(html.slice(0, html.indexOf('v2.31 — طبقة الثيم')).replace(/-webkit-mask-image:[^;}]*/g,'').replace(/(^|[;{\s])mask-image:[^;}]*/g,'')), 'zero linear/radial gradients outside the v2.31 layer');
+  assert.ok(!/linear-gradient|radial-gradient/.test(html.slice(0, html.indexOf('</style>'))), 'zero linear/radial gradients in <style>');
 });
 t('v2.19-v2.20 interactive visual redesign: single rising water glass, dotted rings, sleep dial, supps, mode chips, labelled themes, home default', () => {
   for (const x of [

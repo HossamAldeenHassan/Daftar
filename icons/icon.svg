@@ -1,25 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="دفتر">
-  <!-- Official Daftar v2.33.0 logo: calligraphic wordmark + copper/sand bookmark ribbon -->
-  <rect width="100" height="100" rx="22" fill="#F6F1E7"/>
-  <rect x="0.75" y="0.75" width="98.5" height="98.5" rx="21.25" fill="none" stroke="#E0D3BA" stroke-width="1.5"/>
-  <!-- 3 diamond dots -->
-  <g transform="translate(61.5,35.2) rotate(45)"><rect x="-2.4" y="-2.4" width="4.8" height="4.8" fill="#D9814F"/></g>
-  <g transform="translate(38.5,38.4) rotate(45)"><rect x="-2.25" y="-2.25" width="4.5" height="4.5" fill="#D9814F"/></g>
-  <g transform="translate(33.2,38.4) rotate(45)"><rect x="-2.25" y="-2.25" width="4.5" height="4.5" fill="#E8C17F"/></g>
-  <!-- Geometric Arabic wordmark: د ف ت ر -->
-  <g fill="#121A22">
-    <!-- د -->
-    <path d="M72.8 43.2l5.2-3.4 4.2 3.1c2.7 2 4.1 4.8 4.1 8.4v4.4l-3.6 3.5H71.2v-5.6h9.4v-2.1c0-1.9-.6-3.3-2-4.4l-5.8-3.9z"/>
-    <!-- ف connected left to bookmark -->
-    <path d="M61.6 39.8c4.9 0 8.5 3.6 8.5 9.2v6.6l-3.4 3.6H51.8v-5.6h12.6v-3.8c0-2.6-1.4-4.5-3.4-4.5-1.7 0-2.8 1.2-2.8 2.8 0 1.7 1.1 2.7 3 2.7h2.4v4.1h-2.9c-4.7 0-8-2.9-8-7.4 0-4.5 3.8-7.7 8.9-7.7z"/>
-    <!-- ت connected right to bookmark and left to ر -->
-    <path d="M46.6 53.6v5.6H27.8c-4.2 0-6.8-2.4-7.4-6.4l-.8-5.4 5.5-.9.7 4.7c.3 1.7 1.3 2.4 3 2.4h4.7V44.4h5.6v9.2h7.5z"/>
-    <!-- ر -->
-    <path d="M26.2 53.4c.1 5.8-3.2 10.6-10.3 13.8l-2.6-5c4.6-2.1 7.1-4.8 7.4-8.4H26.2z"/>
-  </g>
-  <!-- Copper & Sand-Gold notched bookmark ribbon -->
-  <path d="M44.2 53.6c0-2.2 1.6-3.7 3.7-3.7h1.4v5.1h-1.6c-1.1 0-1.9-.6-1.9-1.4z" fill="#A95831"/>
-  <path d="M47.6 50.2c1.8 0 3.1 1.4 3.1 3.3v12.2l-3.6-3.1-3.6 3.1V53.5c0-1.9 1.3-3.3 3.1-3.3h1z" fill="#FFFFFF"/>
-  <path d="M43.5 53.5c0-1.8 1.2-3.3 3-3.3h.6v2.1h-.4c-.6 0-1.1.5-1.1 1.2v8.2l1.6-1.4 1.3 1.1-5 4.3V53.5z" fill="#D9814F"/>
-  <path d="M51.1 53.5c0-1.8-1.2-3.3-3-3.3h-.5v2.1h.3c.6 0 1.1.5 1.1 1.2v8.2l-1.6-1.4-1.3 1.1 5 4.3V53.5z" fill="#E8C17F"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<rect width="100" height="100" rx="22" fill="#f4ecdb"/>
+<circle cx="50" cy="50" r="40.5" fill="#e9efdc"/><circle cx="72" cy="24" r="7" fill="#f0c97e" stroke="#c97b1e" stroke-width="2"/>
+<clipPath id="book"><rect x="23.5" y="17.5" width="53" height="65" rx="5.5"/></clipPath>
+<rect x="23.5" y="19.5" width="53" height="65" rx="5.5" fill="#1d2b38" opacity="0.16"/>
+<rect x="23.5" y="17.5" width="53" height="65" rx="5.5" fill="#fffaf0"/>
+<g clip-path="url(#book)">
+<rect x="65.5" y="17.5" width="11" height="65" fill="#47603a"/>
+<rect x="65.5" y="17.5" width="1.2" height="65" fill="#c97b1e"/>
+<circle cx="71" cy="25.5" r="1.3" fill="#f0c97e"/>
+<circle cx="71" cy="35.3" r="1.3" fill="#f0c97e"/>
+<circle cx="71" cy="45.1" r="1.3" fill="#f0c97e"/>
+<circle cx="71" cy="54.9" r="1.3" fill="#f0c97e"/>
+<circle cx="71" cy="64.7" r="1.3" fill="#f0c97e"/>
+<circle cx="71" cy="74.5" r="1.3" fill="#f0c97e"/>
+</g>
+<line x1="29.5" y1="31.5" x2="60" y2="31.5" stroke="#e3d5b8" stroke-width="1.1" stroke-linecap="round"/>
+<line x1="29.5" y1="44.5" x2="60" y2="44.5" stroke="#e3d5b8" stroke-width="1.1" stroke-linecap="round"/>
+<line x1="29.5" y1="57.5" x2="60" y2="57.5" stroke="#e3d5b8" stroke-width="1.1" stroke-linecap="round"/>
+<line x1="29.5" y1="70.5" x2="60" y2="70.5" stroke="#e3d5b8" stroke-width="1.1" stroke-linecap="round"/>
+<circle cx="44.44" cy="36.51" r="1.65" fill="#c97b1e"/>
+<circle cx="49.46" cy="39.3" r="1.65" fill="#c97b1e"/>
+<circle cx="47.57" cy="49.65" r="1.65" fill="#c97b1e"/>
+<circle cx="42.53" cy="51.86" r="1.65" fill="#c97b1e"/>
+<circle cx="38.65" cy="62.12" r="1.65" fill="#c97b1e"/>
+<circle cx="43.51" cy="64.95" r="1.65" fill="#c97b1e"/>
+<circle cx="48.17" cy="67.29" r="1.65" fill="#c97b1e"/>
+<circle cx="34.5" cy="31.5" r="4.3" fill="#47603a"/>
+<circle cx="34.5" cy="31.5" r="1.6" fill="#fffaf0"/>
+<circle cx="54.5" cy="44.5" r="4.3" fill="#fffaf0" stroke="#47603a" stroke-width="1.7"/>
+<circle cx="54.5" cy="44.5" r="1.5" fill="#1d2b38"/>
+<circle cx="34.5" cy="57.5" r="4.3" fill="#fffaf0" stroke="#47603a" stroke-width="1.7"/>
+<circle cx="34.5" cy="57.5" r="1.5" fill="#1d2b38"/>
+<circle cx="54.5" cy="70.5" r="4.3" fill="#f0c97e" stroke="#1d2b38" stroke-width="1.6"/>
+<polyline points="52.6,70.6 53.9,72 56.6,68.8" fill="none" stroke="#1d2b38" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="23.5" y="17.5" width="53" height="65" rx="5.5" fill="none" stroke="#1d2b38" stroke-width="2.1"/>
+<path d="M38 68 Q50 52 62 68" fill="none" stroke="#1d2b38" stroke-width="3" stroke-linecap="round"/></svg>
